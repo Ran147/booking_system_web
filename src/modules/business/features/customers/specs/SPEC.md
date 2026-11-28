@@ -42,7 +42,7 @@ The business always comes from the signed-in subscriber's (or collaborator's) se
 - `Booking` (read only here): `customerId`, `status`, `startsAt`, `serviceSnapshot` (§3, §4.1).
 - `User` (read only here): only to know whether `userId` is set.
 - Fields this spec needs on `Customer` (proposed names, to confirm in review; none relates to an open question):
-  - `fullName`, `phone`, `email` (`Nullable`), `searchName` (normalized name, `api-query-standards` §6), `searchPhone` (digits of the phone only), `status`, `userId` (`Nullable`), `createdAt`. `fullName`, not `name`: it is what the first booking already writes (KAN-148) and what `User` and `Collaborator` use (spec `docs/specs/2026-11-28-US-KAN-89-listado-clientes.md`, D1).
+  - `fullName`, `phone`, `email` (`Nullable`), `searchName` (normalized name, `api-query-standards` §6), `searchPhones` (every ending of the phone digits with at least 7 digits, so a number is found with or without its country code), `status`, `userId` (`Nullable`), `createdAt`. `fullName`, not `name`: it is what the first booking already writes (KAN-148) and what `User` and `Collaborator` use (spec `docs/specs/2026-11-28-US-KAN-89-listado-clientes.md`, D1).
   - `statusHistory`: list of `{ status, note, changedAt }` for block / unblock (KAN-93, KAN-94).
   - `invitedAt` (`Nullable`) for the last sign-up invitation (KAN-97).
   - `anonymizedAt` (`Nullable`) (KAN-98).
@@ -143,7 +143,7 @@ The business always comes from the signed-in subscriber's (or collaborator's) se
 | --- | --- | --- |
 | AS-1 | Name: 2–80 characters. Phone: international format with 7–15 digits, optional leading `+`. | AC-KAN-88-03, AC-KAN-91-03 |
 | AS-2 | The phone is unique among the `Customer` records of one business (not across businesses). | AC-KAN-88-06 |
-| AS-3 | Name search is a prefix match on `searchName`; email and phone search are exact matches (Firestore has no full-text search). One search box serves all three: a term with `@` searches the email, a term of only phone characters with at least 3 digits searches `searchPhone`, anything else searches the name (spec KAN-89, D2). | AC-KAN-89-02 |
+| AS-3 | Name search is a prefix match on `searchName`; email and phone search are exact matches (Firestore has no full-text search). One search box serves all three: a term with `@` searches the email, a term of only phone characters with at least 7 digits must be one of `searchPhones`, anything else searches the name (spec KAN-89, D2). | AC-KAN-89-02 |
 | AS-4 | "Total" counts bookings in every status; "last visit" is the `startsAt` of the latest `completed` booking. | AC-KAN-90-02 |
 | AS-5 | Internal notes are a list of dated entries (not a single text field) and cannot be edited after saving; deletion of a note is not in the backlog. | AC-KAN-92-01 |
 | AS-6 | When the customer has an account, the subscriber may still edit this business's copy of the data; the account data is owned by the customer (KAN-170) and is never overwritten. | AC-KAN-91-02 |
