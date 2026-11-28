@@ -5,7 +5,7 @@ import {
   SelectField,
   type SelectFieldOption,
 } from "@/components/common";
-import { I18N_NAMESPACE } from "@/constants";
+import { I18N_NAMESPACE, STRING } from "@/constants";
 import { CUSTOMER_STATUS, type CustomerStatus } from "@/domain";
 import { CUSTOMER_ALL_STATUS_FILTER } from "../constants";
 import type { CustomerListFilters } from "../models";
@@ -57,6 +57,7 @@ export const CustomerListToolbar = ({
             onStatusFilterChange(event.target.value as CustomerStatus | "");
           }}
           options={statusOptions}
+          placeholder={STRING.EMPTY}
           value={filters.status}
         />
       </div>
