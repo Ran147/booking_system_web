@@ -478,7 +478,7 @@ describe("createBooking", () => {
     expect(response.serviceSnapshot.priceInCents).toBe(16_000);
   });
 
-  it("AC-KAN-148-09 and AC-KAN-148-11: the first booking creates the Customer record from the account", async () => {
+  it("AC-KAN-148-09, AC-KAN-148-11 and KAN-89: the first booking creates the Customer record from the account, with its search fields", async () => {
     await firestore
       .collection(FIRESTORE_COLLECTION.USERS)
       .doc(CALLER_AUTH.uid)
@@ -500,6 +500,8 @@ describe("createBooking", () => {
       email: "carla@demo.test",
       fullName: "Carla Cliente",
       phone: "+506 8888 0000",
+      searchName: "carla cliente",
+      searchPhone: "50688880000",
       status: "active",
       userId: CALLER_AUTH.uid,
     });
