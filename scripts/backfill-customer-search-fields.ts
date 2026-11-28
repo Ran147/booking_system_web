@@ -2,8 +2,10 @@
  * Agrega `searchName` y `searchPhones` a los clientes de todos los negocios
  * que se crearon antes de KAN-89 (spec 2026-11-28-US-KAN-89 §3.3). Sin esos
  * campos el cliente aparece en el listado pero no se encuentra por nombre ni
- * por telefono. Se puede correr varias veces: solo escribe lo que falta o
- * cambio.
+ * por telefono. Si a un cliente le falta `createdAt`, se completa con la fecha
+ * en que Firestore creo el documento: el listado ordena por ese campo y deja
+ * fuera a quien no lo tiene. Se puede correr varias veces: solo escribe lo que
+ * falta o cambio.
  *
  * Uso:
  *   Emulador:   FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npx tsx scripts/backfill-customer-search-fields.ts
@@ -74,7 +76,10 @@ const backfillCustomerSearchFields = async (): Promise<void> => {
       phone: customerData.phone ?? null,
     });
 
+    const isCreatedAtMissing = !customerData.createdAt;
+
     if (
+      !isCreatedAtMissing &&
       customerData.searchName === searchFields.searchName &&
       JSON.stringify(customerData.searchPhones ?? null) ===
         JSON.stringify(searchFields.searchPhones)
@@ -82,7 +87,10 @@ const backfillCustomerSearchFields = async (): Promise<void> => {
       continue;
     }
 
-    batch.update(customerDocument.ref, { ...searchFields });
+    batch.update(customerDocument.ref, {
+      ...searchFields,
+      ...(isCreatedAtMissing && { createdAt: customerDocument.createTime }),
+    });
     pendingWrites += 1;
     updatedCount += 1;
 

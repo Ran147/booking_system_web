@@ -70,7 +70,7 @@ El orden por defecto usa `createdAt` y no `searchName` para que los registros vi
 
 ### 3.3 Registros que ya existen (`scripts/backfill-customer-search-fields.ts`)
 
-Script idempotente: recorre `businesses/*/customers`, calcula `searchName` y `searchPhones` y escribe solo los que faltan o cambiaron, en lotes. Imprime cuántos actualizó. Se corre una vez contra el emulador y una vez contra producción después de fusionar. Sin él, un cliente creado antes de este PR aparece en el listado pero no se encuentra por nombre ni por teléfono.
+Script idempotente: recorre `businesses/*/customers`, calcula `searchName` y `searchPhones` y escribe solo los que faltan o cambiaron, en lotes. Imprime cuántos actualizó. Se corre una vez contra el emulador y una vez contra producción después de fusionar. Sin él, un cliente creado antes de este PR aparece en el listado pero no se encuentra por nombre ni por teléfono. Si a un cliente le falta `createdAt`, el script lo completa con la fecha en que Firestore creó el documento (`createTime`): el orden por defecto (D3) deja fuera a quien no tiene ese campo.
 
 El cliente que crea `scripts/seedCustomerBookings.ts` pasa a tener la misma forma que el de la reserva (`status`, `createdAt` y los campos de búsqueda); sin eso el listado no lo muestra en el emulador.
 
