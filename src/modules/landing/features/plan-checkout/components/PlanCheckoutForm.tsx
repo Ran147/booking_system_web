@@ -128,7 +128,6 @@ export const PlanCheckoutForm = ({
                 {...fields.cardNumber}
                 autoComplete="cc-number"
                 error={fieldErrors.cardNumber}
-                helperText={t("planCheckout.checkout.cardNumberHint")}
                 id="checkout-cardnumber"
                 label={t("planCheckout.checkout.cardNumberLabel")}
                 required
