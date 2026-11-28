@@ -501,7 +501,13 @@ describe("createBooking", () => {
       fullName: "Carla Cliente",
       phone: "+506 8888 0000",
       searchName: "carla cliente",
-      searchPhone: "50688880000",
+      searchPhones: [
+        "50688880000",
+        "0688880000",
+        "688880000",
+        "88880000",
+        "8880000",
+      ],
       status: "active",
       userId: CALLER_AUTH.uid,
     });

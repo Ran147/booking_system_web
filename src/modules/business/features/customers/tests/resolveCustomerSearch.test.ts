@@ -24,8 +24,17 @@ describe("resolveCustomerSearch (AS-3, spec KAN-89 D2)", () => {
     });
   });
 
-  it("searches by name when a number has fewer than 3 digits", () => {
-    expect(resolveCustomerSearch("12").field).toBe(CUSTOMER_SEARCH_FIELD.NAME);
+  it("searches a local number typed without the country code", () => {
+    expect(resolveCustomerSearch("8888 2222")).toEqual({
+      field: CUSTOMER_SEARCH_FIELD.PHONE,
+      value: "88882222",
+    });
+  });
+
+  it("searches by name when a number has fewer than 7 digits", () => {
+    expect(resolveCustomerSearch("123456").field).toBe(
+      CUSTOMER_SEARCH_FIELD.NAME,
+    );
   });
 
   it("searches the name prefix without accents or case", () => {

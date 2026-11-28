@@ -106,10 +106,14 @@ describe("fetchCustomerListPage (KAN-89)", () => {
     expect(orderBy).not.toHaveBeenCalled();
   });
 
-  it("AC-KAN-89-02: a phone is an exact match on its digits", async () => {
+  it("AC-KAN-89-02: a phone matches one of the stored phone endings", async () => {
     await fetchWith("8888-0000");
 
-    expect(where).toHaveBeenCalledWith("searchPhone", "==", "88880000");
+    expect(where).toHaveBeenCalledWith(
+      "searchPhones",
+      "array-contains",
+      "88880000",
+    );
   });
 
   it("AC-KAN-89-03: the status filter applies to the page and to the total", async () => {

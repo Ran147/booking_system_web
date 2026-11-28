@@ -26,8 +26,8 @@ import type {
 } from "../models";
 import { resolveCustomerSearch } from "../utils";
 
-// One query per search kind (spec KAN-89 §3.2). Email and phone are exact
-// matches with equality filters only, so they need no composite index.
+// One query per search kind (spec KAN-89 §3.2). Email is an exact match and
+// a phone matches one of the stored phone endings; neither orders the page.
 const buildSearchConstraints = (search: CustomerSearch): QueryConstraint[] => {
   switch (search.field) {
     case CUSTOMER_SEARCH_FIELD.EMAIL:
@@ -37,8 +37,8 @@ const buildSearchConstraints = (search: CustomerSearch): QueryConstraint[] => {
     case CUSTOMER_SEARCH_FIELD.PHONE:
       return [
         where(
-          CUSTOMER_FIELD.SEARCH_PHONE,
-          FIRESTORE_OPERATOR.EQUAL,
+          CUSTOMER_FIELD.SEARCH_PHONES,
+          FIRESTORE_OPERATOR.ARRAY_CONTAINS,
           search.value,
         ),
       ];

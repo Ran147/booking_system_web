@@ -1,5 +1,5 @@
 /**
- * Agrega `searchName` y `searchPhone` a los clientes de todos los negocios
+ * Agrega `searchName` y `searchPhones` a los clientes de todos los negocios
  * que se crearon antes de KAN-89 (spec 2026-11-28-US-KAN-89 §3.3). Sin esos
  * campos el cliente aparece en el listado pero no se encuentra por nombre ni
  * por telefono. Se puede correr varias veces: solo escribe lo que falta o
@@ -76,7 +76,8 @@ const backfillCustomerSearchFields = async (): Promise<void> => {
 
     if (
       customerData.searchName === searchFields.searchName &&
-      customerData.searchPhone === searchFields.searchPhone
+      JSON.stringify(customerData.searchPhones ?? null) ===
+        JSON.stringify(searchFields.searchPhones)
     ) {
       continue;
     }
