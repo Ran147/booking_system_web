@@ -13,13 +13,19 @@ import {
 import { ARIA_ROLE, I18N_NAMESPACE, ROUTE_PATH } from "@/constants";
 import { SignInErrorAlert } from "./components/SignInErrorAlert";
 import { SignInForm } from "./components/SignInForm";
+import { SignUpNoticeAlerts } from "./components/SignUpNoticeAlerts";
 import { useSignInViewModel } from "./hooks/useSignInViewModel";
 import { useSignOutNotice } from "./hooks/useSignOutNotice";
 
 // One sign-in screen for every role (KAN-28, KAN-128).
 export const SignInPage = (): ReactElement => {
-  const { t } = useTranslation([I18N_NAMESPACE.COMMON, I18N_NAMESPACE.LANDING]);
+  const { t } = useTranslation(I18N_NAMESPACE.COMMON);
   const signInViewModel = useSignInViewModel();
+  const {
+    customerSignUpPath,
+    signUpSuccessMessageKey,
+    signUpVerificationMessageKey,
+  } = signInViewModel;
   const wasSignedOutByInactivity = useSignOutNotice();
 
   return (
@@ -51,11 +57,10 @@ export const SignInPage = (): ReactElement => {
               {t("auth.invitation.success")}
             </Alert>
           )}
-          {signInViewModel.shouldShowSignUpSuccess && (
-            <Alert role={ARIA_ROLE.STATUS} variant={ALERT_VARIANT.SUCCESS}>
-              {t("landing:subscriberSignUp.success")}
-            </Alert>
-          )}
+          <SignUpNoticeAlerts
+            successMessageKey={signUpSuccessMessageKey}
+            verificationMessageKey={signUpVerificationMessageKey}
+          />
           <SignInErrorAlert
             alertReference={signInViewModel.serverErrorAlertReference}
             errorKey={signInViewModel.serverErrorKey}
@@ -71,12 +76,23 @@ export const SignInPage = (): ReactElement => {
         <CardFooter className="flex flex-col items-center gap-2 border-t border-border/40 pt-4 text-center text-xs text-muted-foreground">
           <p>
             {t("auth.signIn.noAccountPrompt")}{" "}
-            <AppLink
-              className="font-medium text-primary hover:underline"
-              to="/#plans-section"
-            >
-              {t("auth.signIn.explorePlansAction")}
-            </AppLink>
+            {/* From a business page the visitor is a customer: sign up there
+                (KAN-127). Otherwise the plans, for a new subscriber. */}
+            {customerSignUpPath ? (
+              <AppLink
+                className="font-medium text-primary hover:underline"
+                to={customerSignUpPath}
+              >
+                {t("auth.signIn.createCustomerAccountAction")}
+              </AppLink>
+            ) : (
+              <AppLink
+                className="font-medium text-primary hover:underline"
+                to="/#plans-section"
+              >
+                {t("auth.signIn.explorePlansAction")}
+              </AppLink>
+            )}
           </p>
         </CardFooter>
       </Card>

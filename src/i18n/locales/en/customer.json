@@ -196,6 +196,7 @@
       "submitAction": "Create account"
     },
     "subtitle": "Create your account to book and manage your appointments.",
+    "success": "Your account is ready. Sign in to continue.",
     "title": "Create account",
     "verification": {
       "sendFailed": "Your account was created, but we could not send the verification email. Sign in to request a new one.",

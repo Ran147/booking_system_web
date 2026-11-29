@@ -1,11 +1,18 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ARIA_ROLE } from "@/constants";
+import { ARIA_ROLE, SEARCH_PARAM } from "@/constants";
 import { PASSWORD_RULE, type PasswordRuleId } from "@/domain";
+import type { renderRoutesWithProviders } from "@/test-utils/renderRoutesWithProviders";
 import { testI18n } from "@/test-utils/testI18n";
+import type { Nullable } from "@/types";
 
 // The first render of a test run can be slow (i18n and the router load).
 const PAGE_TIMEOUT_MS = 4_000;
+
+const REGEXP_SPECIAL_CHARACTERS = /[.*+?^${}()|[\]\\]/g;
+
+const escapeRegExp = (text: string): string =>
+  text.replace(REGEXP_SPECIAL_CHARACTERS, "\\$&");
 
 const FIELD_LABEL_KEY = Object.freeze({
   email: "customer:signUp.form.emailLabel",
@@ -14,19 +21,26 @@ const FIELD_LABEL_KEY = Object.freeze({
   phone: "customer:signUp.form.phoneLabel",
 } as const);
 
-const REGEXP_SPECIAL_CHARACTERS = /[.*+?^${}()|[\]\\]/g;
-
-const escapeRegExp = (text: string): string =>
-  text.replace(REGEXP_SPECIAL_CHARACTERS, "\\$&");
-
 export type CustomerSignUpField = keyof typeof FIELD_LABEL_KEY;
+
+type TestRouter = ReturnType<typeof renderRoutesWithProviders>["router"];
+
+/** Where the router is: path, `redirectTo` and whether there is state. */
+export interface CustomerSignUpLocation {
+  readonly pathname: string;
+  readonly redirectTo: Nullable<string>;
+}
 
 export interface CustomerSignUpPageObject {
   readonly blurField: () => Promise<void>;
   readonly clickSubmit: () => Promise<void>;
   readonly doubleClickSubmit: () => Promise<void>;
+  readonly findSignUpSuccess: () => Promise<HTMLElement>;
   readonly findTitle: () => Promise<HTMLElement>;
   readonly focusPasswordToggle: () => Promise<void>;
+  readonly getLocation: () => CustomerSignUpLocation;
+  readonly getSignInEmail: () => HTMLElement;
+  readonly getSignUpSuccess: () => HTMLElement;
   readonly getField: (field: CustomerSignUpField) => HTMLElement;
   readonly getPasswordRule: (ruleId: PasswordRuleId) => HTMLElement;
   readonly getPasswordToggle: (isPasswordVisible: boolean) => HTMLElement;
@@ -44,7 +58,9 @@ export interface CustomerSignUpPageObject {
   ) => Promise<void>;
 }
 
-export const createCustomerSignUpPage = (): CustomerSignUpPageObject => {
+export const createCustomerSignUpPage = (
+  router: TestRouter,
+): CustomerSignUpPageObject => {
   const user = userEvent.setup();
   const getField = (field: CustomerSignUpField): HTMLElement =>
     screen.getByLabelText(testI18n.t(FIELD_LABEL_KEY[field]), {
@@ -59,7 +75,6 @@ export const createCustomerSignUpPage = (): CustomerSignUpPageObject => {
     screen.getByRole(ARIA_ROLE.BUTTON, {
       name: testI18n.t("customer:signUp.form.recaptchaLabel"),
     });
-
   // The show / hide control of the shared PasswordInput: its name says what
   // it will do (AC-KAN-125-04).
   const getPasswordToggle = (isPasswordVisible: boolean): HTMLElement =>
@@ -81,6 +96,17 @@ export const createCustomerSignUpPage = (): CustomerSignUpPageObject => {
     doubleClickSubmit: async (): Promise<void> => {
       await user.dblClick(getSubmitButton());
     },
+    // The success message of the sign-in page the sign-up goes to (KAN-127).
+    // The strength meter of the form is a status too (KAN-124), so wait for
+    // the sign-in page before reading it.
+    findSignUpSuccess: async (): Promise<HTMLElement> => {
+      await screen.findByLabelText(
+        testI18n.t("common:auth.signIn.emailLabel"),
+        { exact: false, selector: "input" },
+        { timeout: PAGE_TIMEOUT_MS },
+      );
+      return screen.getByRole(ARIA_ROLE.STATUS);
+    },
     findTitle: (): Promise<HTMLElement> =>
       screen.findByRole(
         ARIA_ROLE.HEADING,
@@ -93,6 +119,18 @@ export const createCustomerSignUpPage = (): CustomerSignUpPageObject => {
       await user.tab();
     },
     getField,
+    getLocation: (): CustomerSignUpLocation => ({
+      pathname: router.state.location.pathname,
+      redirectTo: new URLSearchParams(router.state.location.search).get(
+        SEARCH_PARAM.REDIRECT_TO,
+      ),
+    }),
+    getSignInEmail: (): HTMLElement =>
+      screen.getByLabelText(testI18n.t("common:auth.signIn.emailLabel"), {
+        exact: false,
+        selector: "input",
+      }),
+    getSignUpSuccess: (): HTMLElement => screen.getByRole(ARIA_ROLE.STATUS),
     // Each rule of the strength meter, read with its met / missing mark.
     getPasswordRule: (ruleId: PasswordRuleId): HTMLElement =>
       screen.getByText(
