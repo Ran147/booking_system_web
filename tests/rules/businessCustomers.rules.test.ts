@@ -16,6 +16,13 @@ const ACTIVE_CUSTOMER_PATH = `${ACTIVE_BUSINESS_PATH}/customers/customer-1`;
 const INACTIVE_CUSTOMER_PATH = `${INACTIVE_BUSINESS_PATH}/customers/customer-2`;
 const MANAGER_RECORD_PATH = `${ACTIVE_BUSINESS_PATH}/collaborators/collaborator-manager`;
 const BARBER_RECORD_PATH = `${ACTIVE_BUSINESS_PATH}/collaborators/collaborator-barber`;
+const REPORTS_RECORD_PATH = `${ACTIVE_BUSINESS_PATH}/collaborators/collaborator-reports`;
+const BOOKING_PATH = `${ACTIVE_BUSINESS_PATH}/bookings/booking-1`;
+const BOOKING_DATA = Object.freeze({
+  collaboratorId: "collaborator-barber",
+  customerId: "customer-1",
+  status: "completed",
+});
 const CUSTOMER_DATA = Object.freeze({
   fullName: "Ana Perez",
   status: "active",
@@ -43,7 +50,7 @@ const signInAsCollaborator = (collaboratorId: string): AuthenticatedContext =>
     role: "collaborator",
   });
 
-describe("firestore.rules: business customers (KAN-89)", () => {
+describe("firestore.rules: business customers (KAN-89, KAN-90)", () => {
   beforeAll(async () => {
     testEnvironment = await initializeTestEnvironment({
       firestore: { rules: readFileSync("firestore.rules", "utf8") },
@@ -67,6 +74,12 @@ describe("firestore.rules: business customers (KAN-89)", () => {
         permissions: ["manage_customers"],
         status: "active",
         userId: "user-collaborator-manager",
+      });
+      await adminFirestore.doc(BOOKING_PATH).set(BOOKING_DATA);
+      await adminFirestore.doc(REPORTS_RECORD_PATH).set({
+        permissions: ["view_reports"],
+        status: "active",
+        userId: "user-collaborator-reports",
       });
       await adminFirestore.doc(BARBER_RECORD_PATH).set({
         permissions: ["manage_bookings"],
@@ -134,5 +147,37 @@ describe("firestore.rules: business customers (KAN-89)", () => {
     ).firestore();
 
     await assertFails(collaboratorFirestore.doc(ACTIVE_CUSTOMER_PATH).get());
+  });
+
+  it("lets a collaborator with manage_customers read the customer's bookings (KAN-90, D1)", async () => {
+    const collaboratorFirestore = signInAsCollaborator(
+      "collaborator-manager",
+    ).firestore();
+
+    await assertSucceeds(collaboratorFirestore.doc(BOOKING_PATH).get());
+    await assertSucceeds(
+      collaboratorFirestore
+        .collection(`${ACTIVE_BUSINESS_PATH}/bookings`)
+        .where("customerId", "==", "customer-1")
+        .get(),
+    );
+  });
+
+  it("does not let a collaborator without manage_customers nor manage_bookings read other bookings", async () => {
+    const collaboratorFirestore = signInAsCollaborator(
+      "collaborator-reports",
+    ).firestore();
+
+    await assertFails(collaboratorFirestore.doc(BOOKING_PATH).get());
+  });
+
+  it("does not let a collaborator with manage_customers write a booking", async () => {
+    const collaboratorFirestore = signInAsCollaborator(
+      "collaborator-manager",
+    ).firestore();
+
+    await assertFails(
+      collaboratorFirestore.doc(BOOKING_PATH).update({ status: "cancelled" }),
+    );
   });
 });
