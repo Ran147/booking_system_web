@@ -10,29 +10,22 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/common";
-import { ARIA_ROLE, I18N_NAMESPACE, ROUTE_PATH } from "@/constants";
+import { I18N_NAMESPACE, ROUTE_PATH } from "@/constants";
 import { SignInErrorAlert } from "./components/SignInErrorAlert";
 import { SignInForm } from "./components/SignInForm";
-import { SIGN_UP_NOTICE_MESSAGE_KEY } from "./constants/SignUpNotice.constants";
+import { SignUpNoticeAlerts } from "./components/SignUpNoticeAlerts";
 import { useSignInViewModel } from "./hooks/useSignInViewModel";
 import { useSignOutNotice } from "./hooks/useSignOutNotice";
 
 // One sign-in screen for every role (KAN-28, KAN-128).
 export const SignInPage = (): ReactElement => {
-  const { t } = useTranslation([
-    I18N_NAMESPACE.COMMON,
-    I18N_NAMESPACE.CUSTOMER,
-    I18N_NAMESPACE.LANDING,
-  ]);
+  const { t } = useTranslation(I18N_NAMESPACE.COMMON);
   const signInViewModel = useSignInViewModel();
   const {
     customerSignUpPath,
     signUpSuccessMessageKey,
     signUpVerificationMessageKey,
   } = signInViewModel;
-  const hasVerificationEmailFailed =
-    signUpVerificationMessageKey ===
-    SIGN_UP_NOTICE_MESSAGE_KEY.CUSTOMER_VERIFICATION_SEND_FAILED;
   const wasSignedOutByInactivity = useSignOutNotice();
 
   return (
@@ -59,19 +52,10 @@ export const SignInPage = (): ReactElement => {
               {t("auth.idle.signedOut")}
             </Alert>
           )}
-          {signUpSuccessMessageKey && (
-            <Alert role={ARIA_ROLE.STATUS} variant={ALERT_VARIANT.SUCCESS}>
-              <p>{t(signUpSuccessMessageKey)}</p>
-              {signUpVerificationMessageKey && !hasVerificationEmailFailed && (
-                <p>{t(signUpVerificationMessageKey)}</p>
-              )}
-            </Alert>
-          )}
-          {signUpVerificationMessageKey && hasVerificationEmailFailed && (
-            <Alert variant={ALERT_VARIANT.WARNING}>
-              {t(signUpVerificationMessageKey)}
-            </Alert>
-          )}
+          <SignUpNoticeAlerts
+            successMessageKey={signUpSuccessMessageKey}
+            verificationMessageKey={signUpVerificationMessageKey}
+          />
           <SignInErrorAlert
             alertReference={signInViewModel.serverErrorAlertReference}
             errorKey={signInViewModel.serverErrorKey}
