@@ -36,7 +36,6 @@ export const CustomerFormFields = ({
             <FormControl>
               <InputField
                 {...field}
-                autoComplete="off"
                 disabled={isDisabled}
                 placeholder={t("business:customers.create.fullNamePlaceholder")}
                 type="text"
@@ -56,7 +55,6 @@ export const CustomerFormFields = ({
             <FormControl>
               <InputField
                 {...field}
-                autoComplete="off"
                 disabled={isDisabled}
                 placeholder={t("business:customers.create.phonePlaceholder")}
                 type="tel"

@@ -116,7 +116,7 @@ Pruebas en `tests/rules/businessCustomers.rules.test.ts` (el archivo de #112): e
 - Éxito: toast, vuelve a `/business/customers` y el cliente aparece primero (orden por `createdAt`) (AC-KAN-88-01).
 - Error de red u otro: aviso en el formulario con `common:errors.network` o `common:errors.unknown`; el formulario **conserva** lo escrito (AC-KAN-88-05). Como en el pago de la reserva, `functions/internal` y `functions/unavailable` cuentan como red: el SDK no distingue un pedido que no llegó.
 - `failed-precondition` con `businessReadOnly`: `business:errors.readOnly` (AC-KAN-88-04). Si el negocio ya está en solo lectura al abrir la página, se muestra el aviso y Guardar queda desactivado.
-- `already-exists` con `duplicatePhone`: `CustomerDuplicatePhoneAlert` sobre el formulario; "Ver cliente" abre el listado con ese teléfono en la búsqueda (`?q=<teléfono>`, `SEARCH_PARAM.SEARCH`) (AC-KAN-88-06, **D4**).
+- `already-exists` con `duplicatePhone`: `CustomerDuplicatePhoneAlert` sobre el formulario; "Ver cliente" abre el listado buscando el teléfono **tal como lo tiene el cliente que ya existe** (`details.existingPhone`, en `?q=`, `SEARCH_PARAM.SEARCH`); así lo encuentra aunque solo uno de los dos tenga el código de país (AC-KAN-88-06, **D4**).
 
 **Rutas:** `ROUTE_PATH.BUSINESS.CUSTOMER_NEW` (`customers/new`) en `business.routes.tsx`, con el mismo permiso que el listado.
 

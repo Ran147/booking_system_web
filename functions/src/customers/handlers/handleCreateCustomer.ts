@@ -4,6 +4,7 @@ import { buildCustomerSearchFields } from "../../shared/buildCustomerSearchField
 import { BUSINESS_STATUS } from "../../shared/constants/BusinessStatus.constants.js";
 import { CUSTOMER_STATUS } from "../../shared/constants/CustomerStatus.constants.js";
 import { FIRESTORE_COLLECTION } from "../../shared/constants/FirestoreCollection.constants.js";
+import { STRING } from "../../shared/constants/String.constants.js";
 import type { CallableHandlerInput } from "../../shared/models/CallableHandler.model.js";
 import { parseCallablePayload } from "../../shared/parseCallablePayload.js";
 import {
@@ -13,13 +14,16 @@ import {
 import type { CreateCustomerResponse } from "../models/CreateCustomer.mutation.js";
 import { createCustomerPayloadSchema } from "../models/CreateCustomer.schema.js";
 
-const NON_DIGIT_PATTERN = /\D/g;
-const EMPTY = "";
-const SEARCH_PHONES_FIELD = "searchPhones";
-const ARRAY_CONTAINS_ANY = "array-contains-any";
+const CREATE_CUSTOMER_QUERY = Object.freeze({
+  ARRAY_CONTAINS_ANY: "array-contains-any",
+  NON_DIGIT_PATTERN: /\D/g,
+  SEARCH_PHONES_FIELD: "searchPhones",
+} as const);
 
 const toPhoneDigits = (phone: unknown): string =>
-  typeof phone === "string" ? phone.replace(NON_DIGIT_PATTERN, EMPTY) : EMPTY;
+  typeof phone === "string"
+    ? phone.replace(CREATE_CUSTOMER_QUERY.NON_DIGIT_PATTERN, STRING.EMPTY)
+    : STRING.EMPTY;
 
 // The same number with or without its country code: one ends with the other
 // (spec KAN-88 D2). Both have at least PHONE_RULE.MIN_DIGITS digits.
@@ -27,9 +31,16 @@ const isSamePhone = (existingDigits: string, newDigits: string): boolean =>
   existingDigits.length > 0 &&
   (existingDigits.endsWith(newDigits) || newDigits.endsWith(existingDigits));
 
-const duplicatePhone = (existingCustomerId: string): CallableFailure =>
+// `existingPhone` is how the existing customer's phone was written, so the
+// list can search it even when only one of the two has the country code
+// (spec KAN-88 D4).
+const duplicatePhone = (
+  existingCustomerId: string,
+  existingPhone: string,
+): CallableFailure =>
   new CallableFailure("already-exists", CREATE_CUSTOMER_ERROR.DUPLICATE_PHONE, {
     existingCustomerId,
+    existingPhone,
     reason: CREATE_CUSTOMER_ERROR_REASON.DUPLICATE_PHONE,
   });
 
@@ -85,9 +96,11 @@ export const handleCreateCustomer = async ({
         // Records without a lock (created by a booking, or before KAN-88)
         // share at least one ending of 7 or more digits (spec KAN-88 D3).
         transaction.get(
-          customersCollection.where(SEARCH_PHONES_FIELD, ARRAY_CONTAINS_ANY, [
-            ...searchFields.searchPhones,
-          ]),
+          customersCollection.where(
+            CREATE_CUSTOMER_QUERY.SEARCH_PHONES_FIELD,
+            CREATE_CUSTOMER_QUERY.ARRAY_CONTAINS_ANY,
+            [...searchFields.searchPhones],
+          ),
         ),
       ]);
 
@@ -107,14 +120,19 @@ export const handleCreateCustomer = async ({
 
     const lockedCustomerId: unknown = phoneLockSnapshot.data()?.customerId;
     if (typeof lockedCustomerId === "string") {
-      throw duplicatePhone(lockedCustomerId);
+      // The lock is keyed by the same digits: the phone just typed finds it.
+      throw duplicatePhone(lockedCustomerId, phone);
     }
 
     const samePhoneCustomer = samePhoneCandidates.docs.find((candidate) =>
       isSamePhone(toPhoneDigits(candidate.data().phone), phoneDigits),
     );
     if (samePhoneCustomer) {
-      throw duplicatePhone(samePhoneCustomer.id);
+      const existingPhone: unknown = samePhoneCustomer.data().phone;
+      throw duplicatePhone(
+        samePhoneCustomer.id,
+        typeof existingPhone === "string" ? existingPhone : phone,
+      );
     }
 
     transaction.create(customerReference, {

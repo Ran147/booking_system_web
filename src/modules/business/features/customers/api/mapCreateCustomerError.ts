@@ -13,6 +13,7 @@ import type { CreateCustomerMutationError } from "../models";
 
 const DETAIL_FIELD = Object.freeze({
   EXISTING_CUSTOMER_ID: "existingCustomerId",
+  EXISTING_PHONE: "existingPhone",
   REASON: "reason",
 } as const);
 
@@ -59,8 +60,10 @@ export const mapCreateCustomerError = (
     error,
     DETAIL_FIELD.EXISTING_CUSTOMER_ID,
   );
+  const existingPhone: unknown = readDetail(error, DETAIL_FIELD.EXISTING_PHONE);
   return {
     ...mapFirebaseError(error),
+    existingPhone: typeof existingPhone === "string" ? existingPhone : null,
     messageKey: readMessageKey(error),
     existingCustomerId:
       typeof existingCustomerId === "string" ? existingCustomerId : null,

@@ -65,6 +65,10 @@ const businessReference = (): DocumentReference =>
 const customersCollection = (): CollectionReference =>
   businessReference().collection(FIRESTORE_COLLECTION.CUSTOMERS);
 
+const readExistingPhone = (httpsError: HttpsError): unknown =>
+  (httpsError.details as NullableUndefined<{ existingPhone?: unknown }>)
+    ?.existingPhone;
+
 const readExistingCustomerId = (httpsError: HttpsError): unknown =>
   (httpsError.details as NullableUndefined<{ existingCustomerId?: unknown }>)
     ?.existingCustomerId;
@@ -241,6 +245,8 @@ describe("createCustomer", () => {
     const withCode = await captureHttpsError(createAsOwner());
     expect(withCode.code).toBe("already-exists");
     expect(readExistingCustomerId(withCode)).toBe("local-customer");
+    // The list searches the phone as it was stored, without the code.
+    expect(readExistingPhone(withCode)).toBe("8888-2222");
   });
 
   it("AC-KAN-88-06: a phone that only shares the last 7 digits is not a duplicate", async () => {

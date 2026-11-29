@@ -129,10 +129,12 @@ export interface CreateCustomerResponse {
  * Error del alta con el motivo que manda el servidor.
  * @typedef {Object} CreateCustomerMutationError
  * @property {Nullable<string>} existingCustomerId - Cliente que ya tiene ese telefono.
+ * @property {Nullable<string>} existingPhone - Su telefono tal como esta guardado.
  * @property {Nullable<CreateCustomerErrorReason>} reason - `businessReadOnly` o `duplicatePhone`.
  */
 export interface CreateCustomerMutationError extends MutationError {
   readonly existingCustomerId: Nullable<string>;
+  readonly existingPhone: Nullable<string>;
   readonly reason: Nullable<CreateCustomerErrorReason>;
 }
 

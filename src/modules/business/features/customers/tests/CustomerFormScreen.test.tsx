@@ -1,5 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import { FunctionsError } from "firebase/functions";
+import type { ReactElement } from "react";
 import { useLocation, type RouteObject } from "react-router";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { toast } from "@/components/common";
@@ -33,7 +34,7 @@ const LIST_PATH = `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMERS}`
 const FORM_PATH = `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMER_NEW}`;
 const LIST_MARKER = "customer-list-page";
 
-const ListLocation = (): React.ReactElement => {
+const ListLocation = (): ReactElement => {
   const location = useLocation();
   return <p data-testid={LIST_MARKER}>{location.search}</p>;
 };
@@ -170,12 +171,13 @@ describe("CustomerFormPage (KAN-88)", () => {
     vi.mocked(createCustomer).mockRejectedValue(
       new FunctionsError("already-exists", "duplicate", {
         existingCustomerId: "customer-ana",
+        existingPhone: "8888-2222",
         reason: CREATE_CUSTOMER_ERROR_REASON.DUPLICATE_PHONE,
       }),
     );
     const formScreen = renderCustomerForm();
 
-    await formScreen.fillForm("Ana Pérez", "8888 2222");
+    await formScreen.fillForm("Ana Pérez", "+506 8888 2222");
     await formScreen.clickSubmit();
 
     expect(
@@ -189,6 +191,7 @@ describe("CustomerFormPage (KAN-88)", () => {
     const searchParameters = new URLSearchParams(
       (await screen.findByTestId(LIST_MARKER)).textContent ?? "",
     );
-    expect(searchParameters.get(SEARCH_PARAM.SEARCH)).toBe("8888 2222");
+    // The phone as the existing customer has it, so the list finds them.
+    expect(searchParameters.get(SEARCH_PARAM.SEARCH)).toBe("8888-2222");
   });
 });

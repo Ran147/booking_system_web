@@ -61,7 +61,7 @@ export const useCustomerFormViewModel = (): CustomerFormViewModel => {
       if (
         mutationError.reason === CREATE_CUSTOMER_ERROR_REASON.DUPLICATE_PHONE
       ) {
-        setDuplicatePhone(values.phone);
+        setDuplicatePhone(mutationError.existingPhone ?? values.phone);
         return;
       }
       setServerErrorKey(
