@@ -174,9 +174,13 @@ service cloud.firestore {
         }
       }
 
+      // The owner reads their customers in every business status, also
+      // inactive or suspended (read-only, KAN-49, AC-KAN-89-06); writing needs
+      // an active business.
       match /customers/{customerId} {
-        allow read, write: if ownsBusiness(businessId) && businessIsWritable(businessId);
-        allow read: if collaboratorCan(businessId, 'manage_customers');
+        allow read: if ownsBusiness(businessId)
+          || collaboratorCan(businessId, 'manage_customers');
+        allow write: if ownsBusiness(businessId) && businessIsWritable(businessId);
       }
 
       match /clients/{clientId} {

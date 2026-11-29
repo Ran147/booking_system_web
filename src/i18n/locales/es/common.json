@@ -147,5 +147,9 @@
     "cancelled": "Cancelada",
     "expired": "Vencida",
     "past_due": "Pago pendiente"
+  },
+  "customerStatus": {
+    "active": "Activo",
+    "blocked": "Bloqueado"
   }
 }
