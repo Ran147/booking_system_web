@@ -12,6 +12,7 @@ export interface BusinessSidebarPageObject {
   readonly clickCustomersItem: () => Promise<void>;
   readonly clickMobileSettingsItem: () => Promise<void>;
   readonly clickOpenMenuButton: () => Promise<void>;
+  readonly clickReportsItem: () => Promise<void>;
   readonly clickSettingsItem: () => Promise<void>;
   readonly clickScheduleItem: () => Promise<void>;
   readonly clickSignOutButton: () => Promise<void>;
@@ -29,6 +30,7 @@ export interface BusinessSidebarPageObject {
   readonly queryCollaboratorsItem: () => Nullable<HTMLElement>;
   readonly queryCustomersItem: () => Nullable<HTMLElement>;
   readonly queryPlaceholderModalHeading: () => Nullable<HTMLElement>;
+  readonly queryProfileItem: () => Nullable<HTMLElement>;
   readonly queryServicesItem: () => Nullable<HTMLElement>;
   readonly querySettingsItem: () => Nullable<HTMLElement>;
   readonly querySubscriptionItem: () => Nullable<HTMLElement>;
@@ -94,6 +96,13 @@ export const createBusinessSidebarPage = (): BusinessSidebarPageObject => {
   const clickCustomersItem = async (): Promise<void> => {
     const item = await screen.findByRole("button", {
       name: new RegExp(testI18n.t("business:layout.sidebar.customers"), "i"),
+    });
+    await user.click(item);
+  };
+
+  const clickReportsItem = async (): Promise<void> => {
+    const item = await screen.findByRole("button", {
+      name: new RegExp(testI18n.t("business:layout.sidebar.reports"), "i"),
     });
     await user.click(item);
   };
@@ -202,6 +211,11 @@ export const createBusinessSidebarPage = (): BusinessSidebarPageObject => {
       name: new RegExp(testI18n.t("business:layout.sidebar.settings"), "i"),
     });
 
+  const queryProfileItem = (): Nullable<HTMLElement> =>
+    screen.queryByRole("button", {
+      name: new RegExp(testI18n.t("business:layout.sidebar.profile"), "i"),
+    });
+
   const querySubscriptionItem = (): Nullable<HTMLElement> =>
     screen.queryByRole("button", {
       name: new RegExp(testI18n.t("business:layout.sidebar.subscription"), "i"),
@@ -216,6 +230,7 @@ export const createBusinessSidebarPage = (): BusinessSidebarPageObject => {
     clickCustomersItem,
     clickMobileSettingsItem,
     clickOpenMenuButton,
+    clickReportsItem,
     clickSettingsItem,
     clickScheduleItem,
     clickSignOutButton,
@@ -233,6 +248,7 @@ export const createBusinessSidebarPage = (): BusinessSidebarPageObject => {
     queryCollaboratorsItem,
     queryCustomersItem,
     queryPlaceholderModalHeading,
+    queryProfileItem,
     queryServicesItem,
     querySettingsItem,
     querySubscriptionItem,

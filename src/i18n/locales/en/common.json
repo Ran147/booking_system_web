@@ -147,5 +147,9 @@
     "cancelled": "Cancelled",
     "expired": "Expired",
     "past_due": "Past due"
+  },
+  "customerStatus": {
+    "active": "Active",
+    "blocked": "Blocked"
   }
 }
