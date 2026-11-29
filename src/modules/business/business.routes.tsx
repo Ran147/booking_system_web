@@ -133,6 +133,23 @@ export const businessRoutes: RouteObject[] = [
                 ),
               },
               {
+                children: [
+                  {
+                    lazy: async (): Promise<Pick<RouteObject, "Component">> => {
+                      const { CustomerListPage } =
+                        await import("./features/customers");
+                      return { Component: CustomerListPage };
+                    },
+                    path: ROUTE_PATH.BUSINESS.CUSTOMERS,
+                  },
+                ],
+                element: (
+                  <RequireCollaboratorPermission
+                    permission={COLLABORATOR_PERMISSION.MANAGE_CUSTOMERS}
+                  />
+                ),
+              },
+              {
                 lazy: async (): Promise<Pick<RouteObject, "Component">> => {
                   const { SchedulePage } = await import("./features/schedule");
                   return { Component: SchedulePage };

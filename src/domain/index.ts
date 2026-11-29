@@ -13,6 +13,7 @@ export * from "./collaborator/CollaboratorPermission.constants";
 export * from "./collaborator/CollaboratorStatus.constants";
 export * from "./collaborator/CollaboratorStatusTone.constants";
 export * from "./customer/CustomerStatus.constants";
+export * from "./customer/CustomerStatusTone.constants";
 export * from "./plan/PlanStatus.constants";
 export * from "./platform-settings/DefaultPlatformSettings.constants";
 export type * from "./service/Service.interface";

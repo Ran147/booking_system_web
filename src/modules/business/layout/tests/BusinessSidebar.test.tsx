@@ -64,6 +64,10 @@ const testRoutes: RouteObject[] = [
         element: <div>Collaborators Page Outlet</div>,
         path: ROUTE_PATH.BUSINESS.COLLABORATORS,
       },
+      {
+        element: <div>Customers Page Outlet</div>,
+        path: ROUTE_PATH.BUSINESS.CUSTOMERS,
+      },
     ],
     element: <BusinessLayout />,
     path: ROUTE_PATH.BUSINESS.ROOT,
@@ -160,12 +164,27 @@ describe("BusinessSidebar (KAN-29, KAN-39, KAN-42)", () => {
     });
     const page = createBusinessSidebarPage();
 
-    await page.clickCustomersItem();
+    await page.clickReportsItem();
 
     expect(await page.findPlaceholderModalHeading()).toBeInTheDocument();
 
     await page.clickClosePlaceholderModal();
 
+    expect(page.queryPlaceholderModalHeading()).not.toBeInTheDocument();
+  });
+
+  it("KAN-89: navigates to the customer list without opening the placeholder dialog", async () => {
+    renderRoutesWithProviders(testRoutes, {
+      initialPath: ROUTE_PATH.BUSINESS.ROOT,
+      session: SUBSCRIBER_SESSION,
+    });
+    const page = createBusinessSidebarPage();
+
+    await page.clickCustomersItem();
+
+    expect(
+      await screen.findByText("Customers Page Outlet"),
+    ).toBeInTheDocument();
     expect(page.queryPlaceholderModalHeading()).not.toBeInTheDocument();
   });
 

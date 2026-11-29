@@ -12,6 +12,7 @@ export interface BusinessSidebarPageObject {
   readonly clickCustomersItem: () => Promise<void>;
   readonly clickMobileSettingsItem: () => Promise<void>;
   readonly clickOpenMenuButton: () => Promise<void>;
+  readonly clickReportsItem: () => Promise<void>;
   readonly clickSettingsItem: () => Promise<void>;
   readonly clickScheduleItem: () => Promise<void>;
   readonly clickSignOutButton: () => Promise<void>;
@@ -95,6 +96,13 @@ export const createBusinessSidebarPage = (): BusinessSidebarPageObject => {
   const clickCustomersItem = async (): Promise<void> => {
     const item = await screen.findByRole("button", {
       name: new RegExp(testI18n.t("business:layout.sidebar.customers"), "i"),
+    });
+    await user.click(item);
+  };
+
+  const clickReportsItem = async (): Promise<void> => {
+    const item = await screen.findByRole("button", {
+      name: new RegExp(testI18n.t("business:layout.sidebar.reports"), "i"),
     });
     await user.click(item);
   };
@@ -222,6 +230,7 @@ export const createBusinessSidebarPage = (): BusinessSidebarPageObject => {
     clickCustomersItem,
     clickMobileSettingsItem,
     clickOpenMenuButton,
+    clickReportsItem,
     clickSettingsItem,
     clickScheduleItem,
     clickSignOutButton,
