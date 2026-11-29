@@ -50,14 +50,14 @@ Este PR agrega:
 { customerId: string }
 ```
 
-`fullName` y `phone` se recortan (`trim`). Se validan otra vez en el servidor con las mismas reglas que el formulario: `FULL_NAME_RULE` (2–80) y `PHONE_RULE` (7–15 dígitos, `+` opcional al inicio). `PHONE_RULE` ya tiene su espejo en `functions/src/shared/constants/`; `FULL_NAME_RULE` se agrega igual.
+`fullName` y `phone` se recortan (`trim`). Se validan otra vez en el servidor con las mismas reglas que el formulario: `FULL_NAME_RULE` (2–80) y `PHONE_RULE` (7–15 dígitos, `+` opcional al inicio), que ya tienen su espejo en `functions/src/shared/constants/`. El esquema del teléfono que tenía el alta del cliente (#107) pasa a `functions/src/shared/models/PhoneField.schema.ts` para que lo usen las dos funciones sin copiarlo.
 
 ### 3.3 Pasos del handler
 
 | Paso | Qué hace | Error |
 | --- | --- | --- |
 | 1 | Payload con Zod | `invalid-argument` |
-| 2 | Quien llama: `subscriber` del negocio, o `collaborator` activo con `manage_customers` (helper `assertCanManageCustomers`, como `assertCanManageServices`) | `unauthenticated` / `permission-denied` |
+| 2 | Quien llama: `subscriber` del negocio, o `collaborator` activo con `manage_customers`. Lo revisan **antes del handler**, como en las reservas del personal: el `onCall` con `assertHasBusinessPermission` (nuevo, recibe el permiso) y Vercel con `hasCollaboratorPermission` en `checkCallerAccess`. El handler solo exige que haya sesión | `unauthenticated` / `permission-denied` |
 | 3 | Transacción: el negocio existe y su estado es `active` | `not-found` / `failed-precondition` (`reason: businessReadOnly`) |
 | 4 | Transacción: el teléfono no está repetido (§3.4) | `already-exists` (`reason: duplicatePhone`, `details.existingCustomerId`) |
 | 5 | Transacción: crea `customers/{id nuevo}` y el bloqueo `customerPhones/{dígitos}` | — |
@@ -102,9 +102,10 @@ Pruebas en `tests/rules/businessCustomers.rules.test.ts` (el archivo de #112): e
 | `hooks/useCustomerFormViewModel.ts` | React Hook Form + Zod, envío, errores del servidor, solo lectura |
 | `components/CustomerFormFields.tsx` | `InputField` nombre y teléfono, errores ligados al campo |
 | `components/CustomerDuplicatePhoneAlert.tsx` | `Alert` con `business:customers.create.duplicatePhoneError` y el botón "Ver cliente" |
-| `models/CustomerForm.schema.ts` | Zod con `FULL_NAME_RULE` e `isValidPhone`; mensajes `validation:required`, `validation:tooLong`, `validation:outOfRange` (AC-KAN-88-02/03) |
+| `models/CustomerForm.schema.ts` | Reusa `fullNameFieldSchema` y `phoneFieldSchema` de `@/modules/auth` (los mismos de colaboradores y registro); mensajes `validation:required`, `validation:tooShort`, `validation:tooLong` y `validation:phoneInvalid` (AC-KAN-88-02/03, **D8**) |
 | `api/createCustomer.ts`, `api/useCreateCustomerMutation.ts` | Llamada por `FUNCTION_NAME.CREATE_CUSTOMER`; al terminar invalida `customerQueryKeys.all(businessId)` y muestra `business:customers.create.success` |
 | `CustomerListPage.tsx` (de #112) | Botón "Registrar cliente" en la cabecera; desactivado en solo lectura |
+| `hooks/useIsCustomerBusinessReadOnly.ts` | El cálculo de solo lectura que tenía el ViewModel del listado, ahora compartido con el formulario |
 | `models/customer.model.ts` | Contratos JSDoc nuevos |
 
 **Qué se reutiliza:** `PageTemplate`, `InputField`, `Button`, `Alert` (`@/components/common`); `FULL_NAME_RULE`, `isValidPhone`, `CUSTOMER_STATUS` (`@/domain`); `mapFirebaseError`, `callFunction` (`@/services/firebase`); `useCurrentBusiness`; `useBusinessGateQuery` (estado del negocio, ya en caché, spec KAN-89 D6); `RequireCollaboratorPermission` con `manage_customers`. Los formularios de colaborador y servicio son el modelo de página y ViewModel.
@@ -113,13 +114,13 @@ Pruebas en `tests/rules/businessCustomers.rules.test.ts` (el archivo de #112): e
 
 - Guardar desactiva el botón mientras envía (sin doble clic).
 - Éxito: toast, vuelve a `/business/customers` y el cliente aparece primero (orden por `createdAt`) (AC-KAN-88-01).
-- Error de red u otro: toast con la clave de `mapFirebaseError`; el formulario **conserva** lo escrito (AC-KAN-88-05).
+- Error de red u otro: aviso en el formulario con `common:errors.network` o `common:errors.unknown`; el formulario **conserva** lo escrito (AC-KAN-88-05). Como en el pago de la reserva, `functions/internal` y `functions/unavailable` cuentan como red: el SDK no distingue un pedido que no llegó.
 - `failed-precondition` con `businessReadOnly`: `business:errors.readOnly` (AC-KAN-88-04). Si el negocio ya está en solo lectura al abrir la página, se muestra el aviso y Guardar queda desactivado.
 - `already-exists` con `duplicatePhone`: `CustomerDuplicatePhoneAlert` sobre el formulario; "Ver cliente" abre el listado con ese teléfono en la búsqueda (`?q=<teléfono>`, `SEARCH_PARAM.SEARCH`) (AC-KAN-88-06, **D4**).
 
 **Rutas:** `ROUTE_PATH.BUSINESS.CUSTOMER_NEW` (`customers/new`) en `business.routes.tsx`, con el mismo permiso que el listado.
 
-**Textos** en `src/i18n/locales/{es,en}/business.json` bajo `customers.create.*` (título, campos, guardar, cancelar, éxito, teléfono repetido, ver cliente) y `customers.list.createAction`.
+**Textos** en `src/i18n/locales/{es,en}/business.json` bajo `customers.create.*` (título, campos, guardar, éxito, teléfono repetido, ver cliente) y `customers.list.createAction`. El texto del listado vacío (`customers.list.empty`) agrega "o cuando registres uno".
 
 ### 3.7 Registro de la función (`cloud-functions-standards` §8)
 
@@ -134,7 +135,6 @@ Pruebas en `tests/rules/businessCustomers.rules.test.ts` (el archivo de #112): e
 | --- | --- |
 | `customers/tests/CustomerFormScreen.test.tsx` + `CustomerFormScreen.page.ts` | AC-KAN-88-01 … 06 en la interfaz (Page Object, `renderWithProviders`, función simulada) |
 | `customers/tests/CustomerListScreen.test.tsx` (de #112) | AC-KAN-89-06: el botón crear se desactiva en solo lectura |
-| `customers/tests/CustomerForm.schema.test.ts` | Límites de nombre y teléfono (AS-1) |
 | `functions/src/customers/tests/createCustomer.test.ts` | Éxito, `invalid-argument`, quien llama sin permiso, colaborador con y sin `manage_customers`, negocio `inactive` / `suspended`, teléfono repetido (bloqueo, registro de una reserva sin bloqueo, con y sin código de país), **concurrencia** (dos llamadas con el mismo número: una crea y otra recibe `already-exists`) |
 | `tests/rules/businessCustomers.rules.test.ts` | Los casos de §3.5 |
 
@@ -149,6 +149,7 @@ Pruebas en `tests/rules/businessCustomers.rules.test.ts` (el archivo de #112): e
 | D5 | Sin correo al registrar | La historia pide solo nombre y teléfono. El correo se agrega al editar (KAN-91) |
 | D6 | `createdBy` guarda quién lo registró | Saber si lo anotó el dueño o un colaborador sin una auditoría completa. Si el equipo no lo quiere, se quita sin afectar otra cosa |
 | D7 | El dueño ya no crea `Customer` directo desde el navegador | Si no, el teléfono único se salta con una escritura directa. Endurece la regla, no la afloja |
+| D8 | Un teléfono con formato inválido muestra `validation:phoneInvalid`, no `validation:outOfRange` como dice AC-KAN-88-03 | Es el mensaje que ya usan los demás formularios con el mismo esquema; un nombre de 1 carácter muestra `validation:tooShort`. Se corrige el texto del criterio en el SPEC de la feature |
 
 ## 6. División en PRs
 
