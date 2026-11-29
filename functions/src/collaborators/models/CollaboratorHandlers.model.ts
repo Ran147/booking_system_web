@@ -117,9 +117,35 @@ export const acceptCollaboratorInvitationPayloadSchema = z.object({
   recaptchaToken: z.string().optional().default(""),
 });
 
+/**
+ * What the invitation email needs (KAN-79, KAN-97; Q11).
+ * @property businessName - Name of the business that invites.
+ * @property email - Address of the invited collaborator.
+ * @property fullName - Name of the invited collaborator.
+ * @property invitationToken - One-time token of the link (never stored as is).
+ * @property language - Language of the subscriber who invites (es | en).
+ */
+export interface CollaboratorInvitationEmail {
+  readonly businessName: string;
+  readonly email: string;
+  readonly fullName: string;
+  readonly invitationToken: string;
+  readonly language: string;
+}
+
+/** Sends the invitation email; resolves false instead of throwing. */
+export type SendCollaboratorInvitationEmail = (
+  invitation: CollaboratorInvitationEmail,
+) => Promise<boolean>;
+
+/**
+ * @property emailSent - The invitation email was sent (KAN-77 spec D-2). When
+ *   false, the portal shows the link to share it by hand.
+ */
 export interface RegisterCollaboratorResult {
   readonly collaboratorId: string;
   readonly email: string;
+  readonly emailSent: boolean;
   readonly invitationToken: string;
   readonly status: string;
 }
@@ -127,6 +153,7 @@ export interface RegisterCollaboratorResult {
 export interface UpdateCollaboratorResult {
   readonly collaboratorId: string;
   readonly emailChanged: boolean;
+  readonly emailSent?: boolean;
   readonly invitationToken?: Nullable<string>;
   readonly upcomingAffectedBookingsCount: number;
 }
@@ -143,6 +170,7 @@ export interface UpdateCollaboratorPermissionsResult {
 
 export interface ResendCollaboratorEmailResult {
   readonly collaboratorId: string;
+  readonly emailSent?: boolean;
   readonly invitationToken?: Nullable<string>;
   readonly kind: string;
 }

@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import handler from "../../api/callFunction";
+import type * as GmailSendMailModule from "../../functions/src/shared/mail/gmailSendMail.js";
 import type { NullableRef, NullableUndefined } from "../../src/types/Nullable";
 
 const adminFake = vi.hoisted(() => {
@@ -330,6 +331,18 @@ const adminFake = vi.hoisted(() => {
   return { accounts, auth, documents, failingPaths, firestore, reset };
 });
 
+// The mail adapter is replaced so no email leaves the tests (Q11); reading
+// the GMAIL_* variables stays real.
+const mailFake = vi.hoisted(() => ({ sendMail: vi.fn() }));
+
+vi.mock(
+  "../../functions/src/shared/mail/gmailSendMail.js",
+  async (importOriginal) => ({
+    ...(await importOriginal<typeof GmailSendMailModule>()),
+    createGmailSendMail: (): typeof mailFake.sendMail => mailFake.sendMail,
+  }),
+);
+
 vi.mock("firebase-admin/app", () => ({
   cert: vi.fn(),
   getApps: (): object[] => [{}],
@@ -353,6 +366,7 @@ const callEndpoint = async (
   functionName: string,
   payload: Record<string, unknown>,
   token: NullableRef<string> = "test-subscriber-token",
+  origin?: string,
 ): Promise<{
   readonly body: Record<string, unknown>;
   readonly statusCode: number;
@@ -361,7 +375,10 @@ const callEndpoint = async (
   let responseContent = "";
   const request = {
     body: { functionName, payload },
-    headers: token ? { authorization: `Bearer ${token}` } : {},
+    headers: {
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+      ...(origin ? { origin } : {}),
+    },
     method: "POST",
   } as unknown as IncomingMessage;
   const response = {
@@ -507,6 +524,89 @@ describe("api collaborators & invitation lifecycle (KAN-78..KAN-86)", () => {
       hasHigherPlan: true,
       limit: 3,
       reason: "limit_reached",
+    });
+  });
+
+  describe("invitation email (Q11, KAN-77 spec D-2)", () => {
+    const LOCAL_ORIGIN = "http://localhost:5173";
+    const REGISTER_PAYLOAD = Object.freeze({
+      businessId: BUSINESS_ID,
+      email: "nuevo@salon.com",
+      fullName: "Luis Mora",
+      permissions: ["manage_services"],
+      phone: "+50688882222",
+      serviceIds: ["service-1"],
+      specialty: null,
+    });
+
+    beforeEach(() => {
+      mailFake.sendMail.mockReset().mockResolvedValue(undefined);
+      adminFake.documents.set("plans/plan-basic", {
+        limits: { maxCollaborators: 5 },
+        status: "active",
+      });
+      process.env.GMAIL_USER = "reservas@example.com";
+      process.env.GMAIL_APP_PASSWORD = "abcd efgh ijkl mnop";
+    });
+
+    afterEach(() => {
+      delete process.env.GMAIL_USER;
+      delete process.env.GMAIL_APP_PASSWORD;
+    });
+
+    it("KAN-79: registering emails the invitation with a link to this app", async () => {
+      const result = await callEndpoint(
+        "registerCollaborator",
+        { ...REGISTER_PAYLOAD },
+        "test-subscriber-token",
+        LOCAL_ORIGIN,
+      );
+
+      expect(result.statusCode).toBe(200);
+      expect(result.body.emailSent).toBe(true);
+      const invitationLink = `${LOCAL_ORIGIN}/accept-invitation?token=${encodeURIComponent(String(result.body.invitationToken))}`;
+      expect(mailFake.sendMail).toHaveBeenCalledOnce();
+      expect(mailFake.sendMail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          text: expect.stringContaining(invitationLink),
+          to: "nuevo@salon.com",
+        }),
+      );
+    });
+
+    it("KAN-79: a failed send keeps the collaborator and answers emailSent false", async () => {
+      mailFake.sendMail.mockRejectedValue(new Error("SMTP down"));
+
+      const result = await callEndpoint(
+        "registerCollaborator",
+        { ...REGISTER_PAYLOAD },
+        "test-subscriber-token",
+        LOCAL_ORIGIN,
+      );
+
+      expect(result.statusCode).toBe(200);
+      expect(result.body.emailSent).toBe(false);
+      expect(
+        adminFake.documents.get(
+          `businesses/${BUSINESS_ID}/collaborators/${String(result.body.collaboratorId)}`,
+        )?.status,
+      ).toBe("invited");
+    });
+
+    it("KAN-79: without the Gmail variables nothing is sent and the portal gets the link", async () => {
+      delete process.env.GMAIL_USER;
+
+      const result = await callEndpoint(
+        "registerCollaborator",
+        { ...REGISTER_PAYLOAD },
+        "test-subscriber-token",
+        LOCAL_ORIGIN,
+      );
+
+      expect(result.statusCode).toBe(200);
+      expect(result.body.emailSent).toBe(false);
+      expect(result.body.invitationToken).toEqual(expect.any(String));
+      expect(mailFake.sendMail).not.toHaveBeenCalled();
     });
   });
 

@@ -11,6 +11,7 @@ import {
 import {
   registerCollaboratorPayloadSchema,
   type RegisterCollaboratorResult,
+  type SendCollaboratorInvitationEmail,
 } from "../models/CollaboratorHandlers.model.js";
 import {
   assertBusinessIsActive,
@@ -31,6 +32,8 @@ export interface HandleRegisterCollaboratorInput {
   readonly firestore: Firestore;
   readonly now: Date;
   readonly payload: unknown;
+  /** Missing when the email is not configured: the portal shows the link. */
+  readonly sendInvitationEmail?: SendCollaboratorInvitationEmail;
 }
 
 /**
@@ -43,6 +46,7 @@ export const handleRegisterCollaborator = async ({
   firestore,
   now,
   payload,
+  sendInvitationEmail,
 }: HandleRegisterCollaboratorInput): Promise<RegisterCollaboratorResult> => {
   const {
     businessId,
@@ -153,9 +157,21 @@ export const handleRegisterCollaborator = async ({
     );
   });
 
+  // After the commit: a failed send never undoes the registration (Q11).
+  const emailSent = sendInvitationEmail
+    ? await sendInvitationEmail({
+        businessName: String(businessData.name ?? ""),
+        email,
+        fullName,
+        invitationToken,
+        language: subscriberLanguage,
+      })
+    : false;
+
   return {
     collaboratorId: collaboratorReference.id,
     email,
+    emailSent,
     invitationToken,
     status: COLLABORATOR_STATUS.INVITED,
   };

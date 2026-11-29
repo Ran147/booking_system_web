@@ -21,8 +21,15 @@ import { handleUpdateCollaborator } from "../functions/src/collaborators/handler
 import { handleUpdateCollaboratorPermissions } from "../functions/src/collaborators/handlers/handleUpdateCollaboratorPermissions.js";
 import { handleUpdateCollaboratorStatus } from "../functions/src/collaborators/handlers/handleUpdateCollaboratorStatus.js";
 import { handleValidateCollaboratorInvitation } from "../functions/src/collaborators/handlers/handleValidateCollaboratorInvitation.js";
+import type { SendCollaboratorInvitationEmail } from "../functions/src/collaborators/models/CollaboratorHandlers.model.js";
+import { createCollaboratorInvitationSender } from "../functions/src/collaborators/utils/collaboratorInvitationEmail.js";
 import { CallableFailure } from "../functions/src/shared/CallableFailure.js";
-import type { Nullable } from "../src/types/Nullable";
+import {
+  createGmailSendMail,
+  readGmailCredentials,
+} from "../functions/src/shared/mail/gmailSendMail.js";
+import { resolveAppBaseUrl } from "../functions/src/shared/resolveAppBaseUrl.js";
+import type { Nullable, NullableUndefined } from "../src/types/Nullable";
 
 const HTTP_METHOD = Object.freeze({
   DELETE: "DELETE",
@@ -976,6 +983,27 @@ const sendResetEmailIfAccountExists = async (
     if (hasErrorCode(error, FIREBASE_ADMIN_ERROR_CODE.USER_NOT_FOUND)) return;
     // Infrastructure failures must not tell the visitor anything either.
   }
+};
+
+// The invitation email of the collaborators (KAN-77 spec D-2, Q11): Gmail
+// from the GMAIL_* variables, with links on this app's origin. Undefined when
+// either is missing, so the handler answers emailSent: false and the portal
+// shows the link instead.
+const createInvitationEmailSender = (
+  request: IncomingMessage,
+): NullableUndefined<SendCollaboratorInvitationEmail> => {
+  const credentials = readGmailCredentials(process.env);
+  const originHeader = request.headers?.origin;
+  const baseUrl = resolveAppBaseUrl(
+    typeof originHeader === "string" ? originHeader : null,
+    process.env,
+  );
+  return credentials && baseUrl
+    ? createCollaboratorInvitationSender({
+        baseUrl,
+        sendMail: createGmailSendMail(credentials),
+      })
+    : undefined;
 };
 
 const verifyRecaptchaTokenOnServer = async (
@@ -2574,6 +2602,7 @@ export default async function handler(
           firestore,
           now: new Date(),
           payload,
+          sendInvitationEmail: createInvitationEmailSender(request),
         }),
       );
       return;
@@ -2587,6 +2616,7 @@ export default async function handler(
           firestore,
           now: new Date(),
           payload,
+          sendInvitationEmail: createInvitationEmailSender(request),
         }),
       );
       return;
@@ -2622,6 +2652,7 @@ export default async function handler(
           firestore,
           now: new Date(),
           payload,
+          sendInvitationEmail: createInvitationEmailSender(request),
           sendPasswordResetEmail: (email, userId) =>
             sendCollaboratorPasswordResetEmail(auth, firestore, email, userId),
         }),

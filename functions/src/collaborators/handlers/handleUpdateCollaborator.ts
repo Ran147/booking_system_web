@@ -6,13 +6,13 @@ import { BOOKING_STATUS } from "../../shared/constants/BookingStatus.constants.j
 import { COLLABORATOR_STATUS } from "../../shared/constants/CollaboratorStatus.constants.js";
 import { FIRESTORE_COLLECTION } from "../../shared/constants/FirestoreCollection.constants.js";
 import { parseCallablePayload } from "../../shared/parseCallablePayload.js";
-import type { Nullable } from "../../shared/types/Nullable.js";
 import {
   COLLABORATOR_ERROR_REASON,
   COLLABORATOR_HANDLER_ERROR,
 } from "../constants/CollaboratorHandler.constants.js";
 import {
   updateCollaboratorPayloadSchema,
+  type SendCollaboratorInvitationEmail,
   type UpdateCollaboratorResult,
 } from "../models/CollaboratorHandlers.model.js";
 import {
@@ -36,6 +36,8 @@ export interface HandleUpdateCollaboratorInput {
   readonly firestore: Firestore;
   readonly now: Date;
   readonly payload: unknown;
+  /** Missing when the email is not configured: the portal shows the link. */
+  readonly sendInvitationEmail?: SendCollaboratorInvitationEmail;
 }
 
 /**
@@ -49,6 +51,7 @@ export const handleUpdateCollaborator = async ({
   firestore,
   now,
   payload,
+  sendInvitationEmail,
 }: HandleUpdateCollaboratorInput): Promise<UpdateCollaboratorResult> => {
   const {
     businessId,
@@ -242,15 +245,25 @@ export const handleUpdateCollaborator = async ({
     },
   );
 
-  const responsePayload: {
-    readonly collaboratorId: string;
-    readonly emailChanged: boolean;
-    readonly invitationToken?: Nullable<string>;
-    readonly upcomingAffectedBookingsCount: number;
-  } = {
+  // A new address of an invited collaborator gets the invitation again, after
+  // the commit (Q11).
+  const emailSent =
+    isEmailChanged && email && newInvitationToken && subscriberLanguage
+      ? await (sendInvitationEmail?.({
+          businessName: String(businessData.name ?? ""),
+          email,
+          fullName,
+          invitationToken: newInvitationToken,
+          language: subscriberLanguage,
+        }) ?? Promise.resolve(false))
+      : false;
+
+  const responsePayload: UpdateCollaboratorResult = {
     collaboratorId,
     emailChanged: isEmailChanged,
-    ...(isEmailChanged ? { invitationToken: newInvitationToken } : {}),
+    ...(isEmailChanged
+      ? { emailSent, invitationToken: newInvitationToken }
+      : {}),
     upcomingAffectedBookingsCount,
   };
 

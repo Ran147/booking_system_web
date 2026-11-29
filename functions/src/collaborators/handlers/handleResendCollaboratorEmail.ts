@@ -13,6 +13,7 @@ import {
 import {
   resendCollaboratorEmailPayloadSchema,
   type ResendCollaboratorEmailResult,
+  type SendCollaboratorInvitationEmail,
 } from "../models/CollaboratorHandlers.model.js";
 import {
   assertBusinessIsActive,
@@ -34,6 +35,8 @@ export interface HandleResendCollaboratorEmailInput {
     email: string,
     userId: Nullable<string>,
   ) => Promise<void>;
+  /** Missing when the email is not configured: the portal shows the link. */
+  readonly sendInvitationEmail?: SendCollaboratorInvitationEmail;
 }
 
 /**
@@ -46,6 +49,7 @@ export const handleResendCollaboratorEmail = async ({
   firestore,
   now,
   payload,
+  sendInvitationEmail,
   sendPasswordResetEmail,
 }: HandleResendCollaboratorEmailInput): Promise<ResendCollaboratorEmailResult> => {
   const { businessId, collaboratorId } = parseCallablePayload(
@@ -134,8 +138,20 @@ export const handleResendCollaboratorEmail = async ({
       });
     });
 
+    // After the commit: a failed send keeps the new link for the portal (Q11).
+    const emailSent = sendInvitationEmail
+      ? await sendInvitationEmail({
+          businessName: String(businessData.name ?? ""),
+          email,
+          fullName: String(collaboratorData.fullName ?? ""),
+          invitationToken,
+          language: subscriberLanguage,
+        })
+      : false;
+
     return {
       collaboratorId,
+      emailSent,
       invitationToken,
       kind: COLLABORATOR_EMAIL_KIND.INVITATION,
     };
