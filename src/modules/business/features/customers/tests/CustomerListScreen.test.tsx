@@ -1,4 +1,5 @@
-import { waitFor } from "@testing-library/react";
+import { screen as testingScreen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { FirebaseError } from "firebase/app";
 import type { RouteObject } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -29,8 +30,14 @@ vi.mock("@/modules/business/layout/api/fetchBusinessGate", () => ({
 }));
 
 const CUSTOMERS_PATH = `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMERS}`;
+const CUSTOMER_NEW_PATH = `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMER_NEW}`;
+const CUSTOMER_FORM_MARKER = "customer-form-page";
 const listRoutes: RouteObject[] = [
   { element: <CustomerListPage />, path: CUSTOMERS_PATH },
+  {
+    element: <p data-testid={CUSTOMER_FORM_MARKER} />,
+    path: CUSTOMER_NEW_PATH,
+  },
 ];
 
 const ANA: CustomerListItem = {
@@ -77,7 +84,7 @@ const renderCustomerList = (): ReturnType<typeof createCustomerListScreen> => {
   return createCustomerListScreen();
 };
 
-describe("CustomerListPage (KAN-89)", () => {
+describe("CustomerListPage (KAN-89, KAN-88)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockBusinessStatus(BUSINESS_STATUS.ACTIVE);
@@ -207,6 +214,25 @@ describe("CustomerListPage (KAN-89)", () => {
 
     expect(await screen.findText("Ana Perez")).toBeInTheDocument();
     expect(await screen.findReadOnlyNotice()).toBeInTheDocument();
+  });
+
+  it("AC-KAN-89-06: an inactive business sees the create action disabled", async () => {
+    mockBusinessStatus(BUSINESS_STATUS.INACTIVE);
+    const screen = renderCustomerList();
+    await screen.findReadOnlyNotice();
+
+    expect(await screen.findCreateButton()).toBeDisabled();
+  });
+
+  it("AC-KAN-88-01: the create action opens the form to register a customer", async () => {
+    const screen = renderCustomerList();
+    await screen.findText("Ana Perez");
+
+    await userEvent.click(await screen.findCreateButton());
+
+    expect(
+      await testingScreen.findByTestId(CUSTOMER_FORM_MARKER),
+    ).toBeInTheDocument();
   });
 
   it("AC-KAN-89-06: an active business sees no read-only notice", async () => {
