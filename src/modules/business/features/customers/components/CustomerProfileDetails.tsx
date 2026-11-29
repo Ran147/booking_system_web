@@ -1,13 +1,15 @@
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Badge,
+  BADGE_VARIANT,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   StatusBadge,
 } from "@/components/common";
-import { I18N_NAMESPACE, TONE } from "@/constants";
+import { I18N_NAMESPACE } from "@/constants";
 import { CUSTOMER_STATUS_TONE } from "@/domain";
 import type { CustomerDetail } from "../models";
 
@@ -45,11 +47,11 @@ export const CustomerProfileDetails = ({
             <StatusBadge tone={CUSTOMER_STATUS_TONE[customer.status]}>
               {t(`common:customerStatus.${customer.status}`)}
             </StatusBadge>
-            <StatusBadge tone={TONE.NEUTRAL}>
+            <Badge variant={BADGE_VARIANT.SECONDARY}>
               {customer.hasAccount
                 ? t("business:customers.profile.hasAccount")
                 : t("business:customers.profile.noAccount")}
-            </StatusBadge>
+            </Badge>
           </div>
         </div>
       </CardHeader>

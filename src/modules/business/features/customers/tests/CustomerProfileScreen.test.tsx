@@ -116,6 +116,12 @@ describe("CustomerProfilePage (KAN-90)", () => {
     expect(
       await profile.findBookingStatus(BOOKING_STATUS.COMPLETED),
     ).toBeInTheDocument();
+    // The row and the last visit show the same date, in the business zone.
+    expect(
+      await profile.findAllText(
+        formatDateTime(CUT.startsAt, BUSINESS_TIME_ZONE, testI18n.language),
+      ),
+    ).toHaveLength(2);
     expect(fetchCustomerDetail).toHaveBeenCalledWith(
       SUBSCRIBER_SESSION.businessId,
       "customer-ana",

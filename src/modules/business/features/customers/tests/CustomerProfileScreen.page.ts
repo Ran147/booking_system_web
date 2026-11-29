@@ -21,6 +21,7 @@ export interface CustomerProfileScreenPageObject {
   ) => Promise<HTMLElement>;
   readonly findNoBookings: () => Promise<HTMLElement>;
   readonly findNoVisits: () => Promise<HTMLElement>;
+  readonly findAllText: (text: string) => Promise<HTMLElement[]>;
   readonly findText: (text: string) => Promise<HTMLElement>;
 }
 
@@ -65,6 +66,7 @@ export const createCustomerProfileScreen =
         screen.findByText(testI18n.t("business:customers.profile.noBookings")),
       findNoVisits: () =>
         screen.findByText(testI18n.t("business:customers.profile.noVisits")),
+      findAllText: (text: string) => screen.findAllByText(text),
       findText: (text: string) => screen.findByText(text),
     };
   };
