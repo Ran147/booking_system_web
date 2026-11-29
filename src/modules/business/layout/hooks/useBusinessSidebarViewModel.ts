@@ -251,9 +251,10 @@ export const useBusinessSidebarViewModel = (
     },
     {
       description: t("business:layout.sidebar.customersDescription"),
+      href: `/business/${ROUTE_PATH.BUSINESS.CUSTOMERS}`,
       icon: Users,
       id: "customers",
-      isAvailable: false,
+      isAvailable: true,
       label: t("business:layout.sidebar.customers"),
     },
     {
