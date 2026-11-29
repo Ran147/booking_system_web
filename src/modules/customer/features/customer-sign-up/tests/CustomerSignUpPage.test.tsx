@@ -305,3 +305,95 @@ describe("CustomerSignUpPage (KAN-123)", () => {
     ).toBeNull();
   });
 });
+
+describe("CustomerSignUpPage show / hide password (KAN-125)", () => {
+  beforeEach(() => {
+    answerSignUpWith(VERIFICATION_EMAIL_STATUS.SENT);
+  });
+
+  afterEach(() => {
+    vi.mocked(callFunction).mockReset();
+    vi.unstubAllGlobals();
+  });
+
+  it("AC-KAN-125-01: the control shows and hides the password without changing it", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await signUpPage.typeInto("password", STRONG_PASSWORD);
+    expect(signUpPage.getField("password")).toHaveAttribute("type", "password");
+
+    await signUpPage.togglePasswordVisibility(false);
+
+    expect(signUpPage.getField("password")).toHaveAttribute("type", "text");
+    expect(signUpPage.getField("password")).toHaveValue(STRONG_PASSWORD);
+
+    await signUpPage.togglePasswordVisibility(true);
+
+    expect(signUpPage.getField("password")).toHaveAttribute("type", "password");
+    expect(signUpPage.getField("password")).toHaveValue(STRONG_PASSWORD);
+  });
+
+  it("AC-KAN-125-02: a validation error keeps the shown password and its value", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await fillValidForm(signUpPage, "fullName");
+    await signUpPage.togglePasswordVisibility(false);
+
+    await signUpPage.clickSubmit();
+
+    expect(await findValidationMessage("required")).toBeInTheDocument();
+    expect(signUpPage.getField("password")).toHaveAttribute("type", "text");
+    expect(signUpPage.getField("password")).toHaveValue(STRONG_PASSWORD);
+    expect(callFunction).not.toHaveBeenCalled();
+  });
+
+  it("AC-KAN-125-02: a network error keeps the shown password and its value", async () => {
+    vi.stubGlobal("navigator", { ...navigator, onLine: false });
+    rejectSignUpWith(FIREBASE_ERROR_CODE.FUNCTIONS_INTERNAL);
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await fillValidForm(signUpPage);
+    await signUpPage.togglePasswordVisibility(false);
+
+    await signUpPage.clickSubmit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      testI18n.t("common:errors.network"),
+    );
+    expect(signUpPage.getField("password")).toHaveAttribute("type", "text");
+    expect(signUpPage.getField("password")).toHaveValue(STRONG_PASSWORD);
+  });
+
+  it("AC-KAN-125-03: after a successful sign-up the password is no longer on screen", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await fillValidForm(signUpPage);
+    await signUpPage.togglePasswordVisibility(false);
+
+    await signUpPage.clickSubmit();
+
+    expect(
+      await screen.findByText(testI18n.t("customer:signUp.verification.sent")),
+    ).toBeInTheDocument();
+    expect(screen.queryByDisplayValue(STRONG_PASSWORD)).toBeNull();
+  });
+
+  it("AC-KAN-125-04: the control works with the keyboard and its name says what it will do", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await signUpPage.typeInto("password", STRONG_PASSWORD);
+
+    await signUpPage.focusPasswordToggle();
+
+    expect(signUpPage.getPasswordToggle(false)).toHaveFocus();
+
+    await signUpPage.pressFocusedControl();
+
+    expect(signUpPage.getField("password")).toHaveAttribute("type", "text");
+    expect(signUpPage.getPasswordToggle(true)).toHaveFocus();
+    expect(signUpPage.getPasswordToggle(true)).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+});
