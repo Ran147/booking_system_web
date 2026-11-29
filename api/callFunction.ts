@@ -8,6 +8,10 @@ import {
   Timestamp,
   type Firestore,
 } from "firebase-admin/firestore";
+import { handleCompleteCustomerSignUp } from "../functions/src/auth/handlers/handleCompleteCustomerSignUp.js";
+import { createVerificationEmailSender } from "../functions/src/auth/sendVerificationEmail.js";
+import { verifyRecaptchaToken } from "../functions/src/auth/verifyRecaptchaToken.js";
+import { handlePayPlanCheckout } from "../functions/src/billing/handlers/handlePayPlanCheckout.js";
 import { handleCreateBooking } from "../functions/src/bookings/handlers/handleCreateBooking.js";
 import { handleGetAvailability } from "../functions/src/bookings/handlers/handleGetAvailability.js";
 import { handleAcceptCollaboratorInvitation } from "../functions/src/collaborators/handlers/handleAcceptCollaboratorInvitation.js";
@@ -48,6 +52,7 @@ const FUNCTION_NAME = Object.freeze({
   ACCEPT_COLLABORATOR_INVITATION: "acceptCollaboratorInvitation",
   CANCEL_BOOKING: "cancelBooking",
   CHECK_BUSINESS_SLUG: "checkBusinessSlug",
+  COMPLETE_CUSTOMER_SIGN_UP: "completeCustomerSignUp",
   COMPLETE_SUBSCRIBER_SIGN_UP: "completeSubscriberSignUp",
   CREATE_BOOKING: "createBooking",
   CREATE_SCHEDULE_BLOCK: "createScheduleBlock",
@@ -116,10 +121,11 @@ const SERVICE_STATUS = Object.freeze({
   INACTIVE: "inactive",
 } as const);
 
-const CHECKOUT_SIMULATION = Object.freeze({
-  DECLINED_CARD_NUMBER: "4000000000000002",
-  DECLINED_CARD_SUFFIX: "0002",
-  PROCESSING_DELAY_MS: 600,
+// The reCAPTCHA secret key of the Vercel project (KAN-22 spec §3.3). Without
+// it the payment answers unavailable and charges nothing.
+const RECAPTCHA_SECRET = Object.freeze({
+  ENV_VAR: "RECAPTCHA_SECRET_KEY",
+  MISSING_MESSAGE: "RECAPTCHA_SECRET_KEY is not configured",
 } as const);
 
 // Error codes the Admin SDK reports: Auth as text, Firestore as a gRPC status.
@@ -196,6 +202,7 @@ type CallerAccess = (typeof CALLER_ACCESS)[keyof typeof CALLER_ACCESS];
 const PUBLIC_FUNCTION_NAMES: readonly string[] = Object.freeze([
   FUNCTION_NAME.ACCEPT_COLLABORATOR_INVITATION,
   FUNCTION_NAME.CHECK_BUSINESS_SLUG,
+  FUNCTION_NAME.COMPLETE_CUSTOMER_SIGN_UP,
   FUNCTION_NAME.COMPLETE_SUBSCRIBER_SIGN_UP,
   FUNCTION_NAME.PAY_PLAN_CHECKOUT,
   FUNCTION_NAME.REQUEST_PASSWORD_RESET,
@@ -599,6 +606,19 @@ const CALLABLE_FAILURE_HTTP_STATUS: Readonly<Record<string, number>> =
     unauthenticated: HTTP_STATUS.UNAUTHORIZED,
     unavailable: HTTP_STATUS.SERVICE_UNAVAILABLE,
   });
+
+// The reCAPTCHA check of a shared handler in Vercel (Q8): the same Google
+// verification as the callables, with the key of the Vercel project. A missing
+// key fails closed, so a protected action never runs unchecked.
+const assertRecaptchaInVercel = async (
+  recaptchaToken: string,
+): Promise<void> => {
+  const secretKey = process.env[RECAPTCHA_SECRET.ENV_VAR]?.trim();
+  if (!secretKey) {
+    throw new CallableFailure("unavailable", RECAPTCHA_SECRET.MISSING_MESSAGE);
+  }
+  await verifyRecaptchaToken(recaptchaToken, secretKey);
+};
 
 // Runs a shared handler of functions/src (Q8) and answers like a callable:
 // the result on success, `{ code, message, details }` on a CallableFailure,
@@ -1363,6 +1383,26 @@ export default async function handler(
       return;
     }
 
+    // KAN-123: same handler as the emulator callable (Q8). The reCAPTCHA is
+    // checked with RECAPTCHA_SECRET_KEY, fail-closed without it.
+    if (functionName === FUNCTION_NAME.COMPLETE_CUSTOMER_SIGN_UP) {
+      await runSharedHandler(response, () =>
+        handleCompleteCustomerSignUp({
+          auth,
+          caller: null,
+          firestore,
+          now: new Date(),
+          payload,
+          sendVerificationEmail: createVerificationEmailSender({
+            auth,
+            webApiKey: readWebApiKey(),
+          }),
+          verifyRecaptcha: assertRecaptchaInVercel,
+        }),
+      );
+      return;
+    }
+
     if (functionName === FUNCTION_NAME.COMPLETE_SUBSCRIBER_SIGN_UP) {
       const email = String(
         payload.email || payload.signUpToken || "nuevo-negocio@demo.com",
@@ -1547,39 +1587,18 @@ export default async function handler(
       return;
     }
 
+    // The visitor pays before having an account: the same handler as the
+    // callable, with the reCAPTCHA key of Vercel (KAN-22 spec §3.3).
     if (functionName === FUNCTION_NAME.PAY_PLAN_CHECKOUT) {
-      const cardNumber = String(payload.cardNumber || "");
-      if (cardNumber === CHECKOUT_SIMULATION.DECLINED_CARD_NUMBER) {
-        sendJsonResponse(response, HTTP_STATUS.PRECONDITION_FAILED, {
-          details: { reason: "paymentDeclined" },
-          error: "failed-precondition",
-          message: "The simulated gateway declined the card",
-        });
-        return;
-      }
-
-      const attemptId = String(payload.attemptId || `attempt-${Date.now()}`);
-      const email = String(payload.email || "checkout@demo.com");
-      const planId = String(payload.planId || "plan-pro");
-      const checkoutReference = firestore
-        .collection("planCheckouts")
-        .doc(attemptId);
-
-      await checkoutReference.set({
-        amountInCents: Number(payload.expectedPriceInCents || 2900),
-        email,
-        language: String(payload.language || "es"),
-        paidAt: Timestamp.now(),
-        paymentReference: `sim_${Date.now().toString(16)}`,
-        planId,
-        signUpCompletedAt: null,
-        signUpLinkExpiresAt: null,
-        signUpTokenHash: null,
-        termsAcceptedAt: Timestamp.now(),
-        termsVersion: "provisional-2026-10-17",
-      });
-
-      sendJsonResponse(response, HTTP_STATUS.OK, { email });
+      await runSharedHandler(response, () =>
+        handlePayPlanCheckout({
+          assertRecaptcha: assertRecaptchaInVercel,
+          caller: null,
+          firestore,
+          now: new Date(),
+          payload,
+        }),
+      );
       return;
     }
 

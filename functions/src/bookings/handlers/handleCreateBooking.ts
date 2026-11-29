@@ -1,4 +1,5 @@
 import { CallableFailure } from "../../shared/CallableFailure.js";
+import { buildCustomerSearchFields } from "../../shared/buildCustomerSearchFields.js";
 import { BOOKING_CONFIRMATION_MODE } from "../../shared/constants/BookingConfirmationMode.constants.js";
 import { BOOKING_STATUS } from "../../shared/constants/BookingStatus.constants.js";
 import { BUSINESS_STATUS } from "../../shared/constants/BusinessStatus.constants.js";
@@ -228,6 +229,11 @@ export const handleCreateBooking = async ({
         email: profileData.email ?? null,
         fullName: profileData.fullName ?? null,
         phone: profileData.phone ?? null,
+        // KAN-89: what the business's customer list searches.
+        ...buildCustomerSearchFields({
+          fullName: profileData.fullName ?? null,
+          phone: profileData.phone ?? null,
+        }),
         status: CUSTOMER_STATUS.ACTIVE,
         userId: customerUserId,
       });
