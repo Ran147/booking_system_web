@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm, type FieldError } from "react-hook-form";
+import { useForm, useWatch, type FieldError } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import {
@@ -50,6 +50,8 @@ export const useCustomerSignUpViewModel = (): CustomerSignUpViewModel => {
     resolver: zodResolver(customerSignUpFormSchema),
   });
   const { errors } = form.formState;
+  // The meter reads the same rules as the schema (AC-KAN-124-03).
+  const password = useWatch({ control: form.control, name: "password" });
   const completeSignUpMutation = useCompleteCustomerSignUpMutation();
   const [recaptchaToken, setRecaptchaToken] = useState<Nullable<string>>(null);
   const [recaptchaResetSignal, setRecaptchaResetSignal] = useState(0);
@@ -123,6 +125,7 @@ export const useCustomerSignUpViewModel = (): CustomerSignUpViewModel => {
     isSubmitting:
       form.formState.isSubmitting || completeSignUpMutation.isPending,
     language,
+    password,
     recaptchaResetSignal,
     recaptchaSiteKey,
     submitError,
