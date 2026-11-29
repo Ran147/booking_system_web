@@ -179,8 +179,9 @@ export interface CustomerMetrics {
 /**
  * @typedef {Object} CustomerProfileViewModel
  * @property {readonly CustomerBookingRow[]} bookingRows - Reservas de la pagina actual.
- * @property {ViewState} bookingsViewState - Estado del historial.
  * @property {ErrorMessageKey} bookingsErrorMessageKey - Clave de `common:errors.*` del historial.
+ * @property {number} bookingsPageNumber - Pagina actual del historial, desde 1.
+ * @property {ViewState} bookingsViewState - Estado del historial.
  * @property {Nullable<CustomerDetail>} customer - Cliente; `null` si no existe.
  * @property {ErrorMessageKey} detailErrorMessageKey - Clave de `common:errors.*` del cliente.
  * @property {() => void} handleBackClick - Vuelve al listado.
@@ -195,7 +196,6 @@ export interface CustomerMetrics {
  * @property {boolean} isNotFound - El cliente no existe en este negocio.
  * @property {Nullable<string>} lastVisitLabel - Ultima visita ya formateada, o `null`.
  * @property {Nullable<CustomerMetrics>} metrics - Numeros clave, cuando cargaron.
- * @property {number} bookingsPageNumber - Pagina actual del historial, desde 1.
  */
 export interface CustomerProfileViewModel {
   readonly bookingRows: readonly CustomerBookingRow[];
