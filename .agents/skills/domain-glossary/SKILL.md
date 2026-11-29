@@ -324,7 +324,7 @@ The `TransitionMap<BookingStatus>` annotation makes `tsc` fail if a status is mi
 
 ## 5. Decisions (log)
 
-Source: `docs/decisions/open-questions.md`. Q1–Q7 were decided on 2026-09-28 and Q8 on 2026-10-24. **Q9 and Q11 are open.** The table is kept as a decision log. If a new question opens, add it here as "Open" and, while it is open, **do not** invent names, statuses or fields for it; specs that depend on it are marked `BLOCKED` by `backlog-to-spec`.
+Source: `docs/decisions/open-questions.md`. Q1–Q7 were decided on 2026-09-28, Q8 on 2026-10-24 and Q11 on 2026-11-29. **Q9 is open.** The table is kept as a decision log. If a new question opens, add it here as "Open" and, while it is open, **do not** invent names, statuses or fields for it; specs that depend on it are marked `BLOCKED` by `backlog-to-spec`.
 
 | Id | Question | Status | What it put in this glossary |
 | --- | --- | --- | --- |
@@ -337,7 +337,7 @@ Source: `docs/decisions/open-questions.md`. Q1–Q7 were decided on 2026-09-28 a
 | Q7 | Does the MVP include checkout, or start with a business created by hand? | Decided (2026-09-28): plan checkout from the landing with the simulated gateway | `PlanCheckout` (§3); `[*] → pending` for `Business` (§4.3). |
 | Q8 | Where does the server code run without Cloud Functions? | Decided (2026-10-24): one Vercel Function dispatches to the callables of `functions/src` with `firebase-admin`; rules strict again | Nothing in the entities. "Cloud Function" in this glossary means a callable run by the Vercel dispatcher (`docs/decisions/2026-10-24-Q8-server-functions-on-vercel.md`). |
 | Q9 | How do scheduled jobs (booking reminders) run? (KAN-165; the email half moved to Q11 on 2026-11-26) | **Open** | Nothing until decided. `Reminder` (§3) stays a scheduled job with no stored entity; how it is scheduled is BLOCKED. |
-| Q11 | Which provider sends the app emails, and from where? (KAN-24, KAN-164, KAN-166, KAN-97, KAN-191) | **Open** (proposal: the project's Gmail from Vercel with `nodemailer`) | Nothing until decided. |
+| Q11 | Which provider sends the app emails, and from where? (KAN-24, KAN-164, KAN-166, KAN-97, KAN-191) | Decided (2026-11-29): the project's Gmail from the Vercel Function with `nodemailer`, behind one mail adapter in `functions/src` | Nothing in the entities. Credentials only in `GMAIL_USER` and `GMAIL_APP_PASSWORD` (Vercel). |
 
 When a decision is recorded, update this section and the affected machine **in the same PR**. A partially decided question stays BLOCKED for everything not yet decided.
 
