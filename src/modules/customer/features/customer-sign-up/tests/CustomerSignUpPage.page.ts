@@ -26,12 +26,18 @@ export interface CustomerSignUpPageObject {
   readonly clickSubmit: () => Promise<void>;
   readonly doubleClickSubmit: () => Promise<void>;
   readonly findTitle: () => Promise<HTMLElement>;
+  readonly focusPasswordToggle: () => Promise<void>;
   readonly getField: (field: CustomerSignUpField) => HTMLElement;
   readonly getPasswordRule: (ruleId: PasswordRuleId) => HTMLElement;
+  readonly getPasswordToggle: (isPasswordVisible: boolean) => HTMLElement;
   readonly getRecaptcha: () => HTMLElement;
   readonly getStrengthStatus: () => HTMLElement;
   readonly getSubmitButton: () => HTMLElement;
+  readonly pressFocusedControl: () => Promise<void>;
   readonly solveRecaptcha: () => Promise<void>;
+  readonly togglePasswordVisibility: (
+    isPasswordVisible: boolean,
+  ) => Promise<void>;
   readonly typeInto: (
     field: CustomerSignUpField,
     value: string,
@@ -54,6 +60,17 @@ export const createCustomerSignUpPage = (): CustomerSignUpPageObject => {
       name: testI18n.t("customer:signUp.form.recaptchaLabel"),
     });
 
+  // The show / hide control of the shared PasswordInput: its name says what
+  // it will do (AC-KAN-125-04).
+  const getPasswordToggle = (isPasswordVisible: boolean): HTMLElement =>
+    screen.getByRole(ARIA_ROLE.BUTTON, {
+      name: testI18n.t(
+        isPasswordVisible
+          ? "common:auth.password.hide"
+          : "common:auth.password.show",
+      ),
+    });
+
   return {
     blurField: async (): Promise<void> => {
       await user.tab();
@@ -70,6 +87,11 @@ export const createCustomerSignUpPage = (): CustomerSignUpPageObject => {
         { level: 1, name: testI18n.t("customer:signUp.title") },
         { timeout: PAGE_TIMEOUT_MS },
       ),
+    // The toggle comes right after the password input in the tab order.
+    focusPasswordToggle: async (): Promise<void> => {
+      await user.click(getField("password"));
+      await user.tab();
+    },
     getField,
     // Each rule of the strength meter, read with its met / missing mark.
     getPasswordRule: (ruleId: PasswordRuleId): HTMLElement =>
@@ -82,11 +104,20 @@ export const createCustomerSignUpPage = (): CustomerSignUpPageObject => {
           ),
         ),
       ),
+    getPasswordToggle,
     getRecaptcha,
     getStrengthStatus: (): HTMLElement => screen.getByRole(ARIA_ROLE.STATUS),
     getSubmitButton,
+    pressFocusedControl: async (): Promise<void> => {
+      await user.keyboard("{Enter}");
+    },
     solveRecaptcha: async (): Promise<void> => {
       await user.click(getRecaptcha());
+    },
+    togglePasswordVisibility: async (
+      isPasswordVisible: boolean,
+    ): Promise<void> => {
+      await user.click(getPasswordToggle(isPasswordVisible));
     },
     typeInto: async (field, value): Promise<void> => {
       await user.type(getField(field), value);
