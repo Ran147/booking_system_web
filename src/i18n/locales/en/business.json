@@ -222,6 +222,29 @@
         "status": "Status"
       },
       "title": "Customers"
+    },
+    "profile": {
+      "backAction": "Back to customers",
+      "emailLabel": "Email",
+      "hasAccount": "Has an account",
+      "historyColumns": {
+        "date": "Date and time",
+        "price": "Price",
+        "service": "Service",
+        "status": "Status"
+      },
+      "historyTitle": "Bookings with your business",
+      "metrics": {
+        "cancelled": "Cancelled",
+        "lastVisit": "Last visit",
+        "noShow": "No-show",
+        "total": "Total bookings"
+      },
+      "noAccount": "No account",
+      "noBookings": "This customer has no bookings with your business yet.",
+      "noVisits": "No visits yet",
+      "phoneLabel": "Phone",
+      "title": "Customer profile"
     }
   },
   "errors": {

@@ -1,1 +1,1 @@
-export { CustomerListPage } from "./pages";
+export { CustomerListPage, CustomerProfilePage } from "./pages";

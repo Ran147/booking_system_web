@@ -71,11 +71,11 @@ Propuesta: agregar `|| collaboratorCan(businessId, 'manage_customers')` a la **l
 | `api/CustomerBookingDocument.schema.ts` | Adaptador Zod con solo los campos que se muestran (`api-query-standards`) |
 | `components/CustomerProfileDetails.tsx` | Datos básicos, `StatusBadge` del estado y "Tiene cuenta" / "Sin cuenta" |
 | `components/CustomerMetricsCards.tsx` | Las cuatro métricas |
-| `components/CustomerBookingHistory.tsx` | `Table` + `BookingStatusLabel` + `CursorPagination`, o el vacío |
+| `components/CustomerBookingHistory.tsx`, `CustomerBookingHistoryTable.tsx` | Métricas, `Table` con `StatusBadge` (`BOOKING_STATUS_TONE`, como la agenda) y `CursorPagination`, o el vacío |
 | `components/CustomerListTable.tsx` (de #112) | El nombre pasa a ser un enlace (`AppLink`) al perfil |
 | `customerQueryKeys` | `detail`, `bookings`, `metrics` bajo `all(businessId)` |
 
-**Qué se reutiliza:** `PageTemplate`, `Card`, `Table*`, `StatusBadge`, `BookingStatusLabel`, `CursorPagination`, `EmptyState`, `ErrorState`, `Spinner`, `AppLink` (`@/components/common`); `useCursorPagination`; `formatDateTime`, `formatPrice`, `resolveViewState` (`@/utils`); `mapFirebaseError`; `useBusinessGateQuery` (zona horaria del negocio, ya en caché); `CUSTOMER_STATUS_TONE`, `mapCustomerListItem`, `customerQueryKeys` (de #112); `RequireCollaboratorPermission` con `manage_customers` (el mismo que el listado).
+**Qué se reutiliza:** `PageTemplate`, `Card`, `Table*`, `StatusBadge`, `CursorPagination`, `EmptyState`, `ErrorState`, `Spinner`, `AppLink` (`@/components/common`); `useCursorPagination`; `formatDateTime`, `formatPrice`, `resolveViewState` (`@/utils`); `mapFirebaseError`; `useBusinessGateQuery` (zona horaria del negocio, ya en caché); `CUSTOMER_STATUS_TONE`, `mapCustomerListItem`, `customerQueryKeys` (de #112); `RequireCollaboratorPermission` con `manage_customers` (el mismo que el listado).
 
 **Fechas y precios:** `formatDateTime(startsAt, timeZone del negocio, idioma)` y `formatPrice(priceInCents, CURRENCY_CODE.CRC, idioma)`, como la agenda. Sin `timeZone` en el negocio se usa la zona por defecto de la agenda.
 
@@ -98,8 +98,7 @@ Propuesta: agregar `|| collaboratorCan(businessId, 'manage_customers')` a la **l
 | Archivo | Cubre |
 | --- | --- |
 | `customers/tests/CustomerProfileScreen.test.tsx` + `CustomerProfileScreen.page.ts` | AC-KAN-90-01 … 06 (Page Object, `renderRoutesWithProviders`, `api/` simulada) |
-| `customers/tests/fetchCustomerBookingsPage.test.ts` | Filtro por `customerId`, orden, cursor |
-| `customers/tests/fetchCustomerMetrics.test.ts` | Las cuatro consultas y la última visita sin reservas completadas |
+| `customers/tests/fetchCustomerProfileData.test.ts` | Historial: filtro por `customerId`, orden, cursor. Métricas: las cuatro consultas y la última visita sin reservas completadas |
 | `customers/tests/CustomerListScreen.test.tsx` | El nombre abre el perfil |
 | `tests/rules/businessCustomers.rules.test.ts` | §3.2: colaborador con `manage_customers` lee reservas; sin el permiso, no; nadie escribe |
 

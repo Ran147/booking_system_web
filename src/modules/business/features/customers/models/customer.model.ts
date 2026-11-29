@@ -1,10 +1,10 @@
 import type { ErrorMessageKey, ViewState } from "@/constants";
-import type { CustomerStatus } from "@/domain";
+import type { BookingStatus, CustomerStatus } from "@/domain";
 import type { Nullable, PageCursor } from "@/types";
 import type { CustomerSearchField } from "../constants";
 
 /**
- * @file Contratos del listado de clientes del negocio (KAN-87, KAN-89).
+ * @file Contratos del listado (KAN-89) y del perfil (KAN-90) de clientes del negocio (KAN-87).
  */
 
 /**
@@ -93,4 +93,127 @@ export interface CustomerListViewModel {
   readonly pageNumber: number;
   readonly totalCount: number;
   readonly viewState: ViewState;
+}
+
+/**
+ * Cliente del perfil (KAN-90).
+ * @typedef {Object} CustomerDetail
+ * @property {Nullable<string>} email - Correo, si lo tiene.
+ * @property {Nullable<string>} fullName - Nombre completo, si se conoce.
+ * @property {boolean} hasAccount - El registro esta ligado a una cuenta (`userId`).
+ * @property {string} id - Identificador del documento `Customer`.
+ * @property {Nullable<string>} phone - Telefono tal como se escribio.
+ * @property {CustomerStatus} status - `active` o `blocked`.
+ */
+export interface CustomerDetail {
+  readonly email: Nullable<string>;
+  readonly fullName: Nullable<string>;
+  readonly hasAccount: boolean;
+  readonly id: string;
+  readonly phone: Nullable<string>;
+  readonly status: CustomerStatus;
+}
+
+/**
+ * Una reserva del cliente en este negocio, con lo que muestra el historial.
+ * @typedef {Object} CustomerBookingItem
+ * @property {string} id - Identificador de la reserva.
+ * @property {number} priceInCents - Precio de `serviceSnapshot`.
+ * @property {string} serviceName - Nombre de `serviceSnapshot`.
+ * @property {Date} startsAt - Inicio de la reserva.
+ * @property {BookingStatus} status - Estado de la reserva.
+ */
+export interface CustomerBookingItem {
+  readonly id: string;
+  readonly priceInCents: number;
+  readonly serviceName: string;
+  readonly startsAt: Date;
+  readonly status: BookingStatus;
+}
+
+/**
+ * @typedef {Object} CustomerBookingRow
+ * @property {string} formattedDate - Fecha y hora en la zona del negocio.
+ * @property {string} formattedPrice - Precio en la moneda del negocio.
+ * @property {string} id - Identificador de la reserva.
+ * @property {string} serviceName - Nombre del servicio.
+ * @property {BookingStatus} status - Estado de la reserva.
+ */
+export interface CustomerBookingRow {
+  readonly formattedDate: string;
+  readonly formattedPrice: string;
+  readonly id: string;
+  readonly serviceName: string;
+  readonly status: BookingStatus;
+}
+
+/**
+ * @typedef {Object} CustomerBookingsQueryParams
+ * @property {string} businessId - Negocio de la sesion, nunca de la URL.
+ * @property {string} customerId - Cliente del perfil.
+ * @property {Nullable<PageCursor>} pageCursor - Ultima reserva de la pagina anterior.
+ * @property {number} pageSize - Tamano de pagina (`PAGINATION`).
+ */
+export interface CustomerBookingsQueryParams {
+  readonly businessId: string;
+  readonly customerId: string;
+  readonly pageCursor: Nullable<PageCursor>;
+  readonly pageSize: number;
+}
+
+/**
+ * Numeros clave sobre todas las reservas del cliente (AS-4).
+ * @typedef {Object} CustomerMetrics
+ * @property {number} cancelledCount - Reservas `cancelled`.
+ * @property {Nullable<Date>} lastVisitAt - Inicio de la ultima reserva `completed`.
+ * @property {number} noShowCount - Reservas `no_show`.
+ * @property {number} totalCount - Reservas en cualquier estado.
+ */
+export interface CustomerMetrics {
+  readonly cancelledCount: number;
+  readonly lastVisitAt: Nullable<Date>;
+  readonly noShowCount: number;
+  readonly totalCount: number;
+}
+
+/**
+ * @typedef {Object} CustomerProfileViewModel
+ * @property {readonly CustomerBookingRow[]} bookingRows - Reservas de la pagina actual.
+ * @property {ViewState} bookingsViewState - Estado del historial.
+ * @property {ErrorMessageKey} bookingsErrorMessageKey - Clave de `common:errors.*` del historial.
+ * @property {Nullable<CustomerDetail>} customer - Cliente; `null` si no existe.
+ * @property {ErrorMessageKey} detailErrorMessageKey - Clave de `common:errors.*` del cliente.
+ * @property {() => void} handleBackClick - Vuelve al listado.
+ * @property {() => void} handleNextBookingsPage - Pagina siguiente del historial.
+ * @property {() => void} handlePreviousBookingsPage - Pagina anterior del historial.
+ * @property {() => void} handleRetryBookings - Vuelve a pedir el historial y las metricas.
+ * @property {() => void} handleRetryDetail - Vuelve a pedir el cliente.
+ * @property {boolean} hasNextBookingsPage - Hay otra pagina de reservas.
+ * @property {boolean} hasPreviousBookingsPage - Hay una pagina anterior.
+ * @property {boolean} isDetailError - Fallo la carga del cliente.
+ * @property {boolean} isDetailLoading - El cliente esta cargando.
+ * @property {boolean} isNotFound - El cliente no existe en este negocio.
+ * @property {Nullable<string>} lastVisitLabel - Ultima visita ya formateada, o `null`.
+ * @property {Nullable<CustomerMetrics>} metrics - Numeros clave, cuando cargaron.
+ * @property {number} bookingsPageNumber - Pagina actual del historial, desde 1.
+ */
+export interface CustomerProfileViewModel {
+  readonly bookingRows: readonly CustomerBookingRow[];
+  readonly bookingsErrorMessageKey: ErrorMessageKey;
+  readonly bookingsPageNumber: number;
+  readonly bookingsViewState: ViewState;
+  readonly customer: Nullable<CustomerDetail>;
+  readonly detailErrorMessageKey: ErrorMessageKey;
+  readonly handleBackClick: () => void;
+  readonly handleNextBookingsPage: () => void;
+  readonly handlePreviousBookingsPage: () => void;
+  readonly handleRetryBookings: () => void;
+  readonly handleRetryDetail: () => void;
+  readonly hasNextBookingsPage: boolean;
+  readonly hasPreviousBookingsPage: boolean;
+  readonly isDetailError: boolean;
+  readonly isDetailLoading: boolean;
+  readonly isNotFound: boolean;
+  readonly lastVisitLabel: Nullable<string>;
+  readonly metrics: Nullable<CustomerMetrics>;
 }

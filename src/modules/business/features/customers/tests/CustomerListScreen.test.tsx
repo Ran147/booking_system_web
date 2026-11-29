@@ -209,6 +209,15 @@ describe("CustomerListPage (KAN-89)", () => {
     expect(await screen.findReadOnlyNotice()).toBeInTheDocument();
   });
 
+  it("AC-KAN-90-01: the customer's name opens their profile", async () => {
+    const screen = renderCustomerList();
+
+    expect(await screen.findProfileLink("Ana Perez")).toHaveAttribute(
+      "href",
+      `${CUSTOMERS_PATH}/customer-ana`,
+    );
+  });
+
   it("AC-KAN-89-06: an active business sees no read-only notice", async () => {
     const screen = renderCustomerList();
     await screen.findText("Ana Perez");

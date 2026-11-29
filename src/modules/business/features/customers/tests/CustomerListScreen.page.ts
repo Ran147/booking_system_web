@@ -15,6 +15,7 @@ export interface CustomerListScreenPageObject {
     messageKey: ErrorMessageKey,
   ) => Promise<HTMLElement>;
   readonly findNoResultsState: () => Promise<HTMLElement>;
+  readonly findProfileLink: (customerName: string) => Promise<HTMLElement>;
   readonly findPaginationSummary: (
     count: number,
     pageNumber: number,
@@ -51,6 +52,8 @@ export const createCustomerListScreen = (): CustomerListScreenPageObject => {
       screen.findByText(testI18n.t(messageKey)),
     findNoResultsState: () =>
       screen.findByText(testI18n.t("business:customers.list.noResults")),
+    findProfileLink: (customerName: string) =>
+      screen.findByRole("link", { name: customerName }),
     findPaginationSummary: (count: number, pageNumber: number) =>
       screen.findByText(
         testI18n.t("common:pagination.summary", { count, pageNumber }),
