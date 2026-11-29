@@ -3,8 +3,15 @@ import { createHash } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import handler from "../../api/callFunction";
+import type { NullableRef, NullableUndefined } from "../../src/types/Nullable";
 
 const adminFake = vi.hoisted(() => {
+  const QUERY_OPERATOR = Object.freeze({ EQUAL: "==", IN: "in" } as const);
+  const FAKE_ID_TOKEN = Object.freeze({
+    COLLABORATOR_BARBER: "collab-barber-token",
+    COLLABORATOR_MANAGER: "collab-manager-token",
+  } as const);
+
   interface FakeAccount {
     customClaims?: Record<string, unknown>;
     disabled?: boolean;
@@ -15,7 +22,7 @@ const adminFake = vi.hoisted(() => {
   }
 
   interface FakeDocumentSnapshot {
-    readonly ["data"]: () => Record<string, unknown> | undefined;
+    readonly ["data"]: () => NullableUndefined<Record<string, unknown>>;
     readonly exists: boolean;
     readonly id: string;
     readonly ref: FakeDocumentReference;
@@ -42,7 +49,11 @@ const adminFake = vi.hoisted(() => {
   interface FakeQuery {
     readonly get: () => Promise<FakeQuerySnapshot>;
     readonly limit: (count: number) => FakeQuery;
-    readonly where: (field: string, operator: string, value: unknown) => FakeQuery;
+    readonly where: (
+      field: string,
+      operator: string,
+      value: unknown,
+    ) => FakeQuery;
   }
 
   interface FakeCollectionReference extends FakeQuery {
@@ -64,7 +75,7 @@ const adminFake = vi.hoisted(() => {
   ): FakeDocumentSnapshot => {
     const stored = documents.get(path);
     return {
-      ["data"]: (): Record<string, unknown> | undefined => stored,
+      ["data"]: (): NullableUndefined<Record<string, unknown>> => stored,
       exists: stored !== undefined,
       id: reference.id,
       ref: reference,
@@ -132,10 +143,13 @@ const adminFake = vi.hoisted(() => {
         .filter(([, documentData]) =>
           filters.every((filter) => {
             const fieldValue = documentData[filter.field];
-            if (filter.operator === "==") {
+            if (filter.operator === QUERY_OPERATOR.EQUAL) {
               return (fieldValue ?? null) === filter.value;
             }
-            if (filter.operator === "in" && Array.isArray(filter.value)) {
+            if (
+              filter.operator === QUERY_OPERATOR.IN &&
+              Array.isArray(filter.value)
+            ) {
               return filter.value.includes(fieldValue);
             }
             return true;
@@ -231,7 +245,7 @@ const adminFake = vi.hoisted(() => {
       }
     },
     verifyIdToken: async (token: string): Promise<Record<string, unknown>> => {
-      if (token === "collab-manager-token") {
+      if (token === FAKE_ID_TOKEN.COLLABORATOR_MANAGER) {
         return {
           businessId: "business-123",
           collaboratorId: "collab-manager",
@@ -239,7 +253,7 @@ const adminFake = vi.hoisted(() => {
           uid: "user-manager",
         };
       }
-      if (token === "collab-barber-token") {
+      if (token === FAKE_ID_TOKEN.COLLABORATOR_BARBER) {
         return {
           businessId: "business-123",
           collaboratorId: "collab-barber",
@@ -287,8 +301,19 @@ const adminFake = vi.hoisted(() => {
         },
       };
       const result = await runner(transaction);
-      for (const writeOperation of queuedWrites) {
-        await writeOperation();
+      // A Firestore transaction writes all or nothing: if one write fails,
+      // the ones before it are undone too.
+      const documentsBeforeCommit = new Map(documents);
+      try {
+        for (const writeOperation of queuedWrites) {
+          await writeOperation();
+        }
+      } catch (error) {
+        documents.clear();
+        documentsBeforeCommit.forEach((value, path) => {
+          documents.set(path, value);
+        });
+        throw error;
       }
       return result;
     },
@@ -327,7 +352,7 @@ vi.mock("firebase-admin/firestore", () => ({
 const callEndpoint = async (
   functionName: string,
   payload: Record<string, unknown>,
-  token: string | null = "test-subscriber-token",
+  token: NullableRef<string> = "test-subscriber-token",
 ): Promise<{
   readonly body: Record<string, unknown>;
   readonly statusCode: number;
@@ -589,12 +614,15 @@ describe("api collaborators & invitation lifecycle (KAN-78..KAN-86)", () => {
       password: "Password123!",
     });
 
-    adminFake.documents.set(`businesses/${BUSINESS_ID}/bookings/booking-future`, {
-      collaboratorId: "collab-barber",
-      serviceId: "service-1",
-      startsAt: new Date(Date.now() + 86_400_000),
-      status: "confirmed",
-    });
+    adminFake.documents.set(
+      `businesses/${BUSINESS_ID}/bookings/booking-future`,
+      {
+        collaboratorId: "collab-barber",
+        serviceId: "service-1",
+        startsAt: new Date(Date.now() + 86_400_000),
+        status: "confirmed",
+      },
+    );
 
     const conflictResult = await callEndpoint("updateCollaborator", {
       businessId: BUSINESS_ID,
@@ -682,20 +710,31 @@ describe("api collaborators & invitation lifecycle (KAN-78..KAN-86)", () => {
       customerId: "cust-1",
       endsAt: new Date("2026-11-20T15:30:00.000Z"),
       serviceId: "service-1",
-      serviceSnapshot: { durationMinutes: 30, name: "Corte", priceInCents: 5000 },
+      serviceSnapshot: {
+        durationMinutes: 30,
+        name: "Corte",
+        priceInCents: 5000,
+      },
       startsAt: new Date("2026-11-20T15:00:00.000Z"),
       status: "confirmed",
     });
-    adminFake.documents.set(`businesses/${BUSINESS_ID}/bookings/booking-other`, {
-      businessId: BUSINESS_ID,
-      collaboratorId: "collab-manager",
-      customerId: "cust-2",
-      endsAt: new Date("2026-11-20T16:30:00.000Z"),
-      serviceId: "service-1",
-      serviceSnapshot: { durationMinutes: 30, name: "Corte", priceInCents: 5000 },
-      startsAt: new Date("2026-11-20T16:00:00.000Z"),
-      status: "confirmed",
-    });
+    adminFake.documents.set(
+      `businesses/${BUSINESS_ID}/bookings/booking-other`,
+      {
+        businessId: BUSINESS_ID,
+        collaboratorId: "collab-manager",
+        customerId: "cust-2",
+        endsAt: new Date("2026-11-20T16:30:00.000Z"),
+        serviceId: "service-1",
+        serviceSnapshot: {
+          durationMinutes: 30,
+          name: "Corte",
+          priceInCents: 5000,
+        },
+        startsAt: new Date("2026-11-20T16:00:00.000Z"),
+        status: "confirmed",
+      },
+    );
 
     const barberHistory = await callEndpoint(
       "fetchBookingHistory",
@@ -704,9 +743,9 @@ describe("api collaborators & invitation lifecycle (KAN-78..KAN-86)", () => {
     );
     expect(barberHistory.statusCode).toBe(200);
     expect(barberHistory.body.bookings).toHaveLength(1);
-    expect(
-      (barberHistory.body.bookings as Array<{ id: string }>)[0]?.id,
-    ).toBe("booking-own");
+    expect((barberHistory.body.bookings as Array<{ id: string }>)[0]?.id).toBe(
+      "booking-own",
+    );
 
     const managerHistory = await callEndpoint(
       "fetchBookingHistory",

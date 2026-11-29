@@ -151,9 +151,7 @@ export const handleUpdateCollaborator = async ({
             if (candidateData.is_owner) {
               return false;
             }
-            return (
-              String(candidateData.email ?? "").toLowerCase() === email
-            );
+            return String(candidateData.email ?? "").toLowerCase() === email;
           },
         );
         if (hasDuplicateEmail) {

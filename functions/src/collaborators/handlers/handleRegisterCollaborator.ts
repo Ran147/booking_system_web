@@ -88,7 +88,9 @@ export const handleRegisterCollaborator = async ({
     .doc(tokenHash);
 
   await firestore.runTransaction(async (transaction) => {
-    const collaboratorsSnapshot = await transaction.get(collaboratorsCollection);
+    const collaboratorsSnapshot = await transaction.get(
+      collaboratorsCollection,
+    );
 
     const hasDuplicateEmail = collaboratorsSnapshot.docs.some(
       (collaboratorDocument) => {

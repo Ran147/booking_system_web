@@ -22,7 +22,7 @@ export interface HandleValidateCollaboratorInvitationInput {
   readonly payload: unknown;
 }
 
-const throwInvitationInvalid = (): never => {
+const throwInvitationInvalid: () => never = (): never => {
   throw new CallableFailure(
     "failed-precondition",
     COLLABORATOR_HANDLER_ERROR.INVITATION_INVALID,
@@ -57,10 +57,7 @@ export const handleValidateCollaboratorInvitation = async ({
   }
 
   const expiresAtMillis = readTimestampMillis(invitationData!.expiresAt);
-  if (
-    invitationData!.usedAt !== null &&
-    invitationData!.usedAt !== undefined
-  ) {
+  if (invitationData!.usedAt !== null && invitationData!.usedAt !== undefined) {
     throwInvitationInvalid();
   }
   if (

@@ -656,7 +656,7 @@ const ownsBusiness = async (
 };
 
 interface ActiveCollaboratorRecord {
-  readonly data: Record<string, unknown>;
+  readonly record: Record<string, unknown>;
   readonly id: string;
 }
 
@@ -685,7 +685,7 @@ const getActiveCollaboratorRecord = async (
       docSnapshot.data()?.status === COLLABORATOR_STATUS.ACTIVE
     ) {
       return {
-        data: docSnapshot.data() ?? {},
+        record: docSnapshot.data() ?? {},
         id: docSnapshot.id,
       };
     }
@@ -699,7 +699,7 @@ const getActiveCollaboratorRecord = async (
     .get();
   if (!collaboratorsSnapshot.empty && collaboratorsSnapshot.docs[0]) {
     return {
-      data: collaboratorsSnapshot.docs[0].data(),
+      record: collaboratorsSnapshot.docs[0].data(),
       id: collaboratorsSnapshot.docs[0].id,
     };
   }
@@ -716,7 +716,7 @@ const getActiveCollaborator = async (
     caller,
     businessId,
   );
-  return activeRecord?.data ?? null;
+  return activeRecord?.record ?? null;
 };
 
 const hasPermissionInRecord = (
@@ -1041,7 +1041,9 @@ const sendCollaboratorPasswordResetEmail = async (
     },
   );
   if (!resetResponse.ok) {
-    throw new Error(`Password reset failed with status ${resetResponse.status}`);
+    throw new Error(
+      `Password reset failed with status ${resetResponse.status}`,
+    );
   }
 };
 
@@ -2479,7 +2481,7 @@ export default async function handler(
         if (
           collaboratorRecord &&
           !hasPermissionInRecord(
-            collaboratorRecord.data,
+            collaboratorRecord.record,
             COLLABORATOR_PERMISSION.MANAGE_BOOKINGS,
           )
         ) {

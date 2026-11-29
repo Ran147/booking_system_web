@@ -18,7 +18,11 @@ import { LANGUAGE } from "../../shared/constants/Language.constants.js";
 import { PLAN_STATUS } from "../../shared/constants/PlanStatus.constants.js";
 import { SERVICE_STATUS } from "../../shared/constants/ServiceStatus.constants.js";
 import { hasErrorCode } from "../../shared/hasErrorCode.js";
-import type { Nullable } from "../../shared/types/Nullable.js";
+import type {
+  Nullable,
+  NullableRef,
+  NullableUndefined,
+} from "../../shared/types/Nullable.js";
 import {
   COLLABORATOR_ERROR_REASON,
   COLLABORATOR_HANDLER_ERROR,
@@ -129,12 +133,12 @@ export const countUsedCollaborators = (
 
 export interface CollaboratorLimitSummary {
   readonly hasHigherPlan: boolean;
-  readonly limit: Nullable<number>;
+  readonly limit: NullableRef<number>;
 }
 
 const readPlanMaxCollaborators = (
   planData: Nullable<DocumentData>,
-): Nullable<number> => {
+): NullableRef<number> => {
   const rawLimits = planData?.limits;
   if (typeof rawLimits !== "object" || rawLimits === null) {
     return null;
@@ -160,9 +164,9 @@ export const readCollaboratorLimitSummary = async (
     : await subscriptionReference.get();
 
   const subscriptionData = subscriptionSnapshot.data();
-  const businessSubscription = businessData.subscription as
-    | { planId?: string }
-    | undefined;
+  const businessSubscription = businessData.subscription as NullableUndefined<{
+    planId?: string;
+  }>;
   const planId = String(
     subscriptionData?.planId ||
       businessSubscription?.planId ||
@@ -305,7 +309,7 @@ export const buildInvitationDocument = ({
   usedAt: null,
 });
 
-export const readTimestampMillis = (value: unknown): Nullable<number> => {
+export const readTimestampMillis = (value: unknown): NullableRef<number> => {
   if (!value) {
     return null;
   }
@@ -318,7 +322,11 @@ export const assertNonOwnerCollaboratorExists = (
   collaboratorSnapshot: DocumentSnapshot<DocumentData>,
 ): DocumentData => {
   const collaboratorData = collaboratorSnapshot.data();
-  if (!collaboratorSnapshot.exists || !collaboratorData || collaboratorData.is_owner) {
+  if (
+    !collaboratorSnapshot.exists ||
+    !collaboratorData ||
+    collaboratorData.is_owner
+  ) {
     throw new CallableFailure(
       "not-found",
       COLLABORATOR_HANDLER_ERROR.NOT_FOUND,

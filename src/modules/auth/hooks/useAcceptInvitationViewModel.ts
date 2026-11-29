@@ -134,8 +134,7 @@ export const useAcceptInvitationViewModel = (): AcceptInvitationViewModel => {
     );
   };
 
-  const isSubmitting =
-    form.formState.isSubmitting || acceptMutation.isPending;
+  const isSubmitting = form.formState.isSubmitting || acceptMutation.isPending;
   const isSubmitDisabled =
     isSubmitting || (Boolean(recaptchaSiteKey) && !recaptchaToken);
 

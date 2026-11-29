@@ -30,7 +30,14 @@ export const AcceptInvitationPage = (): ReactElement => {
 
   const renderContent = (): ReactElement => {
     if (linkState === ACCEPT_INVITATION_LINK_STATE.CHECKING) {
-      return <Spinner label={t("auth.invitation.validating")} />;
+      return (
+        <>
+          <Spinner />
+          <p className="text-center text-muted-foreground">
+            {t("auth.invitation.validating")}
+          </p>
+        </>
+      );
     }
     if (linkState === ACCEPT_INVITATION_LINK_STATE.VALID) {
       return (

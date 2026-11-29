@@ -2,12 +2,12 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BOOKING_STATUS } from "@/domain";
+import { fetchCollaboratorProfile } from "@/modules/business/layout/api";
 import { renderWithProviders } from "@/shared/test-utils/renderWithProviders";
 import {
   COLLABORATOR_SESSION,
   SUBSCRIBER_SESSION,
 } from "@/shared/test-utils/sessionFixtures";
-import { fetchCollaboratorProfile } from "@/modules/business/layout/api";
 import { fetchBookingHistory } from "../api/fetchBookingHistory";
 import { fetchBookingList } from "../api/fetchBookingList";
 import { fetchBusinessHours } from "../api/fetchBusinessHours";

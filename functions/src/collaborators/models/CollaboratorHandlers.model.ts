@@ -15,7 +15,9 @@ const collaboratorPermissionValues = [
   COLLABORATOR_PERMISSION.VIEW_REPORTS,
 ] as const;
 
-export const collaboratorPermissionSchema = z.enum(collaboratorPermissionValues);
+export const collaboratorPermissionSchema = z.enum(
+  collaboratorPermissionValues,
+);
 
 export type CollaboratorPermissionValue = z.infer<
   typeof collaboratorPermissionSchema
@@ -29,8 +31,7 @@ const phoneSchema = z
       if (value.length === 0) {
         return true;
       }
-      const digitsCount =
-        value.match(PHONE_RULE.PATTERN.DIGIT)?.length ?? 0;
+      const digitsCount = value.match(PHONE_RULE.PATTERN.DIGIT)?.length ?? 0;
       return (
         value.length <= PHONE_RULE.MAX_LENGTH &&
         PHONE_RULE.PATTERN.ALLOWED_CHARACTERS.test(value) &&

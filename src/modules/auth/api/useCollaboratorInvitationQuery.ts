@@ -15,7 +15,7 @@ export const useCollaboratorInvitationQuery = (
   AcceptInvitationError
 > =>
   useQuery<ValidateCollaboratorInvitationResponse, AcceptInvitationError>({
-    enabled: invitationToken !== null && invitationToken.trim().length > 0,
+    enabled: Boolean(invitationToken?.trim()),
     queryFn: async () => {
       try {
         return await validateCollaboratorInvitation({

@@ -31,7 +31,7 @@ export interface HandleAcceptCollaboratorInvitationInput {
   readonly verifyRecaptcha: (recaptchaToken: string) => Promise<void>;
 }
 
-const throwInvitationInvalid = (): never => {
+const throwInvitationInvalid: () => never = (): never => {
   throw new CallableFailure(
     "failed-precondition",
     COLLABORATOR_HANDLER_ERROR.INVITATION_INVALID,
@@ -72,8 +72,7 @@ export const handleAcceptCollaboratorInvitation = async ({
 
   const precheckExpiresAt = readTimestampMillis(invitationData!.expiresAt);
   if (
-    (invitationData!.usedAt !== null &&
-      invitationData!.usedAt !== undefined) ||
+    (invitationData!.usedAt !== null && invitationData!.usedAt !== undefined) ||
     (invitationData!.invalidatedAt !== null &&
       invitationData!.invalidatedAt !== undefined) ||
     precheckExpiresAt === null ||
