@@ -19,6 +19,7 @@ import {
   SEED_SERVICE,
   SEED_USER,
 } from "./constants/SeedEmulator.constants";
+import { buildCustomerSearchFields } from "../functions/src/shared/buildCustomerSearchFields.js";
 import { FIRESTORE_COLLECTION } from "../src/constants/firestore/FirestoreCollection.constants";
 import {
   BOOKING_STATUS,
@@ -26,6 +27,7 @@ import {
   type BookingStatus,
   type CancellationActor,
 } from "../src/domain/booking/BookingStatus.constants";
+import { CUSTOMER_STATUS } from "../src/domain/customer/CustomerStatus.constants";
 
 interface SeedServiceSnapshot {
   DURATION_MINUTES: number;
@@ -201,9 +203,17 @@ export const seedCustomerBookings = async (
     .collection(FIRESTORE_COLLECTION.CUSTOMERS)
     .doc(SEED_BOOKING_CUSTOMER_ID)
     .set({
+      // Same shape as the Customer the first booking creates (KAN-148,
+      // KAN-89), so the business's customer list shows it.
+      createdAt: Timestamp.now(),
       email: SEED_USER.CUSTOMER.EMAIL,
       fullName: SEED_USER.CUSTOMER.FULL_NAME,
       phone: SEED_USER.CUSTOMER.PHONE,
+      ...buildCustomerSearchFields({
+        fullName: SEED_USER.CUSTOMER.FULL_NAME,
+        phone: SEED_USER.CUSTOMER.PHONE,
+      }),
+      status: CUSTOMER_STATUS.ACTIVE,
       userId: SEED_USER.CUSTOMER.UID,
     });
 

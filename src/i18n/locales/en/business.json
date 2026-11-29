@@ -204,6 +204,26 @@
       "successReset": "Password reset email sent."
     }
   },
+  "customers": {
+    "list": {
+      "clearFiltersAction": "Clear filters",
+      "description": "The people who book with your business or that you added.",
+      "empty": "You have no customers yet. They will show up here with their first booking.",
+      "missingValue": "—",
+      "noResults": "No customers match your search or filter.",
+      "retryAction": "Retry",
+      "searchLabel": "Search by name, email or phone",
+      "statusFilterAll": "All statuses",
+      "statusFilterLabel": "Status",
+      "tableColumns": {
+        "email": "Email",
+        "name": "Name",
+        "phone": "Phone",
+        "status": "Status"
+      },
+      "title": "Customers"
+    }
+  },
   "errors": {
     "readOnly": "Your business is inactive or suspended. Changes cannot be made."
   },

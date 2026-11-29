@@ -204,6 +204,26 @@
       "successReset": "Se envió el correo de restablecimiento de contraseña."
     }
   },
+  "customers": {
+    "list": {
+      "clearFiltersAction": "Limpiar filtros",
+      "description": "Las personas que reservan en tu negocio o que registraste tú.",
+      "empty": "Todavía no tienes clientes. Aparecerán aquí con su primera reserva.",
+      "missingValue": "—",
+      "noResults": "No encontramos clientes que coincidan con tu búsqueda o filtro.",
+      "retryAction": "Reintentar",
+      "searchLabel": "Buscar por nombre, correo o teléfono",
+      "statusFilterAll": "Todos los estados",
+      "statusFilterLabel": "Estado",
+      "tableColumns": {
+        "email": "Correo",
+        "name": "Nombre",
+        "phone": "Teléfono",
+        "status": "Estado"
+      },
+      "title": "Clientes"
+    }
+  },
   "errors": {
     "readOnly": "Tu negocio está inactivo o suspendido. No se pueden realizar cambios."
   },
