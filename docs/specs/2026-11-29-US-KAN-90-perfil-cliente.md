@@ -65,7 +65,7 @@ Propuesta: agregar `|| collaboratorCan(businessId, 'manage_customers')` a la **l
 | --- | --- |
 | `pages/CustomerProfilePage.tsx` | Vista con `PageTemplate` y volver al listado |
 | `hooks/useCustomerProfileViewModel.ts` | `customerId` de la ruta, negocio de la sesión, estado de las tres consultas, paginación del historial |
-| `api/fetchCustomerDetail.ts`, `api/useCustomerDetailQuery.ts` | El cliente (`mapCustomerListItem` de #112 + `userId`) |
+| `api/fetchCustomerDetail.ts`, `api/useCustomerDetailQuery.ts` | El cliente (`mapCustomerDetail`: el esquema del documento de #112 + `userId`) |
 | `api/fetchCustomerBookingsPage.ts`, `api/useCustomerBookingsQuery.ts` | Una página del historial, con `keepPreviousData` |
 | `api/fetchCustomerMetrics.ts`, `api/useCustomerMetricsQuery.ts` | Los cuatro números |
 | `api/CustomerBookingDocument.schema.ts` | Adaptador Zod con solo los campos que se muestran (`api-query-standards`) |
@@ -75,7 +75,7 @@ Propuesta: agregar `|| collaboratorCan(businessId, 'manage_customers')` a la **l
 | `components/CustomerListTable.tsx` (de #112) | El nombre pasa a ser un enlace (`AppLink`) al perfil |
 | `customerQueryKeys` | `detail`, `bookings`, `metrics` bajo `all(businessId)` |
 
-**Qué se reutiliza:** `PageTemplate`, `Card`, `Table*`, `StatusBadge`, `CursorPagination`, `EmptyState`, `ErrorState`, `Spinner`, `AppLink` (`@/components/common`); `useCursorPagination`; `formatDateTime`, `formatPrice`, `resolveViewState` (`@/utils`); `mapFirebaseError`; `useBusinessGateQuery` (zona horaria del negocio, ya en caché); `CUSTOMER_STATUS_TONE`, `mapCustomerListItem`, `customerQueryKeys` (de #112); `RequireCollaboratorPermission` con `manage_customers` (el mismo que el listado).
+**Qué se reutiliza:** `PageTemplate`, `Card`, `Table*`, `StatusBadge`, `CursorPagination`, `EmptyState`, `ErrorState`, `Spinner`, `AppLink` (`@/components/common`); `useCursorPagination`; `formatDateTime`, `formatPrice`, `resolveViewState` (`@/utils`); `mapFirebaseError`; `useBusinessGateQuery` (zona horaria del negocio, ya en caché); `CUSTOMER_STATUS_TONE`, el esquema del documento `Customer`, `customerQueryKeys` (de #112); `RequireCollaboratorPermission` con `manage_customers` (el mismo que el listado).
 
 **Fechas y precios:** `formatDateTime(startsAt, timeZone del negocio, idioma)` y `formatPrice(priceInCents, CURRENCY_CODE.CRC, idioma)`, como la agenda. Sin `timeZone` en el negocio se usa la zona por defecto de la agenda.
 
