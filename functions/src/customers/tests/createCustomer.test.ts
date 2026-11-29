@@ -20,15 +20,19 @@ import {
   functionsTestEnvironment,
   readErrorReason,
 } from "../../shared/tests/emulatorTestHelpers.js";
+import { readRepositoryRootFirestore } from "../../shared/tests/repositoryRootFirestore.js";
 import type { NullableUndefined } from "../../shared/types/Nullable.js";
 import { CREATE_CUSTOMER_ERROR_REASON } from "../constants/CreateCustomerError.constants.js";
 import { createCustomer } from "../createCustomer.js";
+import { handleCreateCustomer } from "../handlers/handleCreateCustomer.js";
 import type {
   CreateCustomerPayload,
   CreateCustomerResponse,
 } from "../models/CreateCustomer.mutation.js";
 
 const callCreateCustomer = functionsTestEnvironment.wrap(createCustomer);
+
+const TEST_PROJECT_ID = process.env.GCLOUD_PROJECT ?? "demo-booking-system";
 
 const TEST_BUSINESS_ID = "business-123";
 const OTHER_BUSINESS_ID = "business-999";
@@ -144,6 +148,20 @@ describe("createCustomer", () => {
     );
 
     expect(response.customerId).toEqual(expect.any(String));
+  });
+
+  it("AC-KAN-88-01: creates the customer with the Firestore of the Vercel dispatcher (Q8)", async () => {
+    const response = await handleCreateCustomer({
+      caller: { role: USER_ROLE.SUBSCRIBER, uid: OWNER_AUTH.uid },
+      firestore: readRepositoryRootFirestore(TEST_PROJECT_ID),
+      now: new Date(),
+      payload: VALID_PAYLOAD,
+    });
+
+    const customerSnapshot = await customersCollection()
+      .doc(response.customerId)
+      .get();
+    expect(customerSnapshot.data()?.fullName).toBe("Ana Pérez");
   });
 
   it("rejects a collaborator without manage_customers with permission-denied", async () => {

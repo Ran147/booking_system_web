@@ -1,4 +1,3 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { CallableFailure } from "../../shared/CallableFailure.js";
 import { buildCustomerSearchFields } from "../../shared/buildCustomerSearchFields.js";
 import { BUSINESS_STATUS } from "../../shared/constants/BusinessStatus.constants.js";
@@ -60,6 +59,7 @@ export const handleCreateCustomer = async ({
   caller,
   payload,
   firestore,
+  now,
 }: CallableHandlerInput): Promise<CreateCustomerResponse> => {
   if (!caller) {
     throw new CallableFailure(
@@ -135,8 +135,12 @@ export const handleCreateCustomer = async ({
       );
     }
 
+    // Dates are written as Date, not with FieldValue: the Vercel dispatcher
+    // runs this handler with the firebase-admin copy of the repository root,
+    // which rejects the FieldValue of functions/node_modules (Q8, as in
+    // handlePayPlanCheckout).
     transaction.create(customerReference, {
-      createdAt: FieldValue.serverTimestamp(),
+      createdAt: now,
       createdBy: caller.uid,
       email: null,
       fullName,
@@ -146,7 +150,7 @@ export const handleCreateCustomer = async ({
       userId: null,
     });
     transaction.create(phoneLockReference, {
-      createdAt: FieldValue.serverTimestamp(),
+      createdAt: now,
       customerId: customerReference.id,
     });
   });
