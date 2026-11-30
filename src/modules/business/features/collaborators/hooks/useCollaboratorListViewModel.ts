@@ -75,6 +75,7 @@ export const useCollaboratorListViewModel = (): CollaboratorListViewModel => {
     useState<CollaboratorInvitationLinkDialogState>({
       collaboratorName: STRING.EMPTY,
       invitationUrl: STRING.EMPTY,
+      emailSent: false,
       isOpen: false,
     });
 
@@ -238,6 +239,7 @@ export const useCollaboratorListViewModel = (): CollaboratorListViewModel => {
         setInvitationLinkDialog({
           collaboratorName: collaborator.fullName,
           invitationUrl: buildCollaboratorInvitationUrl(result.invitationToken),
+          emailSent: result.emailSent === true,
           isOpen: true,
         });
       }
@@ -273,6 +275,7 @@ export const useCollaboratorListViewModel = (): CollaboratorListViewModel => {
       setInvitationLinkDialog({
         collaboratorName: STRING.EMPTY,
         invitationUrl: STRING.EMPTY,
+        emailSent: false,
         isOpen: false,
       });
     },

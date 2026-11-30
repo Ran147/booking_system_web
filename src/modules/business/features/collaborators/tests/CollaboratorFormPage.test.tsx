@@ -150,6 +150,51 @@ describe("CollaboratorFormPage (KAN-78, KAN-80, KAN-85)", () => {
     ).toBeInTheDocument();
   });
 
+  it("KAN-79: says the invitation was emailed when the server sent it (Q11)", async () => {
+    vi.mocked(collaboratorClient.registerCollaborator).mockResolvedValue({
+      collaboratorId: "new-collab",
+      email: "camila@salon.com",
+      emailSent: true,
+      invitationToken: "invite-token-new",
+      status: COLLABORATOR_STATUS.INVITED,
+    });
+
+    renderRoutesWithProviders(formRoutes, {
+      initialPath: `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.COLLABORATOR_NEW}`,
+      session: SUBSCRIBER_SESSION,
+    });
+    const page = createCollaboratorFormPage();
+
+    await page.typeFullName("Camila Solano");
+    await page.typeEmail("camila@salon.com");
+    await page.typePhone("+50688881111");
+    await page.toggleCheckboxByLabel("Corte clasico");
+    await page.clickSubmitCreate();
+
+    expect(
+      await screen.findByText(
+        testI18n.t("business:collaborators.invitationLink.titleEmailSent"),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        testI18n.t(
+          "business:collaborators.invitationLink.descriptionEmailSent",
+          {
+            name: "Camila Solano",
+          },
+        ),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        testI18n.t("business:collaborators.invitationLink.description", {
+          name: "Camila Solano",
+        }),
+      ),
+    ).not.toBeInTheDocument();
+  });
+
   it("KAN-78: shows emailInUse error banner when registration returns already-exists", async () => {
     vi.mocked(collaboratorClient.registerCollaborator).mockRejectedValueOnce(
       new FirebaseError(

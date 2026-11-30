@@ -536,9 +536,10 @@ describe("CustomerSignUpPage show / hide password (KAN-125)", () => {
 
     await signUpPage.clickSubmit();
 
-    expect(
-      await screen.findByText(testI18n.t("customer:signUp.verification.sent")),
-    ).toBeInTheDocument();
+    // The sign-up goes to sign-in (KAN-127): the shown password is gone.
+    expect(await signUpPage.findSignUpSuccess()).toHaveTextContent(
+      testI18n.t("customer:signUp.success"),
+    );
     expect(screen.queryByDisplayValue(STRONG_PASSWORD)).toBeNull();
   });
 
