@@ -31,7 +31,6 @@ Es la página donde después se agregan editar (KAN-91), notas (KAN-92), bloquea
 | Historial de cambios de estado | KAN-94 (AC-KAN-94-05) |
 | Que "Ver cliente" de KAN-88 abra este perfil | Se cambia cuando #113 y este PR estén los dos en `develop` (cambio de una línea, spec KAN-88 D4) |
 | Abrir el detalle de una reserva desde el historial | La agenda ya lo tiene (KAN-63); no lo pide KAN-90 |
-| Moneda propia de cada negocio | `Business` no tiene campo de moneda; se usa `CURRENCY_CODE.CRC` como la agenda (**D4**) |
 
 ## 3. Diseño
 
@@ -55,7 +54,7 @@ Las cuatro métricas son consultas de conteo o de un documento: no se leen todas
 
 Hoy un colaborador lee las reservas solo si son suyas o si tiene `manage_bookings`. Uno con `manage_customers` pero **sin** `manage_bookings` abriría el perfil y el historial fallaría por permisos. El SPEC de la feature dice que ese colaborador puede lo mismo que el dueño con los clientes, y AC-KAN-90-01 incluye el historial.
 
-Propuesta: agregar `|| collaboratorCan(businessId, 'manage_customers')` a la **lectura** de `bookings` (la escritura sigue en `false`). Lo que se abre es leer las reservas del propio negocio, no las de otro. Pruebas en `tests/rules/` para el colaborador con y sin el permiso.
+Propuesta: agregar `|| collaboratorCan(businessId, 'manage_customers')` a la **lectura** de `bookings` (la escritura sigue en `false`). Lo que se abre es leer las reservas del propio negocio, no las de otro. **Alcance real:** la regla le deja leer **todas** las reservas del negocio, no solo las del cliente cuyo perfil abre; Firestore no puede limitarlo al perfil sin duplicar datos. Se acepta porque es el dueño quien le da `manage_customers` (revisión del #114). Pruebas en `tests/rules/` para el colaborador con y sin el permiso.
 
 **Si el equipo prefiere no abrirlo**, la alternativa es que ese colaborador vea el perfil sin historial ni métricas, con un aviso. Es un cambio chico en la vista; se decide en la revisión.
 
@@ -77,7 +76,7 @@ Propuesta: agregar `|| collaboratorCan(businessId, 'manage_customers')` a la **l
 
 **Qué se reutiliza:** `PageTemplate`, `Card`, `Table*`, `StatusBadge`, `CursorPagination`, `EmptyState`, `ErrorState`, `Spinner`, `AppLink` (`@/components/common`); `useCursorPagination`; `formatDateTime`, `formatPrice`, `resolveViewState` (`@/utils`); `mapFirebaseError`; `useBusinessGateQuery` (zona horaria del negocio, ya en caché); `CUSTOMER_STATUS_TONE`, el esquema del documento `Customer`, `customerQueryKeys` (de #112); `RequireCollaboratorPermission` con `manage_customers` (el mismo que el listado).
 
-**Fechas y precios:** `formatDateTime(startsAt, timeZone del negocio, idioma)` y `formatPrice(priceInCents, CURRENCY_CODE.CRC, idioma)`, como la agenda. Sin `timeZone` en el negocio se usa la zona por defecto de la agenda.
+**Fechas y precios:** `formatDateTime(startsAt, timeZone del negocio, idioma)` y `formatPrice(priceInCents, business.currency ?? CURRENCY_CODE.CRC, idioma)`, como el resumen de la reserva del portal del cliente; `currency` sale de `useBusinessGateQuery`, que ya se lee para la zona horaria. Sin `timeZone` en el negocio se usa la zona por defecto de la agenda.
 
 **Estados:**
 
@@ -109,7 +108,7 @@ Propuesta: agregar `|| collaboratorCan(businessId, 'manage_customers')` a la **l
 | D1 | El colaborador con `manage_customers` puede **leer** las reservas del negocio | Sin eso su perfil del cliente no tiene historial (AC-KAN-90-01). Alternativa en §3.2 si el equipo no lo quiere |
 | D2 | Métricas con `getCountFromServer` y una consulta de un documento | Cuentan todas las reservas sin descargarlas (AC-KAN-90-06); cuestan una lectura por cada 1000 reservas contadas |
 | D3 | Adaptador propio de la reserva con solo los campos que se muestran | El de la agenda (`schedule/api`) es de otra feature y trae campos que aquí no se usan; importar entre features rompe la separación de módulos |
-| D4 | Moneda `CRC` | `Business` todavía no tiene moneda; la agenda hace lo mismo. Cuando exista el campo, se cambia en los dos lugares |
+| D4 | Moneda del negocio, `CRC` si no tiene | `Business.currency` es opcional; el portal del cliente ya usa `business.currency ?? CRC`. Se agrega `currency` a `BusinessGate` para no pedir el negocio dos veces (revisión del #114) |
 | D5 | El nombre de la fila es un enlace, no toda la fila | Accesible con teclado sin trucos y sin pelear con futuras acciones por fila |
 
 ## 6. División en PRs

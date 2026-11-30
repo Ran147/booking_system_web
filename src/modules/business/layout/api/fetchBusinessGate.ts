@@ -22,6 +22,7 @@ export const fetchBusinessGate = async (
   );
 
   return {
+    currency: businessDocument.currency ?? null,
     name: businessDocument.name,
     rejectionReason: businessDocument.rejectionReason ?? null,
     signedUpAt: businessDocument.createdAt?.toDate() ?? null,

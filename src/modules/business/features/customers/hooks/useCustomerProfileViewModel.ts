@@ -1,12 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
-import {
-  APP_TIME_ZONE,
-  CURRENCY_CODE,
-  PAGINATION,
-  ROUTE_PATH,
-  STRING,
-} from "@/constants";
+import { APP_TIME_ZONE, PAGINATION, ROUTE_PATH, STRING } from "@/constants";
 import { useCursorPagination } from "@/hooks";
 import { useCurrentBusiness } from "@/modules/auth";
 import { useBusinessGateQuery } from "@/modules/business/layout/api";
@@ -17,7 +11,10 @@ import {
   useCustomerDetailQuery,
   useCustomerMetricsQuery,
 } from "../api";
-import { CUSTOMER_PROFILE_ROUTE_PARAM } from "../constants";
+import {
+  CUSTOMER_PROFILE_DEFAULT_CURRENCY,
+  CUSTOMER_PROFILE_ROUTE_PARAM,
+} from "../constants";
 import type { CustomerProfileViewModel } from "../models";
 
 /**
@@ -54,10 +51,11 @@ export const useCustomerProfileViewModel = (): CustomerProfileViewModel => {
     isCustomerFound,
   );
 
-  // Dates in the business time zone (AC-KAN-90-01); the business has no
-  // currency field yet, so prices use CRC like the schedule (spec KAN-90 D4).
-  const timeZone =
-    useBusinessGateQuery(businessId).data?.timeZone ?? APP_TIME_ZONE.COSTA_RICA;
+  // Dates in the business time zone and prices in the business currency
+  // (AC-KAN-90-01); a business without currency uses CRC (spec KAN-90 D4).
+  const business = useBusinessGateQuery(businessId).data;
+  const timeZone = business?.timeZone ?? APP_TIME_ZONE.COSTA_RICA;
+  const currencyCode = business?.currency ?? CUSTOMER_PROFILE_DEFAULT_CURRENCY;
   const language = i18n.language;
 
   const bookingItems = bookingsQuery.data?.items ?? [];
@@ -67,11 +65,7 @@ export const useCustomerProfileViewModel = (): CustomerProfileViewModel => {
   return {
     bookingRows: bookingItems.map((booking) => ({
       formattedDate: formatDateTime(booking.startsAt, timeZone, language),
-      formattedPrice: formatPrice(
-        booking.priceInCents,
-        CURRENCY_CODE.CRC,
-        language,
-      ),
+      formattedPrice: formatPrice(booking.priceInCents, currencyCode, language),
       id: booking.id,
       serviceName: booking.serviceName,
       status: booking.status,

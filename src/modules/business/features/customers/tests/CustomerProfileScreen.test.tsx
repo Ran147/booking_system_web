@@ -3,6 +3,7 @@ import { FirebaseError } from "firebase/app";
 import type { RouteObject } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  CURRENCY_CODE,
   ERROR_MESSAGE_KEY,
   FIREBASE_ERROR_CODE,
   ROUTE_PATH,
@@ -73,6 +74,7 @@ describe("CustomerProfilePage (KAN-90)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(fetchBusinessGate).mockResolvedValue({
+      currency: null,
       name: "Salon Central",
       rejectionReason: null,
       signedUpAt: null,
@@ -126,6 +128,27 @@ describe("CustomerProfilePage (KAN-90)", () => {
       SUBSCRIBER_SESSION.businessId,
       "customer-ana",
     );
+  });
+
+  it("AC-KAN-90-01: shows the prices in the currency of the business (D4)", async () => {
+    vi.mocked(fetchBusinessGate).mockResolvedValue({
+      currency: CURRENCY_CODE.MXN,
+      name: "Salon Central",
+      rejectionReason: null,
+      signedUpAt: null,
+      status: BUSINESS_STATUS.ACTIVE,
+      timeZone: BUSINESS_TIME_ZONE,
+    });
+    const profile = renderProfile();
+
+    expect(
+      await profile.findText(
+        formatPrice(500000, CURRENCY_CODE.MXN, testI18n.language).replace(
+          WHITESPACE_PATTERN,
+          " ",
+        ),
+      ),
+    ).toBeInTheDocument();
   });
 
   it("AC-KAN-90-02: shows total, cancelled, no-show and the last visit", async () => {

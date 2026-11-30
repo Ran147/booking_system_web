@@ -53,6 +53,7 @@ const NEXT_CURSOR = { id: "customer-luis" } as unknown as PageCursor;
 
 const mockBusinessStatus = (status: BusinessStatus): void => {
   vi.mocked(fetchBusinessGate).mockResolvedValue({
+    currency: null,
     name: "Salon Central",
     rejectionReason: null,
     signedUpAt: null,
