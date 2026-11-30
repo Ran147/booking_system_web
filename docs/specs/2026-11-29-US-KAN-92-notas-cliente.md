@@ -57,7 +57,7 @@ match /customers/{customerId}/notes/{noteId} {
     && exists(/databases/$(database)/documents/businesses/$(businessId)/customers/$(customerId))
     && request.resource.data.keys().hasOnly(['createdAt', 'createdBy', 'text'])
     && request.resource.data.text is string
-    && request.resource.data.text.size() >= 1
+    && request.resource.data.text.trim().size() >= 1
     && request.resource.data.text.size() <= 1000
     && request.resource.data.createdAt == request.time
     && request.resource.data.createdBy == request.auth.uid;

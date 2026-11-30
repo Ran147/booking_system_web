@@ -169,10 +169,11 @@ describe("firestore.rules: customer internal notes (KAN-92)", () => {
     );
   });
 
-  it("AC-KAN-92-03: rejects an empty note or one longer than the limit", async () => {
+  it("AC-KAN-92-03: rejects an empty note, only spaces or one longer than the limit", async () => {
     const notes = collection(ownerFirestore(), NOTES_PATH);
 
     await assertFails(addDoc(notes, newNote(OWNER_ID, { text: "" })));
+    await assertFails(addDoc(notes, newNote(OWNER_ID, { text: "   " })));
     await assertFails(
       addDoc(notes, newNote(OWNER_ID, { text: "a".repeat(NOTE_LIMIT + 1) })),
     );
