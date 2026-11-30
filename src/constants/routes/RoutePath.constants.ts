@@ -24,6 +24,7 @@ export const ROUTE_PATH = {
     COLLABORATOR_NEW: "collaborators/new",
     COLLABORATOR_PERMISSIONS: "collaborators/:collaboratorId/permissions",
     COLLABORATORS: "collaborators",
+    CUSTOMER_DETAIL: "customers/:customerId",
     CUSTOMER_NEW: "customers/new",
     CUSTOMERS: "customers",
     REPORTS: "reports",

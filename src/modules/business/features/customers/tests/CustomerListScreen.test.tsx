@@ -60,6 +60,7 @@ const NEXT_CURSOR = { id: "customer-luis" } as unknown as PageCursor;
 
 const mockBusinessStatus = (status: BusinessStatus): void => {
   vi.mocked(fetchBusinessGate).mockResolvedValue({
+    currency: null,
     name: "Salon Central",
     rejectionReason: null,
     signedUpAt: null,
@@ -233,6 +234,15 @@ describe("CustomerListPage (KAN-89, KAN-88)", () => {
     expect(
       await testingScreen.findByTestId(CUSTOMER_FORM_MARKER),
     ).toBeInTheDocument();
+  });
+
+  it("AC-KAN-90-01: the customer's name opens their profile", async () => {
+    const screen = renderCustomerList();
+
+    expect(await screen.findProfileLink("Ana Perez")).toHaveAttribute(
+      "href",
+      `${CUSTOMERS_PATH}/customer-ana`,
+    );
   });
 
   it("AC-KAN-89-06: an active business sees no read-only notice", async () => {

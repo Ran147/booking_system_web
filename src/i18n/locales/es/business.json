@@ -236,6 +236,29 @@
         "status": "Estado"
       },
       "title": "Clientes"
+    },
+    "profile": {
+      "backAction": "Volver a clientes",
+      "emailLabel": "Correo",
+      "hasAccount": "Tiene cuenta",
+      "historyColumns": {
+        "date": "Fecha y hora",
+        "price": "Precio",
+        "service": "Servicio",
+        "status": "Estado"
+      },
+      "historyTitle": "Reservas en tu negocio",
+      "metrics": {
+        "cancelled": "Canceladas",
+        "lastVisit": "Última visita",
+        "noShow": "No asistió",
+        "total": "Reservas en total"
+      },
+      "noAccount": "Sin cuenta",
+      "noBookings": "Este cliente todavía no tiene reservas en tu negocio.",
+      "noVisits": "Sin visitas todavía",
+      "phoneLabel": "Teléfono",
+      "title": "Perfil del cliente"
     }
   },
   "errors": {
