@@ -207,6 +207,15 @@
     }
   },
   "customers": {
+    "block": {
+      "action": "Block",
+      "alreadyBlockedError": "This customer was already blocked. We refreshed their profile.",
+      "confirmAction": "Block customer",
+      "description": "The customer will not be able to book with your business. Their upcoming bookings are kept and you can manage them from the schedule. The reason is internal: the customer will never see it.",
+      "noteLabel": "Internal reason",
+      "success": "Customer blocked.",
+      "title": "Block customer"
+    },
     "create": {
       "description": "Add someone who calls or comes in without an account. Only the name and the phone are needed.",
       "duplicatePhoneError": "You already have a customer with this phone.",

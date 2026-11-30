@@ -1,5 +1,9 @@
 import { waitFor } from "@testing-library/react";
 import { FirebaseError } from "firebase/app";
+import {
+  FunctionsError,
+  type FunctionsErrorCodeCore,
+} from "firebase/functions";
 import type { RouteObject } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -8,19 +12,29 @@ import {
   FIREBASE_ERROR_CODE,
   ROUTE_PATH,
 } from "@/constants";
-import { BOOKING_STATUS, BUSINESS_STATUS, CUSTOMER_STATUS } from "@/domain";
+import {
+  BOOKING_STATUS,
+  BUSINESS_STATUS,
+  CUSTOMER_STATUS,
+  type BusinessStatus,
+} from "@/domain";
 import { fetchBusinessGate } from "@/modules/business/layout/api/fetchBusinessGate";
 import { renderRoutesWithProviders, SUBSCRIBER_SESSION } from "@/test-utils";
 import { testI18n } from "@/test-utils/testI18n";
 import type { PageCursor } from "@/types";
 import { formatDateTime, formatPrice } from "@/utils";
 import { createCustomerProfileScreen } from "./CustomerProfileScreen.page";
+import { changeCustomerStatus } from "../api/changeCustomerStatus";
 import { fetchCustomerBookingsPage } from "../api/fetchCustomerBookingsPage";
 import { fetchCustomerDetail } from "../api/fetchCustomerDetail";
 import { fetchCustomerMetrics } from "../api/fetchCustomerMetrics";
+import { CHANGE_CUSTOMER_STATUS_ERROR_REASON } from "../constants";
 import type { CustomerBookingItem, CustomerDetail } from "../models";
 import { CustomerProfilePage } from "../pages/CustomerProfilePage";
 
+vi.mock("../api/changeCustomerStatus", () => ({
+  changeCustomerStatus: vi.fn(),
+}));
 vi.mock("../api/fetchCustomerDetail", () => ({
   fetchCustomerDetail: vi.fn(),
 }));
@@ -251,5 +265,195 @@ describe("CustomerProfilePage (KAN-90)", () => {
         vi.mocked(fetchCustomerBookingsPage).mock.calls.at(-1)?.[0].pageCursor,
       ).toBe(NEXT_CURSOR);
     });
+  });
+});
+
+describe("CustomerProfilePage block a customer (KAN-93)", () => {
+  const BLOCK_NOTE = "No se presentó tres veces";
+
+  const mockBusinessStatus = (status: BusinessStatus): void => {
+    vi.mocked(fetchBusinessGate).mockResolvedValue({
+      currency: null,
+      name: "Salon Central",
+      rejectionReason: null,
+      signedUpAt: null,
+      status,
+      timeZone: BUSINESS_TIME_ZONE,
+    });
+  };
+
+  const rejectBlockWith = (
+    code: FunctionsErrorCodeCore,
+    reason?: string,
+  ): void => {
+    vi.mocked(changeCustomerStatus).mockRejectedValue(
+      new FunctionsError(code, code, reason ? { reason } : undefined),
+    );
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockBusinessStatus(BUSINESS_STATUS.ACTIVE);
+    vi.mocked(fetchCustomerDetail).mockResolvedValue(ANA);
+    vi.mocked(fetchCustomerBookingsPage).mockResolvedValue({
+      items: [],
+      nextCursor: null,
+    });
+    vi.mocked(fetchCustomerMetrics).mockResolvedValue({
+      cancelledCount: 0,
+      lastVisitAt: null,
+      noShowCount: 0,
+      totalCount: 0,
+    });
+    vi.mocked(changeCustomerStatus).mockResolvedValue({
+      customerId: ANA.id,
+      status: CUSTOMER_STATUS.BLOCKED,
+    });
+  });
+
+  it("AC-KAN-93-01: blocks the customer with the note and shows the blocked status", async () => {
+    const profile = renderProfile();
+    await profile.openBlockDialog();
+    await profile.typeBlockNote(BLOCK_NOTE);
+    vi.mocked(fetchCustomerDetail).mockResolvedValue({
+      ...ANA,
+      status: CUSTOMER_STATUS.BLOCKED,
+    });
+
+    await profile.confirmBlock();
+
+    expect(changeCustomerStatus).toHaveBeenCalledWith({
+      businessId: SUBSCRIBER_SESSION.businessId,
+      customerId: ANA.id,
+      note: BLOCK_NOTE,
+      status: CUSTOMER_STATUS.BLOCKED,
+    });
+    expect(
+      await profile.findCustomerStatus(CUSTOMER_STATUS.BLOCKED),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(profile.queryBlockDialog()).toBeNull();
+    });
+    // A blocked customer is not offered "Block" again.
+    expect(profile.queryBlockAction()).toBeNull();
+  });
+
+  it("AC-KAN-93-03: an empty note shows validation:required and blocks nobody", async () => {
+    const profile = renderProfile();
+    await profile.openBlockDialog();
+    await profile.typeBlockNote("   ");
+
+    await profile.confirmBlock();
+
+    expect(
+      await profile.findText(testI18n.t("validation:required")),
+    ).toBeInTheDocument();
+    expect(changeCustomerStatus).not.toHaveBeenCalled();
+  });
+
+  it.each([BUSINESS_STATUS.INACTIVE, BUSINESS_STATUS.SUSPENDED])(
+    "AC-KAN-93-04: a %s business sees the block action disabled",
+    async (status) => {
+      mockBusinessStatus(status);
+      const profile = renderProfile();
+
+      await waitFor(async () => {
+        expect(await profile.findBlockAction()).toBeDisabled();
+      });
+    },
+  );
+
+  it("AC-KAN-93-04: when the business turns read-only with the dialog open, errors.readOnly is shown", async () => {
+    rejectBlockWith(
+      "failed-precondition",
+      CHANGE_CUSTOMER_STATUS_ERROR_REASON.BUSINESS_READ_ONLY,
+    );
+    const profile = renderProfile();
+    await profile.openBlockDialog();
+    await profile.typeBlockNote(BLOCK_NOTE);
+
+    await profile.confirmBlock();
+
+    expect(
+      await profile.findText(testI18n.t("business:errors.readOnly")),
+    ).toBeInTheDocument();
+  });
+
+  it("AC-KAN-93-05: a network failure keeps the dialog open with the note and the customer active", async () => {
+    rejectBlockWith("internal");
+    const profile = renderProfile();
+    await profile.openBlockDialog();
+    await profile.typeBlockNote(BLOCK_NOTE);
+
+    await profile.confirmBlock();
+
+    expect(
+      await profile.findErrorMessage(ERROR_MESSAGE_KEY.NETWORK),
+    ).toBeInTheDocument();
+    expect(profile.getBlockNote()).toHaveValue(BLOCK_NOTE);
+    expect(
+      await profile.findCustomerStatus(CUSTOMER_STATUS.ACTIVE),
+    ).toBeInTheDocument();
+  });
+
+  it("a customer someone else already blocked shows alreadyBlockedError and refreshes the profile", async () => {
+    rejectBlockWith(
+      "failed-precondition",
+      CHANGE_CUSTOMER_STATUS_ERROR_REASON.INVALID_TRANSITION,
+    );
+    const profile = renderProfile();
+    await profile.openBlockDialog();
+    await profile.typeBlockNote(BLOCK_NOTE);
+    const detailCallsBefore = vi.mocked(fetchCustomerDetail).mock.calls.length;
+
+    await profile.confirmBlock();
+
+    expect(
+      await profile.findText(
+        testI18n.t("business:customers.block.alreadyBlockedError"),
+      ),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(vi.mocked(fetchCustomerDetail).mock.calls.length).toBeGreaterThan(
+        detailCallsBefore,
+      );
+    });
+  });
+
+  it("a caller without permission sees errors.permissionDenied", async () => {
+    rejectBlockWith("permission-denied");
+    const profile = renderProfile();
+    await profile.openBlockDialog();
+    await profile.typeBlockNote(BLOCK_NOTE);
+
+    await profile.confirmBlock();
+
+    expect(
+      await profile.findErrorMessage(ERROR_MESSAGE_KEY.PERMISSION_DENIED),
+    ).toBeInTheDocument();
+  });
+
+  it("cancelling the dialog blocks nobody", async () => {
+    const profile = renderProfile();
+    await profile.openBlockDialog();
+    await profile.typeBlockNote(BLOCK_NOTE);
+
+    await profile.cancelBlock();
+
+    expect(profile.queryBlockDialog()).toBeNull();
+    expect(changeCustomerStatus).not.toHaveBeenCalled();
+  });
+
+  it("a blocked customer is not offered the block action", async () => {
+    vi.mocked(fetchCustomerDetail).mockResolvedValue({
+      ...ANA,
+      status: CUSTOMER_STATUS.BLOCKED,
+    });
+    const profile = renderProfile();
+
+    expect(
+      await profile.findCustomerStatus(CUSTOMER_STATUS.BLOCKED),
+    ).toBeInTheDocument();
+    expect(profile.queryBlockAction()).toBeNull();
   });
 });

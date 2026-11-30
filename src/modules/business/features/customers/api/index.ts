@@ -1,4 +1,5 @@
 export * from "./addCustomerNote";
+export * from "./changeCustomerStatus";
 export * from "./createCustomer";
 export * from "./customerQueryKeys";
 export * from "./fetchCustomerBookingsPage";
@@ -6,8 +7,11 @@ export * from "./fetchCustomerDetail";
 export * from "./fetchCustomerListPage";
 export * from "./fetchCustomerMetrics";
 export * from "./fetchCustomerNotesPage";
+export * from "./mapChangeCustomerStatusError";
 export * from "./mapCreateCustomerError";
+export * from "./readCustomerCallableError";
 export * from "./useAddCustomerNoteMutation";
+export * from "./useChangeCustomerStatusMutation";
 export * from "./useCreateCustomerMutation";
 export * from "./useCustomerBookingsQuery";
 export * from "./useCustomerDetailQuery";

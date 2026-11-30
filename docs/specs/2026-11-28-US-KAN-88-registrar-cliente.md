@@ -27,7 +27,6 @@ Este PR agrega:
 | Tema | Dónde |
 | --- | --- |
 | Correo del cliente al registrarlo | KAN-91 (editar). La historia pide "datos mínimos (nombre y teléfono)"; `email` queda `null` (**D5**) |
-| Abrir el perfil del cliente repetido | KAN-90. Mientras no exista el perfil, el acceso busca ese teléfono en el listado (**D4**) |
 | Unir este registro con la cuenta que la persona cree después | KAN-97 (invitación). Si esa persona reserva con su cuenta sin invitación, la reserva crea otro registro (comportamiento de KAN-148, sin cambios) |
 | Reservar para el cliente recién creado | KAN-69 |
 
@@ -116,7 +115,7 @@ Pruebas en `tests/rules/businessCustomers.rules.test.ts` (el archivo de #112): e
 - Éxito: toast, vuelve a `/business/customers` y el cliente aparece primero (orden por `createdAt`) (AC-KAN-88-01).
 - Error de red u otro: aviso en el formulario con `common:errors.network` o `common:errors.unknown`; el formulario **conserva** lo escrito (AC-KAN-88-05). Como en el pago de la reserva, `functions/internal` y `functions/unavailable` cuentan como red: el SDK no distingue un pedido que no llegó.
 - `failed-precondition` con `businessReadOnly`: `business:errors.readOnly` (AC-KAN-88-04). Si el negocio ya está en solo lectura al abrir la página, se muestra el aviso y Guardar queda desactivado.
-- `already-exists` con `duplicatePhone`: `CustomerDuplicatePhoneAlert` sobre el formulario; "Ver cliente" abre el listado buscando el teléfono **tal como lo tiene el cliente que ya existe** (`details.existingPhone`, en `?q=`, `SEARCH_PARAM.SEARCH`); así lo encuentra aunque solo uno de los dos tenga el código de país (AC-KAN-88-06, **D4**).
+- `already-exists` con `duplicatePhone`: `CustomerDuplicatePhoneAlert` sobre el formulario; "Ver cliente" abre el perfil del cliente que ya existe (`details.existingCustomerId`, KAN-90). Si el error no trae el id, abre el listado buscando el teléfono **tal como lo tiene ese cliente** (`details.existingPhone`, en `?q=`, `SEARCH_PARAM.SEARCH`), que lo encuentra aunque solo uno de los dos tenga el código de país (AC-KAN-88-06, **D4**).
 
 **Rutas:** `ROUTE_PATH.BUSINESS.CUSTOMER_NEW` (`customers/new`) en `business.routes.tsx`, con el mismo permiso que el listado.
 
@@ -145,7 +144,7 @@ Pruebas en `tests/rules/businessCustomers.rules.test.ts` (el archivo de #112): e
 | D1 | Crear con función compartida, no escritura directa | Teléfono único en transacción, colaborador con permiso, campos de búsqueda de una sola fuente (`api-mutation-standards` §1: "When in doubt, use a callable function") |
 | D2 | Repetido = mismos dígitos, o uno termina con el otro (al menos 7) | Así se escribe el número a veces con código de país y a veces sin él. Dos números de países distintos con los mismos últimos 8 dígitos en un mismo negocio son muy raros; el dueño puede ajustar el teléfono |
 | D3 | Documento de bloqueo `customerPhones/{dígitos}` + consulta para los registros sin bloqueo | El bloqueo es el patrón del proyecto para valores únicos (`businessSlugs`); la consulta cubre lo que crearon las reservas sin tocar `handleCreateBooking` |
-| D4 | "Ver cliente" busca el teléfono en el listado mientras no exista el perfil | AC-KAN-88-06 pide "una forma de abrir el registro"; KAN-90 la cambiará por el perfil |
+| D4 | "Ver cliente" abre el perfil (KAN-90); sin id, busca el teléfono en el listado | AC-KAN-88-06 pide "una forma de abrir el registro". Mientras KAN-90 no estaba en `develop` solo se buscaba en el listado |
 | D5 | Sin correo al registrar | La historia pide solo nombre y teléfono. El correo se agrega al editar (KAN-91) |
 | D6 | `createdBy` guarda quién lo registró | Saber si lo anotó el dueño o un colaborador sin una auditoría completa. Si el equipo no lo quiere, se quita sin afectar otra cosa |
 | D7 | El dueño ya no crea `Customer` directo desde el navegador | Si no, el teléfono único se salta con una escritura directa. Endurece la regla, no la afloja |

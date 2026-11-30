@@ -1,3 +1,4 @@
+export * from "./CustomerBlockDialog";
 export * from "./CustomerBookingHistory";
 export * from "./CustomerBookingHistoryTable";
 export * from "./CustomerDuplicatePhoneAlert";
@@ -10,4 +11,5 @@ export * from "./CustomerMetricsCards";
 export * from "./CustomerNoteForm";
 export * from "./CustomerNoteList";
 export * from "./CustomerNotes";
+export * from "./CustomerProfileActions";
 export * from "./CustomerProfileDetails";
