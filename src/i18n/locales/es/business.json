@@ -205,10 +205,24 @@
     }
   },
   "customers": {
+    "create": {
+      "description": "Anota a quien llama o llega sin cuenta. Solo hacen falta el nombre y el teléfono.",
+      "duplicatePhoneError": "Ya tienes un cliente con este teléfono.",
+      "fullNameLabel": "Nombre completo",
+      "fullNamePlaceholder": "Ana Pérez",
+      "openExistingAction": "Ver cliente",
+      "phoneLabel": "Teléfono",
+      "phonePlaceholder": "+506 8888-8888",
+      "submitAction": "Registrar cliente",
+      "submittingLabel": "Registrando…",
+      "success": "Cliente registrado.",
+      "title": "Registrar cliente"
+    },
     "list": {
       "clearFiltersAction": "Limpiar filtros",
+      "createAction": "Registrar cliente",
       "description": "Las personas que reservan en tu negocio o que registraste tú.",
-      "empty": "Todavía no tienes clientes. Aparecerán aquí con su primera reserva.",
+      "empty": "Todavía no tienes clientes. Aparecerán aquí con su primera reserva o cuando registres uno.",
       "missingValue": "—",
       "noResults": "No encontramos clientes que coincidan con tu búsqueda o filtro.",
       "retryAction": "Reintentar",

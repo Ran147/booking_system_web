@@ -182,7 +182,16 @@ service cloud.firestore {
       match /customers/{customerId} {
         allow read: if ownsBusiness(businessId)
           || collaboratorCan(businessId, 'manage_customers');
-        allow write: if ownsBusiness(businessId) && businessIsWritable(businessId);
+        // A new customer is created only by the server: createCustomer
+        // checks the phone is unique (KAN-88) and the first booking creates
+        // its own (KAN-148), both with the Admin SDK.
+        allow update, delete: if ownsBusiness(businessId) && businessIsWritable(businessId);
+      }
+
+      // Phone locks of createCustomer (KAN-88): only the server reads and
+      // writes them.
+      match /customerPhones/{phoneDigits} {
+        allow read, write: if false;
       }
 
       match /clients/{clientId} {

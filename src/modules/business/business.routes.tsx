@@ -144,6 +144,14 @@ export const businessRoutes: RouteObject[] = [
                   },
                   {
                     lazy: async (): Promise<Pick<RouteObject, "Component">> => {
+                      const { CustomerFormPage } =
+                        await import("./features/customers");
+                      return { Component: CustomerFormPage };
+                    },
+                    path: ROUTE_PATH.BUSINESS.CUSTOMER_NEW,
+                  },
+                  {
+                    lazy: async (): Promise<Pick<RouteObject, "Component">> => {
                       const { CustomerProfilePage } =
                         await import("./features/customers");
                       return { Component: CustomerProfilePage };

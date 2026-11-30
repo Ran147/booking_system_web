@@ -1,1 +1,5 @@
-export { CustomerListPage, CustomerProfilePage } from "./pages";
+export {
+  CustomerFormPage,
+  CustomerListPage,
+  CustomerProfilePage,
+} from "./pages";

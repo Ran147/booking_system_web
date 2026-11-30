@@ -1,10 +1,16 @@
+import type { BaseSyntheticEvent } from "react";
+import type { UseFormReturn } from "react-hook-form";
 import type { ErrorMessageKey, ViewState } from "@/constants";
 import type { BookingStatus, CustomerStatus } from "@/domain";
-import type { Nullable, PageCursor } from "@/types";
-import type { CustomerSearchField } from "../constants";
+import type { MutationError, Nullable, PageCursor } from "@/types";
+import type {
+  CreateCustomerErrorReason,
+  CustomerSearchField,
+} from "../constants";
+import type { CustomerFormValues } from "./CustomerForm.schema";
 
 /**
- * @file Contratos del listado (KAN-89) y del perfil (KAN-90) de clientes del negocio (KAN-87).
+ * @file Contratos del listado (KAN-89), del alta (KAN-88) y del perfil (KAN-90) de clientes del negocio (KAN-87).
  */
 
 /**
@@ -62,6 +68,7 @@ export interface CustomerSearch {
  * @property {ErrorMessageKey} errorMessageKey - Clave de `common:errors.*` del ultimo fallo.
  * @property {CustomerListFilters} filters - Filtros leidos de la URL.
  * @property {() => void} handleClearFilters - Quita busqueda y filtro.
+ * @property {() => void} handleCreateClick - Abre el formulario para registrar un cliente (KAN-88).
  * @property {() => void} handleNextPageClick - Pasa a la pagina siguiente.
  * @property {() => void} handlePreviousPageClick - Vuelve a la pagina anterior.
  * @property {() => void} handleRetry - Vuelve a pedir la pagina actual.
@@ -80,6 +87,7 @@ export interface CustomerListViewModel {
   readonly errorMessageKey: ErrorMessageKey;
   readonly filters: CustomerListFilters;
   readonly handleClearFilters: () => void;
+  readonly handleCreateClick: () => void;
   readonly handleNextPageClick: () => void;
   readonly handlePreviousPageClick: () => void;
   readonly handleRetry: () => void;
@@ -93,6 +101,63 @@ export interface CustomerListViewModel {
   readonly pageNumber: number;
   readonly totalCount: number;
   readonly viewState: ViewState;
+}
+
+/**
+ * Contrato del callable createCustomer (KAN-88). Coincide campo por campo con
+ * functions/src/customers/models/CreateCustomer.mutation.ts.
+ * @typedef {Object} CreateCustomerPayload
+ * @property {string} businessId - Negocio de la sesion, nunca de la URL.
+ * @property {string} fullName - Nombre completo, recortado.
+ * @property {string} phone - Telefono tal como se escribio, recortado.
+ */
+export interface CreateCustomerPayload {
+  readonly businessId: string;
+  readonly fullName: string;
+  readonly phone: string;
+}
+
+/**
+ * @typedef {Object} CreateCustomerResponse
+ * @property {string} customerId - Identificador del `Customer` creado.
+ */
+export interface CreateCustomerResponse {
+  readonly customerId: string;
+}
+
+/**
+ * Error del alta con el motivo que manda el servidor.
+ * @typedef {Object} CreateCustomerMutationError
+ * @property {Nullable<string>} existingCustomerId - Cliente que ya tiene ese telefono.
+ * @property {Nullable<string>} existingPhone - Su telefono tal como esta guardado.
+ * @property {Nullable<CreateCustomerErrorReason>} reason - `businessReadOnly` o `duplicatePhone`.
+ */
+export interface CreateCustomerMutationError extends MutationError {
+  readonly existingCustomerId: Nullable<string>;
+  readonly existingPhone: Nullable<string>;
+  readonly reason: Nullable<CreateCustomerErrorReason>;
+}
+
+/**
+ * @typedef {Object} CustomerFormViewModel
+ * @property {UseFormReturn<CustomerFormValues>} form - Estado del formulario.
+ * @property {() => void} handleCancel - Vuelve al listado sin guardar.
+ * @property {() => void} handleOpenDuplicateCustomer - Abre el cliente que ya tiene ese telefono.
+ * @property {(event?: BaseSyntheticEvent) => Promise<void>} handleSubmit - Valida y guarda.
+ * @property {boolean} hasDuplicatePhone - El telefono ya es de otro cliente del negocio.
+ * @property {boolean} isReadOnly - El negocio esta `inactive` o `suspended`.
+ * @property {boolean} isSubmitting - El alta esta en curso.
+ * @property {Nullable<string>} serverErrorKey - Clave i18n del ultimo error del servidor.
+ */
+export interface CustomerFormViewModel {
+  readonly form: UseFormReturn<CustomerFormValues>;
+  readonly handleCancel: () => void;
+  readonly handleOpenDuplicateCustomer: () => void;
+  readonly handleSubmit: (event?: BaseSyntheticEvent) => Promise<void>;
+  readonly hasDuplicatePhone: boolean;
+  readonly isReadOnly: boolean;
+  readonly isSubmitting: boolean;
+  readonly serverErrorKey: Nullable<string>;
 }
 
 /**
