@@ -1,7 +1,7 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { FirebaseError } from "firebase/app";
 import { sendEmailVerification } from "firebase/auth";
-import { FIREBASE_ERROR_CODE } from "@/constants";
+import { BROWSER_EVENT, FIREBASE_ERROR_CODE } from "@/constants";
 import type { Session } from "@/modules/auth";
 import { renderRoutesWithProviders } from "@/test-utils/renderRoutesWithProviders";
 import {
@@ -18,7 +18,10 @@ import {
 import { EmailVerificationPendingBanner } from "../components";
 
 const testAuth = vi.hoisted(() => ({
-  currentUser: null as Nullable<{ emailVerified: boolean }>,
+  currentUser: null as Nullable<{
+    emailVerified: boolean;
+    reload?: () => Promise<void>;
+  }>,
   languageCode: null as Nullable<string>,
 }));
 
@@ -72,6 +75,38 @@ describe("EmailVerificationPendingBanner (KAN-126)", () => {
     const bannerPage = renderBanner();
 
     expect(bannerPage.queryPendingMessage()).toBeNull();
+  });
+
+  it("AC-KAN-126-06: the notice goes away when the customer comes back after verifying in another tab", async () => {
+    const currentUser = {
+      emailVerified: false,
+      reload: async (): Promise<void> => {
+        currentUser.emailVerified = true;
+      },
+    };
+    testAuth.currentUser = currentUser;
+    const bannerPage = renderBanner();
+    expect(await bannerPage.findPendingMessage()).toBeInTheDocument();
+
+    fireEvent(document, new Event(BROWSER_EVENT.VISIBILITY_CHANGE));
+
+    await waitFor(() => {
+      expect(bannerPage.queryPendingMessage()).toBeNull();
+    });
+  });
+
+  it("AC-KAN-126-06: the notice stays when the reload fails", async () => {
+    const reload = vi.fn().mockRejectedValue(new Error("offline"));
+    testAuth.currentUser = { emailVerified: false, reload };
+    const bannerPage = renderBanner();
+    expect(await bannerPage.findPendingMessage()).toBeInTheDocument();
+
+    fireEvent(document, new Event(BROWSER_EVENT.VISIBILITY_CHANGE));
+
+    await waitFor(() => {
+      expect(reload).toHaveBeenCalled();
+    });
+    expect(bannerPage.queryPendingMessage()).toBeInTheDocument();
   });
 
   it.each([

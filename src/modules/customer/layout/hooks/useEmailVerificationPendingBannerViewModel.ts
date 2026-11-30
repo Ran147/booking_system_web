@@ -1,12 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { ALERT_VARIANT } from "@/components/common";
-import { DEFAULT_LANGUAGE, I18N_NAMESPACE, STRING } from "@/constants";
+import {
+  BROWSER_EVENT,
+  DEFAULT_LANGUAGE,
+  I18N_NAMESPACE,
+  STRING,
+} from "@/constants";
 import { USER_ROLE } from "@/domain";
 import { SESSION_STATUS, useSession } from "@/modules/auth";
 import { auth } from "@/services/firebase";
 import type { Nullable } from "@/types";
+import { reloadEmailVerified } from "../api/reloadEmailVerified";
 import { useResendVerificationEmailMutation } from "../api/useResendVerificationEmailMutation";
 import {
   RESEND_VERIFICATION_MESSAGE_KEY,
@@ -53,9 +59,37 @@ export const useEmailVerificationPendingBannerViewModel =
     const [resendMessageKey, setResendMessageKey] =
       useState<Nullable<ResendVerificationMessageKey>>(null);
 
+    const [reloadedEmailVerified, setReloadedEmailVerified] =
+      useState<Nullable<boolean>>(null);
+
     const isCustomerSession =
       session.status === SESSION_STATUS.SIGNED_IN &&
       CUSTOMER_PORTAL_ROLES.includes(session.role);
+    const isEmailVerified =
+      reloadedEmailVerified ?? auth.currentUser?.emailVerified ?? null;
+    const isPending = isCustomerSession && isEmailVerified === false;
+
+    // A verification made in another tab hides the notice when the customer
+    // comes back to this one (AC-KAN-126-06). A failed reload keeps it.
+    useEffect(() => {
+      if (!isPending) return undefined;
+      const handleVisibilityChange = (): void => {
+        if (document.hidden) return;
+        reloadEmailVerified()
+          .then(setReloadedEmailVerified)
+          .catch(() => undefined);
+      };
+      document.addEventListener(
+        BROWSER_EVENT.VISIBILITY_CHANGE,
+        handleVisibilityChange,
+      );
+      return (): void => {
+        document.removeEventListener(
+          BROWSER_EVENT.VISIBILITY_CHANGE,
+          handleVisibilityChange,
+        );
+      };
+    }, [isPending]);
 
     const handleResend = (): void => {
       setResendMessageKey(null);
@@ -76,7 +110,7 @@ export const useEmailVerificationPendingBannerViewModel =
     return {
       handleResend,
       isResending: resendMutation.isPending,
-      isVisible: isCustomerSession && auth.currentUser?.emailVerified === false,
+      isVisible: isPending,
       resendFeedback: resendMessageKey
         ? {
             message: t(resendMessageKey),
