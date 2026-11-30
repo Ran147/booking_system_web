@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ARIA_ROLE, SEARCH_PARAM } from "@/constants";
 import { PASSWORD_RULE, type PasswordRuleId } from "@/domain";
@@ -8,6 +8,7 @@ import type { Nullable } from "@/types";
 
 // The first render of a test run can be slow (i18n and the router load).
 const PAGE_TIMEOUT_MS = 4_000;
+const NO_STATUS_MESSAGE_YET = "No status message on screen yet";
 
 const REGEXP_SPECIAL_CHARACTERS = /[.*+?^${}()|[\]\\]/g;
 
@@ -97,16 +98,28 @@ export const createCustomerSignUpPage = (
       await user.dblClick(getSubmitButton());
     },
     // The success message of the sign-in page the sign-up goes to (KAN-127).
-    // The strength meter of the form is a status too (KAN-124), so wait for
-    // the sign-in page before reading it.
-    findSignUpSuccess: async (): Promise<HTMLElement> => {
-      await screen.findByLabelText(
-        testI18n.t("common:auth.signIn.emailLabel"),
-        { exact: false, selector: "input" },
+    // The strength meter of the form (KAN-124) and a loading spinner are
+    // statuses too: wait until the form is gone and a message is on screen.
+    findSignUpSuccess: (): Promise<HTMLElement> =>
+      waitFor(
+        () => {
+          // The sign-up form, with its strength meter, must be gone first.
+          if (
+            screen.queryByRole(ARIA_ROLE.HEADING, {
+              level: 1,
+              name: testI18n.t("customer:signUp.title"),
+            })
+          ) {
+            throw new Error(NO_STATUS_MESSAGE_YET);
+          }
+          const message = screen
+            .getAllByRole(ARIA_ROLE.STATUS)
+            .find((status) => Boolean(status.textContent?.trim()));
+          if (!message) throw new Error(NO_STATUS_MESSAGE_YET);
+          return message;
+        },
         { timeout: PAGE_TIMEOUT_MS },
-      );
-      return screen.getByRole(ARIA_ROLE.STATUS);
-    },
+      ),
     findTitle: (): Promise<HTMLElement> =>
       screen.findByRole(
         ARIA_ROLE.HEADING,
