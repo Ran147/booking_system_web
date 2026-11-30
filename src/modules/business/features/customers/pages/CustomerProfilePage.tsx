@@ -11,6 +11,7 @@ import { ERROR_MESSAGE_KEY, I18N_NAMESPACE } from "@/constants";
 import {
   CustomerBookingHistory,
   CustomerDeleteAction,
+  CustomerProfileActions,
   CustomerProfileDetails,
 } from "../components";
 import { useCustomerProfileViewModel } from "../hooks";
@@ -30,6 +31,7 @@ export const CustomerProfilePage = (): ReactElement => {
 
   const actions = (
     <div className="flex flex-wrap gap-2">
+      {customer && <CustomerProfileActions customer={customer} />}
       {customer && <CustomerDeleteAction customer={customer} />}
       <Button
         onClick={handleBackClick}

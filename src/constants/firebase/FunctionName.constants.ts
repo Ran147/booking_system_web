@@ -1,6 +1,7 @@
 export const FUNCTION_NAME = Object.freeze({
   ACCEPT_COLLABORATOR_INVITATION: "acceptCollaboratorInvitation",
   CANCEL_BOOKING: "cancelBooking",
+  CHANGE_CUSTOMER_STATUS: "changeCustomerStatus",
   CHECK_BUSINESS_SLUG: "checkBusinessSlug",
   COMPLETE_CUSTOMER_SIGN_UP: "completeCustomerSignUp",
   COMPLETE_SUBSCRIBER_SIGN_UP: "completeSubscriberSignUp",

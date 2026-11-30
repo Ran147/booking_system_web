@@ -207,6 +207,15 @@
     }
   },
   "customers": {
+    "block": {
+      "action": "Bloquear",
+      "alreadyBlockedError": "Este cliente ya estaba bloqueado. Actualizamos su perfil.",
+      "confirmAction": "Bloquear cliente",
+      "description": "El cliente no podrá reservar en tu negocio. Sus reservas futuras se mantienen y puedes manejarlas desde la agenda. El motivo es interno: el cliente nunca lo verá.",
+      "noteLabel": "Motivo interno",
+      "success": "Cliente bloqueado.",
+      "title": "Bloquear cliente"
+    },
     "create": {
       "description": "Anota a quien llama o llega sin cuenta. Solo hacen falta el nombre y el teléfono.",
       "duplicatePhoneError": "Ya tienes un cliente con este teléfono.",
