@@ -412,7 +412,6 @@
       "cardCvcLabel": "CVC / CVV",
       "cardExpiryHint": "MM/YY",
       "cardExpiryLabel": "Expiration date",
-      "cardNumberHint": "Use 4000 0000 0000 0001 to approve or 4000 0000 0000 0002 to decline",
       "cardNumberLabel": "Card number",
       "cardholderNameHint": "As shown on card",
       "cardholderNameLabel": "Cardholder name",
