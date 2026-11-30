@@ -98,9 +98,11 @@
       "copiedSuccess": "Invitation link copied to clipboard.",
       "copyAction": "Copy link",
       "copyError": "Could not copy automatically. Please copy the link manually.",
-      "description": "Share this link with {{name}} so they can set their password and activate their account. It expires in 7 days.",
+      "description": "The invitation email could not be sent. Share this link with {{name}} so they can set their password and activate their account. It expires in 7 days.",
+      "descriptionEmailSent": "We emailed the invitation to {{name}}. If it does not arrive, you can also share this link. It expires in 7 days.",
       "linkLabel": "Invitation link",
-      "title": "Activation link"
+      "title": "Activation link",
+      "titleEmailSent": "Invitation sent"
     },
     "limit": {
       "closeAction": "Close",

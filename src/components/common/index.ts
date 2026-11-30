@@ -114,6 +114,12 @@ export type { TabItem, TabsProps } from "./tabs/models/tabs.model";
 export { TextareaField } from "./textarea-field";
 export type { TextareaFieldProps } from "./textarea-field/models/textareaField.model";
 export {
+  Tooltip,
+  TOOLTIP_SIDE,
+  type TooltipProps,
+  type TooltipSide,
+} from "./tooltip";
+export {
   Form,
   FormControl,
   FormDescription,

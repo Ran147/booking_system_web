@@ -13,6 +13,7 @@ export type SignUpRole =
  *   that the verification email could not be sent (AC-KAN-126-04).
  */
 export interface SignInLocationState {
+  readonly invitationAccepted?: boolean;
   readonly signUpEmail: string;
   readonly signUpRole?: SignUpRole;
   readonly verificationEmailSent?: boolean;
