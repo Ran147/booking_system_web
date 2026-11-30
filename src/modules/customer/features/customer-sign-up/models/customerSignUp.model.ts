@@ -18,6 +18,7 @@ type CustomerSignUpField = keyof CustomerSignUpFormValues;
  * @property {boolean} isRecaptchaMissing - true mientras no se resuelva el reCAPTCHA (botón desactivado).
  * @property {boolean} isSubmitting - Validando o creando la cuenta.
  * @property {string} language - Idioma del widget de reCAPTCHA.
+ * @property {string} password - Contraseña escrita, para el medidor de fuerza (KAN-124).
  * @property {number} recaptchaResetSignal - Cambia para pedir un token nuevo tras un error.
  * @property {string} recaptchaSiteKey - Clave pública del reCAPTCHA.
  * @property {Nullable<string>} submitError - Mensaje traducido del servidor o de la red.
@@ -34,6 +35,7 @@ export interface CustomerSignUpViewModel {
   readonly isRecaptchaMissing: boolean;
   readonly isSubmitting: boolean;
   readonly language: string;
+  readonly password: string;
   readonly recaptchaResetSignal: number;
   readonly recaptchaSiteKey: string;
   readonly submitError: Nullable<string>;
