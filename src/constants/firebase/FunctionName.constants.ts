@@ -14,6 +14,7 @@ export const FUNCTION_NAME = Object.freeze({
   FETCH_BOOKING_HISTORY: "fetchBookingHistory",
   FETCH_SCHEDULE_BLOCKS: "fetchScheduleBlocks",
   GET_AVAILABILITY: "getAvailability",
+  INVITE_CUSTOMER: "inviteCustomer",
   PAY_PLAN_CHECKOUT: "payPlanCheckout",
   REGISTER_COLLABORATOR: "registerCollaborator",
   REQUEST_PASSWORD_RESET: "requestPasswordReset",

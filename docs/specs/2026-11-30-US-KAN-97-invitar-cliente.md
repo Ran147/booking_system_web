@@ -47,7 +47,7 @@ Nueva colección de primer nivel `customerInvitations/{tokenHash}`, la misma for
 | `usedAt`, `usedByUserId` | `null` hasta que alguien se registra con ella |
 | `invalidatedAt` | `null`; se llena si se manda una invitación nueva o si falla el envío |
 
-Solo se guarda el **hash SHA-256** del token; el token va únicamente en el correo. Se reutilizan `generateInvitationToken` y `hashInvitationToken` de colaboradores, que pasan a `functions/src/shared/invitationToken.ts` (**D7**).
+Solo se guarda el **hash SHA-256** del token; el token va únicamente en el correo. Se reutilizan `generateInvitationToken`, `hashInvitationToken`, `readTimestampMillis` y `readSubscriberLanguage` de `collaborators/utils/collaboratorHelpers.ts`, importándolos sin moverlos (**D7**).
 
 **Regla:** `match /customerInvitations/{tokenHash} { allow read, write: if false; }`, igual que la de colaboradores. Solo el servidor la toca.
 
@@ -81,7 +81,7 @@ Que el paso 8 esté dentro de la transacción hace que dos clics seguidos manden
 - **Idioma:** el negocio no guarda un idioma propio. Se usa el `User.language` del **dueño** del negocio (`ownerUserId`), aunque invite un colaborador; si no hay, `es`. Colaboradores usa el idioma de quien invita. Aquí se usa el del dueño porque el SPEC dice "el idioma del negocio" (**D3**).
 - **Enlace:** `<origen>/<businessSlug>/sign-up?invitation=<token>`. El origen sale de `resolveAppBaseUrl`, como en colaboradores, así que nadie puede meter un enlace a otro sitio (AC-KAN-97-09, Q4).
 - **Texto:** saludo con el nombre del cliente, "<negocio> te invita a crear tu cuenta en Booking System para reservar y ver tus citas", el enlace, "vence en 7 días y solo sirve una vez" y "si no esperabas este correo, ignóralo". Plantillas `es` y `en` en `functions/src/customers/constants/CustomerInvitationEmail.constants.ts`, con nombres escapados en el HTML (`escapeHtml`).
-- **Código:** `functions/src/customers/utils/customerInvitationEmail.ts` arma el mensaje y crea el `SendCustomerInvitationEmail` sobre el `SendMail` de Q11. `fillTemplate` y `readTemplate` de colaboradores pasan a `functions/src/shared/mail/fillTemplate.ts` (**D7**).
+- **Código:** `functions/src/customers/utils/customerInvitationEmail.ts` arma el mensaje y crea el `SendCustomerInvitationEmail` sobre el `SendMail` de Q11. `fillTemplate` de colaboradores pasa a `functions/src/shared/mail/fillTemplate.ts` y el correo de colaboradores solo cambia su import (**D7**).
 
 ### 3.4 Si el correo no sale (AC-KAN-97-06, **D2**)
 
@@ -127,9 +127,10 @@ Después del registro sigue el flujo de KAN-126 y KAN-127: verificar el correo, 
 
 | Archivo | Qué hace |
 | --- | --- |
-| `components/CustomerInviteAction.tsx` (nuevo) | Botón "Invitar a crear cuenta", confirmación y, al lado, "Última invitación: <fecha>" si hay `invitedAt`. Componente propio, para no chocar con `CustomerProfileActions` (#115) ni `CustomerDeleteAction` (#117) |
+| `components/CustomerInviteAction.tsx` + `CustomerInviteDialog.tsx` (nuevos) | Sección al pie de la tarjeta de datos (`CustomerProfileDetails`, junto a "Sin cuenta"): "Última invitación enviada: <fecha>", el botón "Invitar a crear cuenta", la confirmación y los errores. Va en la tarjeta y no en la cabecera del perfil, que ya cambian #115, #117 y #122 |
 | `hooks/useCustomerInviteViewModel.ts` (nuevo) | Visibilidad, envío, mensajes y la cuenta regresiva de 24 h |
 | `api/inviteCustomer.ts`, `api/useInviteCustomerMutation.ts`, `api/mapInviteCustomerError.ts` | Llamada por `FUNCTION_NAME.INVITE_CUSTOMER`. Al terminar invalida `customerQueryKeys.detail(...)` |
+| `api/readCustomerCallableError.ts` + `api/mapCreateCustomerError.ts` | Copia literal de los de #115 y #117, para leer `reason` y la clave del error igual que ellos; al hacer merge quedan idénticos y no chocan |
 | `models/customer.model.ts` | `CustomerDetail.invitedAt` (`Nullable<Date>`), **opcional** para que los PRs en revisión que arman `CustomerDetail` en sus pruebas sigan compilando |
 | `api/CustomerDocument.schema.ts` + `api/fetchCustomerDetail.ts` (adaptador de KAN-90) | Leen `invitedAt` |
 
@@ -138,12 +139,13 @@ Después del registro sigue el flujo de KAN-126 y KAN-127: verificar el correo, 
 | Caso | Qué pasa |
 | --- | --- |
 | Sin cuenta, con correo, `active` (AC-KAN-97-01) | Confirmación → toast `business:customers.invite.sent`; la fecha de la última invitación se actualiza |
-| Sin correo (AC-KAN-97-03) | El botón está y, al pulsarlo, no llama al servidor: muestra `business:customers.invite.emailRequiredError` con el enlace "Editar cliente" (ruta de KAN-91) |
+| Sin correo (AC-KAN-97-03) | El botón está y, al pulsarlo, no llama al servidor: muestra `business:customers.invite.emailRequiredError`, que dice que hay que editar el cliente. El enlace directo a "Editar cliente" se agrega cuando la ruta de KAN-91 (#122) esté en `develop` |
 | Con cuenta (AC-KAN-97-04) | No se muestra la acción. Si el servidor responde `alreadyRegistered`, se muestra `business:customers.invite.alreadyRegisteredError` |
 | Solo lectura (AC-KAN-97-05) | Botón desactivado y aviso `business:errors.readOnly`. Si cambia con la página abierta, el servidor responde `businessReadOnly` |
 | Correo no enviado (AC-KAN-97-06) | `common:errors.unknown` (`emailNotSent`) o `common:errors.network`; la fecha no cambia |
 | Menos de 24 h (AC-KAN-97-07) | Botón desactivado con `business:customers.invite.tooSoonError` y la hora desde la que se puede reenviar. Si igual llega `tooSoon` del servidor, el mismo texto |
-| `blocked` o anonimizado (AC-KAN-97-08) | No se muestra la acción |
+| `blocked` (AC-KAN-97-08) | No se muestra la acción. Si se bloquea con la página abierta, el servidor responde `customerBlocked` (`business:customers.invite.blockedError`) |
+| Anonimizado (KAN-98) | El servidor responde `not-found`. Ocultar la acción usa `CustomerDetail.isAnonymized`, que trae KAN-91 (#122); se agrega al hacer merge de `develop` |
 
 **Textos** en `business.json` bajo `customers.invite.*`: acción, título y texto de la confirmación, enviar, cancelar, `sent`, `lastSent`, `emailRequiredError`, `editCustomer`, `alreadyRegisteredError`, `tooSoonError`. En `customer.json` bajo `signUp.invitation.*`: `notice`, `invalid`, `emailLocked`.
 
@@ -161,7 +163,7 @@ Después del registro sigue el flujo de KAN-126 y KAN-127: verificar el correo, 
 | `functions/src/customers/tests/inviteCustomer.test.ts` | 1 | Dueño y colaborador con permiso invitan; sin permiso u otro negocio → `permission-denied`; payload inválido; solo lectura; inexistente o anonimizado → `not-found`; con cuenta → `alreadyRegistered`; `blocked` → `customerBlocked`; sin correo → `emailRequired`; menos de 24 h → `tooSoon` con `retryAfterSeconds`; reenvío a las 24 h invalida la invitación anterior; correo fallido o sin credenciales → `emailNotSent`, `invitedAt` vuelve atrás y la invitación queda invalidada; **concurrencia** (dos invitaciones a la vez → un correo); idioma del dueño; enlace con el slug; solo el hash queda guardado |
 | `functions/src/customers/tests/customerInvitationEmail.test.ts` | 1 | Asunto, texto y HTML en `es` y `en`; nombres escapados; enlace con `invitation` |
 | `src/modules/business/features/customers/tests/CustomerInviteScreen.test.tsx` + `.page.ts` | 1 | AC-KAN-97-01, 03, 04, 05, 06, 07, 08 |
-| `tests/rules/businessCustomers.rules.test.ts` | 1 | Nadie lee ni escribe `customerInvitations` desde el navegador |
+| `tests/rules/customerInvitations.rules.test.ts` (nuevo) | 1 | Nadie lee ni escribe `customerInvitations` desde el navegador. Archivo propio para no chocar con los PRs que cambian `businessCustomers.rules.test.ts` |
 | `functions/src/customers/tests/validateCustomerInvitation.test.ts` | 2 | Válida; vencida, usada, invalidada, cliente ya con cuenta o anonimizado → la misma respuesta `invitationInvalid` |
 | `functions/src/auth/tests/completeCustomerSignUp.test.ts` | 2 | Con token válido liga `userId` y marca `usedAt`; token inválido no crea la cuenta; correo distinto → `invalid-argument`; correo con cuenta → misma respuesta y sin ligar; el cliente cambia en el medio → cuenta creada y sin ligar; dos registros con el mismo token → solo uno liga |
 | `src/modules/customer/features/customer-sign-up/tests/CustomerSignUpPage.test.tsx` | 2 | AC-KAN-97-02 y 09 en la página: aviso, correo bloqueado, token inválido, otro slug, error de red al validar |
@@ -176,18 +178,20 @@ Después del registro sigue el flujo de KAN-126 y KAN-127: verificar el correo, 
 | D4 | Si al final no se puede ligar, la cuenta se queda creada sin ligar | La cuenta es válida sola; deshacerla por un cambio del negocio sería peor para la persona |
 | D5 | El correo de la cuenta es el de la invitación | Abrir el enlace prueba que la persona controla ese correo; con otro correo esa prueba no vale |
 | D6 | Una cuenta que ya existía con ese correo no se liga | Mantiene la respuesta igual (AS-4) y no liga una cuenta que puede ser de otro rol. Si el equipo lo quiere, puede ser otra historia: ligar al iniciar sesión con el enlace |
-| D7 | `generateInvitationToken`, `hashInvitationToken` y `fillTemplate` pasan a `functions/src/shared/` | Los usan colaboradores y clientes; los archivos de colaboradores solo cambian su import |
+| D7 | Los helpers de token, fechas e idioma se importan de `collaboratorHelpers` sin moverlos; solo `fillTemplate` pasa a `functions/src/shared/mail/` porque no estaba exportado | Reutilizar sin tocar el código de colaboradores más que un import |
 | D8 | Se puede invitar otra vez después de 24 h aunque la invitación anterior siga vigente; la anterior se invalida | Solo un enlace válido por cliente a la vez |
 
 ## 6. División en PRs
 
-Dos PRs de la misma historia, los dos con rama desde `develop`:
+Tres PRs de la misma historia, cada uno con su rama desde `develop` (sin apilar). Al medir el código, invitar pasaba de ~2000 líneas, así que se separó en servidor y pantalla:
 
-| PR | Rama | Contenido | Estimado |
+| PR | Rama | Contenido | Tamaño |
 | --- | --- | --- | --- |
-| 1 | `KAN-97-invitar-cliente` (este) | Spec, `inviteCustomer`, el correo, la regla, la acción del perfil (§3.1 … §3.4, §3.6, §3.7) | ~1700 líneas |
-| 2 | `KAN-97-registro-con-invitacion` | `validateCustomerInvitation`, el token en `completeCustomerSignUp`, la página de registro (§3.5) | ~1000 líneas |
+| 1 | `KAN-97-invitar-cliente` | Spec y servidor: `inviteCustomer`, el correo, el despachador, la regla y sus pruebas (§3.1 … §3.4, §3.7) | ~1550 líneas |
+| 2 | `KAN-97-invitar-cliente-pantalla` | La acción del perfil (§3.6) | ~970 líneas |
+| 3 | `KAN-97-registro-con-invitacion` | `validateCustomerInvitation`, el token en `completeCustomerSignUp`, la página de registro (§3.5) | ~1000 líneas |
 
-El PR 2 sale de `develop` cuando el PR 1 esté mergeado, sin apilar. Entre los dos, el enlace del correo ya abre el registro del negocio, pero todavía no liga la cuenta.
-
-El enlace "Editar cliente" de AC-KAN-97-03 usa la ruta de #122 (KAN-91). Si #122 no está en `develop` cuando se programe el PR 1, el error se muestra sin el enlace y el enlace se agrega al hacer merge de `develop`.
+- Los PRs 1 y 2 traen la misma línea `INVITE_CUSTOMER` en `src/constants/firebase/FunctionName.constants.ts`, así que se mezclan sin conflicto. El 2 solo sirve de verdad cuando el 1 está en `develop`.
+- El PR 3 trae su propia copia idéntica de las constantes de la invitación (`CustomerInvitation.constants.ts` y `CUSTOMER_INVITATIONS`), así no depende del 1 para compilar.
+- Mientras el 3 no esté mergeado, el enlace del correo abre el registro del negocio, pero todavía no liga la cuenta.
+- El enlace directo "Editar cliente" de AC-KAN-97-03 usa la ruta de #122 (KAN-91) y se agrega cuando #122 esté en `develop`.

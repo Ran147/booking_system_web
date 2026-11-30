@@ -24,6 +24,9 @@ import { handleValidateCollaboratorInvitation } from "../functions/src/collabora
 import type { SendCollaboratorInvitationEmail } from "../functions/src/collaborators/models/CollaboratorHandlers.model.js";
 import { createCollaboratorInvitationSender } from "../functions/src/collaborators/utils/collaboratorInvitationEmail.js";
 import { handleCreateCustomer } from "../functions/src/customers/handlers/handleCreateCustomer.js";
+import { handleInviteCustomer } from "../functions/src/customers/handlers/handleInviteCustomer.js";
+import type { SendCustomerInvitationEmail } from "../functions/src/customers/models/InviteCustomer.mutation.js";
+import { createCustomerInvitationSender } from "../functions/src/customers/utils/customerInvitationEmail.js";
 import { CallableFailure } from "../functions/src/shared/CallableFailure.js";
 import {
   createGmailSendMail,
@@ -72,6 +75,7 @@ const FUNCTION_NAME = Object.freeze({
   FETCH_BOOKING_HISTORY: "fetchBookingHistory",
   FETCH_SCHEDULE_BLOCKS: "fetchScheduleBlocks",
   GET_AVAILABILITY: "getAvailability",
+  INVITE_CUSTOMER: "inviteCustomer",
   PAY_PLAN_CHECKOUT: "payPlanCheckout",
   REGISTER_COLLABORATOR: "registerCollaborator",
   REQUEST_PASSWORD_RESET: "requestPasswordReset",
@@ -888,7 +892,10 @@ const checkCallerAccess = async (
     return CALLER_ACCESS.PERMISSION_DENIED;
   }
 
-  if (functionName === FUNCTION_NAME.CREATE_CUSTOMER) {
+  if (
+    functionName === FUNCTION_NAME.CREATE_CUSTOMER ||
+    functionName === FUNCTION_NAME.INVITE_CUSTOMER
+  ) {
     const isAllowed = await hasCollaboratorPermission(
       firestore,
       caller,
@@ -1012,6 +1019,26 @@ const createInvitationEmailSender = (
   );
   return credentials && baseUrl
     ? createCollaboratorInvitationSender({
+        baseUrl,
+        sendMail: createGmailSendMail(credentials),
+      })
+    : undefined;
+};
+
+// The invitation email of the customers (KAN-97, Q11): the same Gmail and
+// origin as the collaborators'. Undefined when either is missing: the
+// invitation then fails and invitedAt is left as it was (spec KAN-97 §3.4).
+const createCustomerInvitationEmailSender = (
+  request: IncomingMessage,
+): NullableUndefined<SendCustomerInvitationEmail> => {
+  const credentials = readGmailCredentials(process.env);
+  const originHeader = request.headers?.origin;
+  const baseUrl = resolveAppBaseUrl(
+    typeof originHeader === "string" ? originHeader : null,
+    process.env,
+  );
+  return credentials && baseUrl
+    ? createCustomerInvitationSender({
         baseUrl,
         sendMail: createGmailSendMail(credentials),
       })
@@ -1653,6 +1680,23 @@ export default async function handler(
           payload,
           firestore,
           now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // invites a customer to create an account (KAN-97).
+    if (functionName === FUNCTION_NAME.INVITE_CUSTOMER) {
+      await runSharedHandler(response, () =>
+        handleInviteCustomer({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+          sendInvitationEmail: createCustomerInvitationEmailSender(request),
         }),
       );
       return;
