@@ -412,7 +412,6 @@
       "cardCvcLabel": "CVC / CVV",
       "cardExpiryHint": "MM/AA",
       "cardExpiryLabel": "Fecha de expiración",
-      "cardNumberHint": "Usa 4000 0000 0000 0001 para aprobar o 4000 0000 0000 0002 para rechazar",
       "cardNumberLabel": "Número de tarjeta",
       "cardholderNameHint": "Como aparece en la tarjeta",
       "cardholderNameLabel": "Nombre del titular",

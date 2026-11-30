@@ -51,6 +51,7 @@ const INACTIVE_SERVICE_PATH = `${BUSINESS_PATH}/services/service-inactive`;
 const ACTIVE_SERVICE_PATH = `${BUSINESS_PATH}/services/service-active`;
 const COLLABORATOR_PATH = `${BUSINESS_PATH}/collaborators/collaborator-a`;
 const BOOKING_PATH = `${BUSINESS_PATH}/bookings/booking-a`;
+const OTHER_COLLABORATOR_BOOKING_PATH = `${BUSINESS_PATH}/bookings/booking-b`;
 const SCHEDULE_BLOCK_PATH = `${BUSINESS_PATH}/scheduleBlocks/block-a`;
 
 const HTTP_STATUS = Object.freeze({
@@ -451,19 +452,35 @@ describe("api callFunction: caller access (KAN-59)", () => {
       expect(statusResult.statusCode).toBe(HTTP_STATUS.OK);
     });
 
-    it.each(["fetchBookingHistory", "updateBookingStatus"] as const)(
-      "KAN-70, KAN-76: %s is denied to a collaborator without manage_bookings",
-      async (functionName) => {
-        const bookingBefore = firebaseAdminFake.documents.get(BOOKING_PATH);
+    it("KAN-70, KAN-76: updateBookingStatus is denied to a collaborator without manage_bookings", async () => {
+      const bookingBefore = firebaseAdminFake.documents.get(BOOKING_PATH);
 
-        const result = await callAs(functionName, ID_TOKEN.COLLABORATOR);
+      const result = await callAs("updateBookingStatus", ID_TOKEN.COLLABORATOR);
 
-        expect(result.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
-        expect(firebaseAdminFake.documents.get(BOOKING_PATH)).toEqual(
-          bookingBefore,
-        );
-      },
-    );
+      expect(result.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
+      expect(firebaseAdminFake.documents.get(BOOKING_PATH)).toEqual(
+        bookingBefore,
+      );
+    });
+
+    it("KAN-76: a collaborator without manage_bookings reads only their own booking history", async () => {
+      firebaseAdminFake.documents.set(BOOKING_PATH, {
+        collaboratorId: "collaborator-a",
+        startsAt: "2026-12-02T15:00:00.000Z",
+        status: "confirmed",
+      });
+      firebaseAdminFake.documents.set(OTHER_COLLABORATOR_BOOKING_PATH, {
+        collaboratorId: "collaborator-b",
+        startsAt: "2026-12-02T16:00:00.000Z",
+        status: "confirmed",
+      });
+
+      const result = await callAs("fetchBookingHistory", ID_TOKEN.COLLABORATOR);
+
+      expect(result.statusCode).toBe(HTTP_STATUS.OK);
+      const bookings = result.body.bookings as readonly { id: string }[];
+      expect(bookings.map((booking) => booking.id)).toEqual(["booking-a"]);
+    });
   });
 
   describe("cancel and reschedule", () => {

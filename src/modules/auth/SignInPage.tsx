@@ -10,7 +10,7 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/common";
-import { I18N_NAMESPACE, ROUTE_PATH } from "@/constants";
+import { ARIA_ROLE, I18N_NAMESPACE, ROUTE_PATH } from "@/constants";
 import { SignInErrorAlert } from "./components/SignInErrorAlert";
 import { SignInForm } from "./components/SignInForm";
 import { SignUpNoticeAlerts } from "./components/SignUpNoticeAlerts";
@@ -50,6 +50,11 @@ export const SignInPage = (): ReactElement => {
           {wasSignedOutByInactivity && (
             <Alert variant={ALERT_VARIANT.WARNING}>
               {t("auth.idle.signedOut")}
+            </Alert>
+          )}
+          {signInViewModel.shouldShowInvitationSuccess && (
+            <Alert role={ARIA_ROLE.STATUS} variant={ALERT_VARIANT.SUCCESS}>
+              {t("auth.invitation.success")}
             </Alert>
           )}
           <SignUpNoticeAlerts
