@@ -3,9 +3,9 @@ import { buildCustomerSearchFields } from "../../shared/buildCustomerSearchField
 import { BUSINESS_STATUS } from "../../shared/constants/BusinessStatus.constants.js";
 import { CUSTOMER_STATUS } from "../../shared/constants/CustomerStatus.constants.js";
 import { FIRESTORE_COLLECTION } from "../../shared/constants/FirestoreCollection.constants.js";
-import { STRING } from "../../shared/constants/String.constants.js";
 import type { CallableHandlerInput } from "../../shared/models/CallableHandler.model.js";
 import { parseCallablePayload } from "../../shared/parseCallablePayload.js";
+import { toPhoneDigits } from "../../shared/toPhoneDigits.js";
 import {
   CREATE_CUSTOMER_ERROR,
   CREATE_CUSTOMER_ERROR_REASON,
@@ -15,14 +15,8 @@ import { createCustomerPayloadSchema } from "../models/CreateCustomer.schema.js"
 
 const CREATE_CUSTOMER_QUERY = Object.freeze({
   ARRAY_CONTAINS_ANY: "array-contains-any",
-  NON_DIGIT_PATTERN: /\D/g,
   SEARCH_PHONES_FIELD: "searchPhones",
 } as const);
-
-const toPhoneDigits = (phone: unknown): string =>
-  typeof phone === "string"
-    ? phone.replace(CREATE_CUSTOMER_QUERY.NON_DIGIT_PATTERN, STRING.EMPTY)
-    : STRING.EMPTY;
 
 // The same number with or without its country code: one ends with the other
 // (spec KAN-88 D2). Both have at least PHONE_RULE.MIN_DIGITS digits.

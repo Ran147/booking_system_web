@@ -190,7 +190,9 @@ service cloud.firestore {
         allow update: if ownsBusiness(businessId) && businessIsWritable(businessId)
           && !request.resource.data.diff(resource.data).affectedKeys()
             .hasAny(['status', 'statusHistory']);
-        allow delete: if ownsBusiness(businessId) && businessIsWritable(businessId);
+        // Only deleteCustomer deletes a customer: it checks there are no
+        // bookings first (KAN-95).
+        allow delete: if false;
       }
 
       // Phone locks of createCustomer (KAN-88): only the server reads and

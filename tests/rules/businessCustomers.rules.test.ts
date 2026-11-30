@@ -160,7 +160,7 @@ describe("firestore.rules: business customers (KAN-89, KAN-88, KAN-90, KAN-93)",
     await assertFails(ownerFirestore.doc(NEW_CUSTOMER_PATH).set(CUSTOMER_DATA));
   });
 
-  it("still lets the owner of an active business edit and delete a customer", async () => {
+  it("still lets the owner of an active business edit a customer, but not delete it (KAN-95)", async () => {
     const ownerFirestore = signInAsOwner(
       "owner-active",
       "business-active",
@@ -169,7 +169,8 @@ describe("firestore.rules: business customers (KAN-89, KAN-88, KAN-90, KAN-93)",
     await assertSucceeds(
       ownerFirestore.doc(ACTIVE_CUSTOMER_PATH).update({ fullName: "Ana P." }),
     );
-    await assertSucceeds(ownerFirestore.doc(ACTIVE_CUSTOMER_PATH).delete());
+    // Only deleteCustomer deletes, after checking there are no bookings.
+    await assertFails(ownerFirestore.doc(ACTIVE_CUSTOMER_PATH).delete());
   });
 
   it("does not let the owner change the status or the status history from the browser (KAN-93, D5)", async () => {

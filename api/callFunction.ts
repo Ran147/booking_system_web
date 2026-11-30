@@ -25,6 +25,7 @@ import type { SendCollaboratorInvitationEmail } from "../functions/src/collabora
 import { createCollaboratorInvitationSender } from "../functions/src/collaborators/utils/collaboratorInvitationEmail.js";
 import { handleChangeCustomerStatus } from "../functions/src/customers/handlers/handleChangeCustomerStatus.js";
 import { handleCreateCustomer } from "../functions/src/customers/handlers/handleCreateCustomer.js";
+import { handleDeleteCustomer } from "../functions/src/customers/handlers/handleDeleteCustomer.js";
 import { CallableFailure } from "../functions/src/shared/CallableFailure.js";
 import {
   createGmailSendMail,
@@ -68,6 +69,7 @@ const FUNCTION_NAME = Object.freeze({
   CREATE_CUSTOMER: "createCustomer",
   CREATE_SCHEDULE_BLOCK: "createScheduleBlock",
   CREATE_SERVICE: "createService",
+  DELETE_CUSTOMER: "deleteCustomer",
   DELETE_SCHEDULE_BLOCK: "deleteScheduleBlock",
   DELETE_SERVICE: "deleteService",
   EXPORT_COLLECTION: "exportCollection",
@@ -903,6 +905,17 @@ const checkCallerAccess = async (
     return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
   }
 
+  // Deleting a customer needs the same permission as creating one (KAN-95).
+  if (functionName === FUNCTION_NAME.DELETE_CUSTOMER) {
+    const isAllowed = await hasCollaboratorPermission(
+      firestore,
+      caller,
+      businessId,
+      COLLABORATOR_PERMISSION.MANAGE_CUSTOMERS,
+    );
+    return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
+  }
+
   if (functionName === FUNCTION_NAME.CREATE_BOOKING) {
     const isStaff = await hasCollaboratorPermission(
       firestore,
@@ -1668,6 +1681,23 @@ export default async function handler(
     if (functionName === FUNCTION_NAME.CREATE_CUSTOMER) {
       await runSharedHandler(response, () =>
         handleCreateCustomer({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // deletes a customer without bookings, same handler as the callable
+    // (KAN-95).
+    if (functionName === FUNCTION_NAME.DELETE_CUSTOMER) {
+      await runSharedHandler(response, () =>
+        handleDeleteCustomer({
           caller: caller
             ? { role: caller.claims.role, uid: caller.userId }
             : null,
