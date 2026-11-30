@@ -9,6 +9,8 @@ import type { CustomerDetail, CustomerListItem } from "../models";
 // Only the fields the list shows. A Customer created by a booking may lack
 // any contact field the account did not have, so they are all optional.
 const customerDocumentSchema = z.object({
+  // Set by KAN-98; only whether it exists matters here.
+  anonymizedAt: z.unknown().optional(),
   email: z.string().nullish(),
   fullName: z.string().nullish(),
   phone: z.string().nullish(),
@@ -44,6 +46,7 @@ export const mapCustomerDetail = (
     fullName: customerData.fullName ?? null,
     hasAccount: Boolean(customerData.userId),
     id: customerDocument.id,
+    isAnonymized: Boolean(customerData.anonymizedAt),
     phone: customerData.phone ?? null,
     status: customerData.status,
   };

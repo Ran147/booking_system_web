@@ -23,8 +23,11 @@ import { handleUpdateCollaboratorStatus } from "../functions/src/collaborators/h
 import { handleValidateCollaboratorInvitation } from "../functions/src/collaborators/handlers/handleValidateCollaboratorInvitation.js";
 import type { SendCollaboratorInvitationEmail } from "../functions/src/collaborators/models/CollaboratorHandlers.model.js";
 import { createCollaboratorInvitationSender } from "../functions/src/collaborators/utils/collaboratorInvitationEmail.js";
+import { handleChangeCustomerStatus } from "../functions/src/customers/handlers/handleChangeCustomerStatus.js";
 import { handleCreateCustomer } from "../functions/src/customers/handlers/handleCreateCustomer.js";
+import { handleDeleteCustomer } from "../functions/src/customers/handlers/handleDeleteCustomer.js";
 import { handleInviteCustomer } from "../functions/src/customers/handlers/handleInviteCustomer.js";
+import { handleUpdateCustomer } from "../functions/src/customers/handlers/handleUpdateCustomer.js";
 import type { SendCustomerInvitationEmail } from "../functions/src/customers/models/InviteCustomer.mutation.js";
 import { createCustomerInvitationSender } from "../functions/src/customers/utils/customerInvitationEmail.js";
 import { CallableFailure } from "../functions/src/shared/CallableFailure.js";
@@ -62,6 +65,7 @@ const HTTP_STATUS = Object.freeze({
 const FUNCTION_NAME = Object.freeze({
   ACCEPT_COLLABORATOR_INVITATION: "acceptCollaboratorInvitation",
   CANCEL_BOOKING: "cancelBooking",
+  CHANGE_CUSTOMER_STATUS: "changeCustomerStatus",
   CHECK_BUSINESS_SLUG: "checkBusinessSlug",
   COMPLETE_CUSTOMER_SIGN_UP: "completeCustomerSignUp",
   COMPLETE_SUBSCRIBER_SIGN_UP: "completeSubscriberSignUp",
@@ -69,6 +73,7 @@ const FUNCTION_NAME = Object.freeze({
   CREATE_CUSTOMER: "createCustomer",
   CREATE_SCHEDULE_BLOCK: "createScheduleBlock",
   CREATE_SERVICE: "createService",
+  DELETE_CUSTOMER: "deleteCustomer",
   DELETE_SCHEDULE_BLOCK: "deleteScheduleBlock",
   DELETE_SERVICE: "deleteService",
   EXPORT_COLLECTION: "exportCollection",
@@ -88,6 +93,7 @@ const FUNCTION_NAME = Object.freeze({
   UPDATE_COLLABORATOR_PERMISSIONS: "updateCollaboratorPermissions",
   UPDATE_COLLABORATOR_STATUS: "updateCollaboratorStatus",
   UPDATE_CONFIRMATION_MODE: "updateConfirmationMode",
+  UPDATE_CUSTOMER: "updateCustomer",
   UPDATE_SERVICE: "updateService",
   UPDATE_SERVICE_COLLABORATORS: "updateServiceCollaborators",
   VALIDATE_COLLABORATOR_INVITATION: "validateCollaboratorInvitation",
@@ -894,8 +900,31 @@ const checkCallerAccess = async (
 
   if (
     functionName === FUNCTION_NAME.CREATE_CUSTOMER ||
+    functionName === FUNCTION_NAME.CHANGE_CUSTOMER_STATUS ||
     functionName === FUNCTION_NAME.INVITE_CUSTOMER
   ) {
+    const isAllowed = await hasCollaboratorPermission(
+      firestore,
+      caller,
+      businessId,
+      COLLABORATOR_PERMISSION.MANAGE_CUSTOMERS,
+    );
+    return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
+  }
+
+  // Deleting a customer needs the same permission as creating one (KAN-95).
+  if (functionName === FUNCTION_NAME.DELETE_CUSTOMER) {
+    const isAllowed = await hasCollaboratorPermission(
+      firestore,
+      caller,
+      businessId,
+      COLLABORATOR_PERMISSION.MANAGE_CUSTOMERS,
+    );
+    return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
+  }
+
+  // Editing a customer needs the same permission as creating one (KAN-91).
+  if (functionName === FUNCTION_NAME.UPDATE_CUSTOMER) {
     const isAllowed = await hasCollaboratorPermission(
       firestore,
       caller,
@@ -1670,10 +1699,59 @@ export default async function handler(
     }
 
     // The owner or a collaborator with manage_customers (checked above)
+    // blocks a customer with the same handler as the callable (KAN-93).
+    if (functionName === FUNCTION_NAME.CHANGE_CUSTOMER_STATUS) {
+      await runSharedHandler(response, () =>
+        handleChangeCustomerStatus({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
     // registers a customer with the same handler as the callable (KAN-88).
     if (functionName === FUNCTION_NAME.CREATE_CUSTOMER) {
       await runSharedHandler(response, () =>
         handleCreateCustomer({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // deletes a customer without bookings, same handler as the callable
+    // (KAN-95).
+    if (functionName === FUNCTION_NAME.DELETE_CUSTOMER) {
+      await runSharedHandler(response, () =>
+        handleDeleteCustomer({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // edits a customer with the same handler as the callable (KAN-91).
+    if (functionName === FUNCTION_NAME.UPDATE_CUSTOMER) {
+      await runSharedHandler(response, () =>
+        handleUpdateCustomer({
           caller: caller
             ? { role: caller.claims.role, uid: caller.userId }
             : null,

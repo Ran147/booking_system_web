@@ -1,4 +1,5 @@
 export {
+  CustomerEditPage,
   CustomerFormPage,
   CustomerListPage,
   CustomerProfilePage,

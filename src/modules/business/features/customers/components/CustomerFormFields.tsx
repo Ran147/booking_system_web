@@ -15,11 +15,13 @@ import type { CustomerFormValues } from "../models";
 interface CustomerFormFieldsProps {
   readonly form: UseFormReturn<CustomerFormValues>;
   readonly isDisabled: boolean;
+  readonly showEmail: boolean;
 }
 
 export const CustomerFormFields = ({
   form,
   isDisabled,
+  showEmail,
 }: CustomerFormFieldsProps): ReactElement => {
   const { t } = useTranslation([I18N_NAMESPACE.BUSINESS]);
 
@@ -64,6 +66,27 @@ export const CustomerFormFields = ({
           </FormItem>
         )}
       />
+
+      {showEmail && (
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("business:customers.edit.emailLabel")}</FormLabel>
+              <FormControl>
+                <InputField
+                  {...field}
+                  disabled={isDisabled}
+                  placeholder={t("business:customers.edit.emailPlaceholder")}
+                  type="email"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      )}
     </div>
   );
 };

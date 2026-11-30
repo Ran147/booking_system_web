@@ -1,13 +1,17 @@
 import type { BaseSyntheticEvent } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import type { ErrorMessageKey, ViewState } from "@/constants";
-import type { BookingStatus, CustomerStatus } from "@/domain";
+import type { BookingStatus, CUSTOMER_STATUS, CustomerStatus } from "@/domain";
 import type { MutationError, Nullable, PageCursor } from "@/types";
 import type {
+  ChangeCustomerStatusErrorReason,
   CreateCustomerErrorReason,
   CustomerSearchField,
+  DeleteCustomerErrorReason,
+  UpdateCustomerErrorReason,
 } from "../constants";
 import type { CustomerFormValues } from "./CustomerForm.schema";
+import type { CustomerStatusNoteValues } from "./CustomerStatusNote.schema";
 
 /**
  * @file Contratos del listado (KAN-89), del alta (KAN-88) y del perfil (KAN-90) de clientes del negocio (KAN-87).
@@ -145,6 +149,7 @@ export interface CreateCustomerMutationError extends MutationError {
  * @property {() => void} handleOpenDuplicateCustomer - Abre el cliente que ya tiene ese telefono.
  * @property {(event?: BaseSyntheticEvent) => Promise<void>} handleSubmit - Valida y guarda.
  * @property {boolean} hasDuplicatePhone - El telefono ya es de otro cliente del negocio.
+ * @property {boolean} isEditing - Edita un cliente existente (KAN-91): muestra el correo.
  * @property {boolean} isReadOnly - El negocio esta `inactive` o `suspended`.
  * @property {boolean} isSubmitting - El alta esta en curso.
  * @property {Nullable<string>} serverErrorKey - Clave i18n del ultimo error del servidor.
@@ -155,6 +160,7 @@ export interface CustomerFormViewModel {
   readonly handleOpenDuplicateCustomer: () => void;
   readonly handleSubmit: (event?: BaseSyntheticEvent) => Promise<void>;
   readonly hasDuplicatePhone: boolean;
+  readonly isEditing: boolean;
   readonly isReadOnly: boolean;
   readonly isSubmitting: boolean;
   readonly serverErrorKey: Nullable<string>;
@@ -167,6 +173,7 @@ export interface CustomerFormViewModel {
  * @property {Nullable<string>} fullName - Nombre completo, si se conoce.
  * @property {boolean} hasAccount - El registro esta ligado a una cuenta (`userId`).
  * @property {string} id - Identificador del documento `Customer`.
+ * @property {boolean} [isAnonymized] - Tiene `anonymizedAt` (KAN-98); si falta, no lo esta.
  * @property {Nullable<string>} phone - Telefono tal como se escribio.
  * @property {CustomerStatus} status - `active` o `blocked`.
  */
@@ -175,6 +182,7 @@ export interface CustomerDetail {
   readonly fullName: Nullable<string>;
   readonly hasAccount: boolean;
   readonly id: string;
+  readonly isAnonymized?: boolean;
   readonly phone: Nullable<string>;
   readonly status: CustomerStatus;
 }
@@ -249,7 +257,9 @@ export interface CustomerMetrics {
  * @property {ViewState} bookingsViewState - Estado del historial.
  * @property {Nullable<CustomerDetail>} customer - Cliente; `null` si no existe.
  * @property {ErrorMessageKey} detailErrorMessageKey - Clave de `common:errors.*` del cliente.
+ * @property {boolean} canEdit - El cliente cargo y no esta anonimizado (AC-KAN-91-06).
  * @property {() => void} handleBackClick - Vuelve al listado.
+ * @property {() => void} handleEditClick - Abre el formulario de edicion (KAN-91).
  * @property {() => void} handleNextBookingsPage - Pagina siguiente del historial.
  * @property {() => void} handlePreviousBookingsPage - Pagina anterior del historial.
  * @property {() => void} handleRetryBookings - Vuelve a pedir el historial y las metricas.
@@ -259,6 +269,7 @@ export interface CustomerMetrics {
  * @property {boolean} isDetailError - Fallo la carga del cliente.
  * @property {boolean} isDetailLoading - El cliente esta cargando.
  * @property {boolean} isNotFound - El cliente no existe en este negocio.
+ * @property {boolean} isReadOnly - El negocio esta en solo lectura: no se edita.
  * @property {Nullable<string>} lastVisitLabel - Ultima visita ya formateada, o `null`.
  * @property {Nullable<CustomerMetrics>} metrics - Numeros clave, cuando cargaron.
  */
@@ -269,7 +280,9 @@ export interface CustomerProfileViewModel {
   readonly bookingsViewState: ViewState;
   readonly customer: Nullable<CustomerDetail>;
   readonly detailErrorMessageKey: ErrorMessageKey;
+  readonly canEdit: boolean;
   readonly handleBackClick: () => void;
+  readonly handleEditClick: () => void;
   readonly handleNextBookingsPage: () => void;
   readonly handlePreviousBookingsPage: () => void;
   readonly handleRetryBookings: () => void;
@@ -279,6 +292,172 @@ export interface CustomerProfileViewModel {
   readonly isDetailError: boolean;
   readonly isDetailLoading: boolean;
   readonly isNotFound: boolean;
+  readonly isReadOnly: boolean;
   readonly lastVisitLabel: Nullable<string>;
   readonly metrics: Nullable<CustomerMetrics>;
+}
+
+/**
+ * Contrato del callable changeCustomerStatus (KAN-93). Coincide campo por
+ * campo con functions/src/customers/models/ChangeCustomerStatus.mutation.ts.
+ * @typedef {Object} ChangeCustomerStatusPayload
+ * @property {string} businessId - Negocio de la sesion, nunca de la URL.
+ * @property {string} customerId - Cliente que se bloquea.
+ * @property {string} note - Motivo interno, recortado.
+ * @property {"blocked"} status - Estado de destino; KAN-94 agrega `active`.
+ */
+export interface ChangeCustomerStatusPayload {
+  readonly businessId: string;
+  readonly customerId: string;
+  readonly note: string;
+  readonly status: typeof CUSTOMER_STATUS.BLOCKED;
+}
+
+/**
+ * @typedef {Object} ChangeCustomerStatusResponse
+ * @property {string} customerId - Cliente que cambio.
+ * @property {"blocked"} status - Su estado nuevo.
+ */
+export interface ChangeCustomerStatusResponse {
+  readonly customerId: string;
+  readonly status: typeof CUSTOMER_STATUS.BLOCKED;
+}
+
+/**
+ * Error del cambio de estado con el motivo que manda el servidor.
+ * @typedef {Object} ChangeCustomerStatusMutationError
+ * @property {Nullable<ChangeCustomerStatusErrorReason>} reason - `businessReadOnly` o `invalidTransition`.
+ */
+export interface ChangeCustomerStatusMutationError extends MutationError {
+  readonly reason: Nullable<ChangeCustomerStatusErrorReason>;
+}
+
+/**
+ * Salida de `useCustomerBlockViewModel` (KAN-93).
+ * @typedef {Object} CustomerBlockViewModel
+ * @property {boolean} canBlock - El cliente esta `active`: se muestra "Bloquear".
+ * @property {UseFormReturn<CustomerStatusNoteValues>} form - Motivo del bloqueo.
+ * @property {() => void} handleClose - Cierra el dialogo sin bloquear.
+ * @property {() => void} handleOpen - Abre el dialogo.
+ * @property {(event?: BaseSyntheticEvent) => Promise<void>} handleSubmit - Valida y bloquea.
+ * @property {boolean} isOpen - El dialogo esta abierto.
+ * @property {boolean} isReadOnly - El negocio esta `inactive` o `suspended`.
+ * @property {boolean} isSubmitting - El bloqueo esta en curso.
+ * @property {Nullable<string>} serverErrorKey - Clave i18n del ultimo error del servidor.
+ */
+export interface CustomerBlockViewModel {
+  readonly canBlock: boolean;
+  readonly form: UseFormReturn<CustomerStatusNoteValues>;
+  readonly handleClose: () => void;
+  readonly handleOpen: () => void;
+  readonly handleSubmit: (event?: BaseSyntheticEvent) => Promise<void>;
+  readonly isOpen: boolean;
+  readonly isReadOnly: boolean;
+  readonly isSubmitting: boolean;
+  readonly serverErrorKey: Nullable<string>;
+}
+
+/**
+ * Borrar un cliente sin reservas (KAN-95). El negocio sale de la sesion.
+ * @typedef {Object} DeleteCustomerPayload
+ * @property {string} businessId - Negocio de la sesion, nunca de la URL.
+ * @property {string} customerId - Cliente del perfil.
+ */
+export interface DeleteCustomerPayload {
+  readonly businessId: string;
+  readonly customerId: string;
+}
+
+/**
+ * @typedef {Object} DeleteCustomerResponse
+ * @property {string} customerId - Cliente borrado.
+ */
+export interface DeleteCustomerResponse {
+  readonly customerId: string;
+}
+
+/**
+ * Datos nuevos de un cliente (KAN-91). Se manda el registro completo.
+ * @typedef {Object} UpdateCustomerPayload
+ * @property {string} businessId - Negocio de la sesion, nunca de la URL.
+ * @property {string} customerId - Cliente que se edita.
+ * @property {Nullable<string>} email - Correo, o `null` si se dejo vacio.
+ * @property {string} fullName - Nombre ya recortado.
+ * @property {string} phone - Telefono tal como se escribio.
+ */
+export interface UpdateCustomerPayload {
+  readonly businessId: string;
+  readonly customerId: string;
+  readonly email: Nullable<string>;
+  readonly fullName: string;
+  readonly phone: string;
+}
+
+/**
+ * @typedef {Object} UpdateCustomerResponse
+ * @property {string} customerId - Cliente editado.
+ */
+export interface UpdateCustomerResponse {
+  readonly customerId: string;
+}
+
+/**
+ * @typedef {Object} DeleteCustomerMutationError
+ * @property {Nullable<DeleteCustomerErrorReason>} reason - `businessReadOnly` o `hasBookings`.
+ */
+export interface DeleteCustomerMutationError extends MutationError {
+  readonly reason: Nullable<DeleteCustomerErrorReason>;
+}
+
+/**
+ * Accion "Eliminar" del perfil (KAN-95).
+ * @typedef {Object} CustomerDeleteViewModel
+ * @property {() => void} handleClose - Cierra el dialogo sin borrar (AC-KAN-95-06).
+ * @property {() => void} handleConfirm - Borra el cliente.
+ * @property {() => void} handleOpen - Abre el dialogo de confirmacion.
+ * @property {boolean} isDeleting - El borrado esta en curso.
+ * @property {boolean} isOpen - El dialogo esta abierto.
+ * @property {boolean} isReadOnly - El negocio esta en solo lectura (KAN-49).
+ * @property {Nullable<string>} serverErrorKey - Clave completa del error del servidor.
+ */
+export interface CustomerDeleteViewModel {
+  readonly handleClose: () => void;
+  readonly handleConfirm: () => void;
+  readonly handleOpen: () => void;
+  readonly isDeleting: boolean;
+  readonly isOpen: boolean;
+  readonly isReadOnly: boolean;
+  readonly serverErrorKey: Nullable<string>;
+}
+
+/**
+ * @typedef {Object} UpdateCustomerMutationError
+ * @property {Nullable<string>} existingCustomerId - Cliente que ya tiene ese telefono.
+ * @property {Nullable<UpdateCustomerErrorReason>} reason - `businessReadOnly`, `customerAnonymized` o `duplicatePhone`.
+ */
+export interface UpdateCustomerMutationError extends MutationError {
+  readonly existingCustomerId: Nullable<string>;
+  readonly reason: Nullable<UpdateCustomerErrorReason>;
+}
+
+/**
+ * Pagina para editar un cliente (KAN-91): el formulario de KAN-88 mas la carga
+ * del cliente.
+ * @typedef {Object} CustomerEditViewModel
+ * @property {ErrorMessageKey} detailErrorMessageKey - Clave de `common:errors.*` al cargar.
+ * @property {() => void} handleRetryDetail - Vuelve a pedir el cliente.
+ * @property {boolean} hasAccount - Tiene cuenta: solo cambia la copia del negocio (AC-KAN-91-02).
+ * @property {boolean} isAnonymized - Anonimizado: no se muestra el formulario (AC-KAN-91-06).
+ * @property {boolean} isDetailError - Fallo la carga del cliente.
+ * @property {boolean} isDetailLoading - El cliente esta cargando.
+ * @property {boolean} isNotFound - El cliente no existe en este negocio.
+ */
+export interface CustomerEditViewModel extends CustomerFormViewModel {
+  readonly detailErrorMessageKey: ErrorMessageKey;
+  readonly handleRetryDetail: () => void;
+  readonly hasAccount: boolean;
+  readonly isAnonymized: boolean;
+  readonly isDetailError: boolean;
+  readonly isDetailLoading: boolean;
+  readonly isNotFound: boolean;
 }
