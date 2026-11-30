@@ -229,6 +229,26 @@
       "success": "Customer added.",
       "title": "Add customer"
     },
+    "delete": {
+      "action": "Delete",
+      "confirmAction": "Delete customer",
+      "description": "Their data and internal notes are removed from your business. This cannot be undone. Their account, if they have one, is not touched.",
+      "hasBookingsError": "This customer cannot be deleted: they have bookings in your business. You can anonymize them to remove their personal data and keep the history.",
+      "success": "Customer deleted.",
+      "title": "Delete customer"
+    },
+    "edit": {
+      "accountNotice": "This customer has an account. Only the data your business sees changes; their account is not touched.",
+      "action": "Edit",
+      "anonymizedError": "This customer was anonymized and can no longer be edited.",
+      "description": "Fix the name or phone, or add their email.",
+      "emailLabel": "Email (optional)",
+      "emailPlaceholder": "ana@mail.com",
+      "submitAction": "Save changes",
+      "submittingLabel": "Saving…",
+      "success": "Customer updated.",
+      "title": "Edit customer"
+    },
     "list": {
       "clearFiltersAction": "Clear filters",
       "createAction": "Add customer",

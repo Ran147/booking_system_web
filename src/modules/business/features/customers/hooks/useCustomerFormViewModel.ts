@@ -95,6 +95,7 @@ export const useCustomerFormViewModel = (): CustomerFormViewModel => {
     },
     handleSubmit: form.handleSubmit(submitForm),
     hasDuplicatePhone: duplicatePhone !== null,
+    isEditing: false,
     isReadOnly,
     isSubmitting: createMutation.isPending,
     serverErrorKey,
