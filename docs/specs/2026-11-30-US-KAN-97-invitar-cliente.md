@@ -88,9 +88,9 @@ Que el paso 8 esté dentro de la transacción hace que dos clics seguidos manden
 
 Q11 dice que el correo se manda después del commit y que un envío fallido nunca deshace la escritura. AC-KAN-97-06 pide que `invitedAt` no cambie si el correo no sale. Las dos se cumplen así:
 
-1. La transacción del paso 9 guarda la invitación y `invitedAt`, y recuerda el `invitedAt` anterior.
+1. La transacción del paso 9 guarda la invitación y `invitedAt`, y recuerda el `invitedAt` anterior y qué invitaciones pendientes invalidó (D8).
 2. Se envía el correo.
-3. Si el envío falla, una segunda transacción **compensa**: pone `invalidatedAt` en la invitación nueva y devuelve `invitedAt` al valor anterior, solo si sigue siendo el que puso este intento. La función responde `unavailable` (`reason: emailNotSent`), que la interfaz muestra como `common:errors.unknown`.
+3. Si el envío falla, una segunda transacción **compensa**: pone `invalidatedAt` en la invitación nueva y devuelve `invitedAt` al valor anterior, solo si sigue siendo el que puso este intento. También vuelve a activar las invitaciones anteriores que invalidó este intento (las que siguen con su `invalidatedAt`), para que el cliente no se quede sin ningún enlace válido. La función responde `unavailable` (`reason: emailNotSent`), que la interfaz muestra como `common:errors.unknown`.
 4. Si no hay credenciales de Gmail (`readGmailCredentials` da `null`, por ejemplo en local sin variables), se trata igual que un envío fallido.
 
 No hay un enlace para compartir a mano, como sí lo tiene colaboradores. AC-KAN-97-06 pide un error, y el token no debe aparecer en el portal del negocio.

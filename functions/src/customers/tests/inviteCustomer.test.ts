@@ -306,6 +306,28 @@ describe("inviteCustomer (KAN-97)", () => {
     expect(failedInvitation.data()?.invalidatedAt).not.toBeNull();
   });
 
+  it("AC-KAN-97-06, D8: when a resend fails, the previous link works again", async () => {
+    await seedCustomer();
+    const { sendInvitationEmail, sentInvitations } = createRecordingSender();
+    await inviteAsOwner(sendInvitationEmail);
+    const laterNow = new Date(
+      NOW.getTime() + CUSTOMER_INVITATION.RESEND_COOLDOWN_MS,
+    );
+
+    const failure = await captureFailure(
+      inviteAsOwner(createRecordingSender(false).sendInvitationEmail, {
+        now: laterNow,
+      }),
+    );
+
+    expect(failure.code).toBe("unavailable");
+    const previousInvitation = await invitationReference(
+      sentInvitations[0]!.invitationToken,
+    ).get();
+    expect(previousInvitation.data()?.invalidatedAt).toBeNull();
+    expect(await readInvitedAtMillis()).toBe(NOW.getTime());
+  });
+
   it("AC-KAN-97-06: without email credentials the invitation fails and invitedAt stays empty", async () => {
     await seedCustomer();
 

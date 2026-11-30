@@ -1,3 +1,4 @@
+import type { DocumentReference } from "firebase-admin/firestore";
 import {
   generateInvitationToken,
   hashInvitationToken,
@@ -40,6 +41,8 @@ interface CommittedInvitation {
   readonly businessSlug: string;
   readonly email: string;
   readonly fullName: string;
+  /** Pending links this attempt invalidated (D8), restored if it fails. */
+  readonly invalidatedInvitations: readonly DocumentReference[];
   readonly ownerUserId: string;
   readonly previousInvitedAt: unknown;
 }
@@ -208,10 +211,11 @@ export const handleInviteCustomer = async ({
       }
 
       // D8: only one valid link per customer at a time.
-      for (const pendingInvitation of pendingInvitations.docs) {
-        if (!pendingInvitation.data().invalidatedAt) {
-          transaction.update(pendingInvitation.ref, { invalidatedAt: now });
-        }
+      const invalidatedInvitations = pendingInvitations.docs
+        .filter((pendingInvitation) => !pendingInvitation.data().invalidatedAt)
+        .map((pendingInvitation) => pendingInvitation.ref);
+      for (const pendingReference of invalidatedInvitations) {
+        transaction.update(pendingReference, { invalidatedAt: now });
       }
 
       const businessName = readString(businessData.name);
@@ -237,6 +241,7 @@ export const handleInviteCustomer = async ({
         businessSlug,
         email,
         fullName: readString(customerData.fullName),
+        invalidatedInvitations,
         ownerUserId: readString(businessData.ownerUserId),
         previousInvitedAt: customerData.invitedAt ?? null,
       };
@@ -260,10 +265,25 @@ export const handleInviteCustomer = async ({
     : false;
 
   if (!isEmailSent) {
-    // §3.4: undo only what this attempt wrote; a later invitation wins.
+    // §3.4: undo only what this attempt wrote; a later invitation wins. The
+    // previous links come back only if this attempt invalidated them, so the
+    // customer keeps a working link when the new email never left.
     await firestore.runTransaction(async (transaction) => {
-      const customerSnapshot = await transaction.get(customerReference);
+      const [customerSnapshot, ...previousSnapshots] = await Promise.all([
+        transaction.get(customerReference),
+        ...committed.invalidatedInvitations.map((previousReference) =>
+          transaction.get(previousReference),
+        ),
+      ]);
       transaction.update(invitationReference, { invalidatedAt: now });
+      for (const previousSnapshot of previousSnapshots) {
+        if (
+          readTimestampMillis(previousSnapshot.data()?.invalidatedAt) ===
+          now.getTime()
+        ) {
+          transaction.update(previousSnapshot.ref, { invalidatedAt: null });
+        }
+      }
       if (
         customerSnapshot.exists &&
         readTimestampMillis(customerSnapshot.data()?.invitedAt) ===
