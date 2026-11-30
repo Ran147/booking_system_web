@@ -18,7 +18,7 @@ La comparacion anterior con b09939f limpio tambien obtuvo 250/251, pero fallo AC
 
 Investigacion adicional comunicada por el usuario: eliminacion manual de servicio inactivo sin reservas PASS; rechazo de eliminacion con reservas confirmadas PASS; AC-KAN-59-07 aislado PASS 3990 ms y FAIL por timeout 5785 ms frente al limite de 5000 ms; advertencias Transaction lock timeout del emulador. Estos resultados se registran como evidencia aportada, no como pruebas repetidas por el agente en esta fase. La correccion corresponde a KAN-59 y la inestabilidad conocida de reservas a KAN-144, fuera del catalogo.
 
-No se modifican ni excluyen sus tests, no se aumentan timeouts y no se repiten suites buscando una ejecucion favorable. Un nuevo fallo diferente debe analizarse antes de considerarlo cubierto por esta excepcion.
+No se modifican ni excluyen sus tests ni se cambian sus limites por nuestra parte. Los arreglos oficiales de develop se importan intactos y se documentan aparte. No se repiten suites buscando una ejecucion favorable. Un nuevo fallo diferente debe analizarse antes de considerarlo cubierto por esta excepcion.
 
 ## Estado inicial y secuencia segura
 
@@ -44,30 +44,30 @@ La incidencia historica AC-KAN-144-06/07 ya aparece en el reporte local de KAN-1
 ## Resumen ejecutivo del auto-review
 
 - Veredicto: **APROBADO CON OBSERVACIONES**.
-- Base probada: `485029a4a6a780c0e396bd4293b1fe598bb117b6`.
+- Base probada: `e9e958e1fa7a51dd6396c17ac2331caa01dd7409`.
 - Cuatro controles obligatorios: PASS.
-- Functions actual: Test Files  1 failed  /  24 passed (25); Tests  2 failed  /  268 passed (270). Excepcion aplicada a esta ejecucion: SI, solo los timeouts conocidos.
-- Fallos actuales identificados: AC-KAN-144-06, AC-KAN-144-07. No se ocultan ni convierten en PASS.
+- Functions actual: Test Files  25 passed (25); Tests  270 passed (270). Excepcion aplicada a esta ejecucion: NO.
+- Fallos actuales identificados: ninguno identificado. No se ocultan ni convierten en PASS.
 - SPEC canonica: Draft; requiere ratificacion humana, no aprobacion automatica.
 - Diff exclusivo: 42 archivos previstos, incluidos 39 recuperados y documentacion de entrega; verificar inventario final antes del commit. Ninguna implementacion de KAN-112, KAN-114 o KAN-135.
 
 ## Verificaciones automatizadas actuales
 
-| `git diff --check` | PASS | 0.17 s |
-| `Prettier archivos exclusivos` | PASS | 0.74 s |
-| `npm run format:check` | PASS | 14.32 s |
-| `npm run lint` | PASS | 114.9 s |
-| `ESLint focalizado` | PASS | 10.56 s |
-| `npm run typecheck` | PASS | 24.15 s |
-| `npm run build` | PASS | 40.32 s |
-| `Vitest focalizado, maxWorkers=2` | PASS | Test Files  11 passed (11); Tests  105 passed (105) |
+| `git diff --check` | PASS | 0.11 s |
+| `Prettier archivos exclusivos` | PASS | 0.71 s |
+| `npm run format:check` | PASS | 11.75 s |
+| `npm run lint` | PASS | 56.3 s |
+| `ESLint focalizado` | PASS | 10.2 s |
+| `npm run typecheck` | PASS | 20.15 s |
 | `npm run test:run -- --maxWorkers=2` | PASS | Test Files  173 passed (173); Tests  1251 passed (1251) |
-| `Rules Firestore/Storage, maxWorkers=1` | PASS | Test Files  10 passed (10); Tests  124 passed (124) |
-| `Functions, maxWorkers=1` | FAIL | Test Files  1 failed  /  24 passed (25); Tests  2 failed  /  268 passed (270); excepcion autorizada, NO PASS |
+| `npm run build` | PASS | 40.32 s; reutilizado de 485029a4 (entradas identicas) |
+| `Vitest focalizado, maxWorkers=2` | PASS | Test Files  11 passed (11); Tests  105 passed (105); reutilizado de 485029a4 (entradas identicas) |
+| `Rules Firestore/Storage, maxWorkers=1` | PASS | Test Files  10 passed (10); Tests  124 passed (124); reutilizado de 485029a4 (entradas identicas) |
+| `Functions, maxWorkers=1` | INESTABLE, pendiente de correccion | Test Files  25 passed (25); Tests  270 passed (270); esta ejecucion termino sin fallos, pero el problema compartido no se declara resuelto ni se marca Functions como PASS |
 | E2E originales KAN-113 | PASS | 2 passed (11.1s) |
 | Chromium real del worktree | PASS | Paginas 9/9/8, 26 unicos, anterior/siguiente, movil oscuro y moneda ausente |
 
-Las pruebas se ejecutaron secuencialmente con Node 22.16.0 y emuladores Auth/Firestore/Storage propios, proyecto demo-booking-system, puertos y TEMP exclusivos. Functions se probo directamente contra esos emuladores; no se desplegaron servicios ni se usaron credenciales productivas. El navegador ejecuto la aplicacion real del worktree, con una copia de fixtures locales preexistentes; sin seeds destructivos ni otra demo. Los E2E relevantes son los dos del catalogo; no se afirma haber ejecutado toda la suite E2E del repositorio.
+Build, focales, Rules y E2E/Chromium se reutilizan de 485029a4: el unico cambio entrante es un test de Functions. Los cuatro controles obligatorios y Functions se ejecutan nuevamente en este HEAD. No se atribuye una reejecucion de UI/Rules a este checkpoint. Las pruebas ejecutadas se realizaron secuencialmente con Node 22.16.0 y emuladores Auth/Firestore/Storage propios, proyecto demo-booking-system, puertos y TEMP exclusivos. Functions se probo directamente contra esos emuladores; no se desplegaron servicios ni se usaron credenciales productivas. El navegador ejecuto la aplicacion real del worktree, con una copia de fixtures locales preexistentes; sin seeds destructivos ni otra demo. Los E2E relevantes son los dos del catalogo; no se afirma haber ejecutado toda la suite E2E del repositorio.
 
 ## Cumplimiento y alcance
 
@@ -78,7 +78,7 @@ Las pruebas se ejecutaron secuencialmente con Node 22.16.0 y emuladores Auth/Fir
 - dynamic-theming-standards e i18n-standards: tokens semanticos, ES/EN e Intl, sin moneda predeterminada. Precio obligatorio invalido descarta solo su DTO; moneda ausente/invalida muestra no disponible.
 - api-query-standards, state-management y auth-and-roles: path por negocio, ACTIVE, orderBy name, limite 10 y cursor; cache incluye negocio/cursor/tamano. No se muestra placeholder de otro tenant. Comparte cache del perfil por slug con Layout y evita su refetchOnMount duplicado.
 - unit-testing-standards: Page Objects, estados, reintento, ES/EN, moneda, tenant, cursores e invalidos cubiertos por pruebas.
-- git-workflow: los cuatro controles se distinguen de Functions y su excepcion documentada; sin cambios de politicas, hooks o timeouts, sin --no-verify.
+- git-workflow: los cuatro controles se distinguen de Functions y su excepcion documentada; sin cambios propios de politicas, hooks o timeouts, sin --no-verify.
 
 ## Criterios KAN-113
 
@@ -110,10 +110,18 @@ Un DTO invalido no rechaza la pagina. El cursor conserva el ultimo documento exa
 - El campo currency opcional agregado a BusinessGate por KAN-90 es coherente con leer Business.currency sin default; KAN-113 conserva su adaptador publico opcional.
 - Graphify no disponible: busquedas dirigidas y contratos existentes. Riesgo heredado de creacion de negocios/slugs fuera del alcance.
 
+## Arreglo oficial recibido de develop
+
+El commit e9e958e1 incorpora 4c1ee369, del responsable de KAN-144: solo cambia functions/src/bookings/tests/createBookingRevalidation.test.ts. Define 20_000 ms para los dos escenarios concurrentes, con las mismas aserciones. Se importa exactamente como esta en develop; no es una modificacion de limites realizada dentro de KAN-113 y el futuro diff de Functions contra su base es cero. El test AC-KAN-59-07 mantiene sus 5000 ms. El problema compartido no se declara resuelto por una ejecucion favorable ni por esta importacion.
+
 ## Antes de publicar
 
 Revisar este resultado y el inventario. Coordinar el indice remoto y esperar READY en el entorno autorizado antes de usar la consulta alli; el emulador no demuestra indice desplegado. Ratificar SPEC/decisiones en la revision humana. No se ha autorizado push, PR, Rules, indices, Functions ni operaciones productivas.
 
-## Avance de base posterior a este checkpoint
+## Preservacion y estado de entrega
 
-Mientras se validaba 485029a4, develop avanzo a e9e958e1fa7a51dd6396c17ac2331caa01dd7409. Solo cambia functions/src/bookings/tests/createBookingRevalidation.test.ts, con el ajuste del responsable de KAN-144 para sus pruebas concurrentes. Este checkpoint no declara validado ese HEAD posterior; se integra y se vuelve a verificar antes de preparar la publicacion.
+La comparacion por hashes de los 37 worktrees preexistentes confirma archivos versionados/no ignorados, indices, HEAD y merges pendientes intactos. Se preservan KAN-135 staged, KAN-112, KAN-114, las preparaciones historicas y la carpeta principal. Los caches ignorados de dependencias no forman parte de esa afirmacion. Functions usa una instalacion privada bajo las evidencias de 485029a4; el destino compartido anterior no se modifico.
+
+La suite general de e9e958e1 paso 1251/1251 en 173 archivos. Functions se ejecuto una vez en esa base: 270/270, sin fallos en esa ejecucion. Esto NO declara reparada la intermitencia de KAN-59; se conserva la excepcion y la evidencia aportada. El checkpoint previo 485029a4 obtuvo 268/270 por AC-KAN-144-06/07 antes del arreglo oficial. No se declara esa pasada como exitosa.
+
+Los commits iniciales 7ae6468 y f50abd5 permanecen. Se agregaron d9a1efb9 (cierre del merge b099 con autorizacion), 8269534f (cierre de 30cfe tras reanudar la suite interrumpida) y 48b308da (integracion de Sprint 2 validada). El cierre del ultimo merge se hace solo tras verificar los cuatro controles, el resultado real adicional y el alcance exclusivo. No se ha hecho push ni PR.
