@@ -86,7 +86,10 @@ export const useCustomerBlockViewModel = (
     canBlock: customer.status === CUSTOMER_STATUS.ACTIVE,
     form,
     handleClose,
+    // A request that failed after the dialog was closed must not show its
+    // error when it opens again.
     handleOpen: (): void => {
+      setServerErrorKey(null);
       setIsOpen(true);
     },
     handleSubmit: form.handleSubmit(submitBlock),

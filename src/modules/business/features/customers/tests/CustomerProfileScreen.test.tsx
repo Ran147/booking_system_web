@@ -414,6 +414,19 @@ describe("CustomerProfilePage block a customer (KAN-93)", () => {
     });
   });
 
+  it("a caller without permission sees errors.permissionDenied", async () => {
+    rejectBlockWith("permission-denied");
+    const profile = renderProfile();
+    await profile.openBlockDialog();
+    await profile.typeBlockNote(BLOCK_NOTE);
+
+    await profile.confirmBlock();
+
+    expect(
+      await profile.findErrorMessage(ERROR_MESSAGE_KEY.PERMISSION_DENIED),
+    ).toBeInTheDocument();
+  });
+
   it("cancelling the dialog blocks nobody", async () => {
     const profile = renderProfile();
     await profile.openBlockDialog();
