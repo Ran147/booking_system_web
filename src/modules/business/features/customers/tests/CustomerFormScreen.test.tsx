@@ -46,6 +46,7 @@ const formRoutes: RouteObject[] = [
 
 const mockBusinessStatus = (status: BusinessStatus): void => {
   vi.mocked(fetchBusinessGate).mockResolvedValue({
+    currency: null,
     name: "Salon Central",
     rejectionReason: null,
     signedUpAt: null,

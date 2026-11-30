@@ -33,3 +33,7 @@ KAN-112 permanece fuera: tras su merge, componer informacion y catalogo, concili
 ## Validacion final
 
 Pendiente de ejecutar sobre el ultimo develop integrado. El informe final distinguira controles obligatorios, pruebas adicionales, fallos reconocidos por excepcion, defectos propios y observaciones documentales. El indice services(status ASC, name ASC) no se despliega; coordinar su publicacion y esperar READY en el entorno autorizado.
+
+## Checkpoint de reanudacion: 30cfe957
+
+La ejecucion de la madrugada se interrumpio sin resultado final de test:run; no se contabiliza como PASS ni FAIL. Tras reanudar, se ejecuto completa una sola vez y paso 1231/1231 en 170 archivos, manteniendo dos trabajadores y limites originales. Formato, lint, typecheck, build y 105 focalizadas ya tenian resultados aprobados sobre el mismo arbol funcional. Los cuatro controles de git-workflow quedan satisfechos para cerrar este merge; despues se integrara el avance remoto 485029a4 y se repetiran los controles sobre esa base. Las pruebas adicionales de seguridad/navegador se ejecutaran sobre la base final, no se atribuyen a este checkpoint.

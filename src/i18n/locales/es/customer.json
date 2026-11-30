@@ -196,6 +196,7 @@
       "submitAction": "Crear cuenta"
     },
     "subtitle": "Crea tu cuenta para reservar y gestionar tus citas.",
+    "success": "Tu cuenta está lista. Inicia sesión para continuar.",
     "title": "Crear cuenta",
     "verification": {
       "pending": "Tu correo todavía no está verificado. Revisa tu bandeja de entrada o pide otro correo.",
