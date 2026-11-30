@@ -8,6 +8,7 @@ export { checkBusinessSlug } from "./billing/checkBusinessSlug.js";
 export { completeSubscriberSignUp } from "./billing/completeSubscriberSignUp.js";
 export { createBooking } from "./bookings/createBooking.js";
 export { getAvailability } from "./bookings/getAvailability.js";
+export { changeCustomerStatus } from "./customers/changeCustomerStatus.js";
 export { createCustomer } from "./customers/createCustomer.js";
 export { updateCustomer } from "./customers/updateCustomer.js";
 export { deleteService } from "./services/deleteService.js";

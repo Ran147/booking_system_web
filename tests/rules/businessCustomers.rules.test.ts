@@ -52,7 +52,7 @@ const signInAsCollaborator = (collaboratorId: string): AuthenticatedContext =>
     role: "collaborator",
   });
 
-describe("firestore.rules: business customers (KAN-89, KAN-88, KAN-90)", () => {
+describe("firestore.rules: business customers (KAN-89, KAN-88, KAN-90, KAN-93)", () => {
   beforeAll(async () => {
     testEnvironment = await initializeTestEnvironment({
       firestore: { rules: readFileSync("firestore.rules", "utf8") },
@@ -172,6 +172,22 @@ describe("firestore.rules: business customers (KAN-89, KAN-88, KAN-90)", () => {
     );
     await assertSucceeds(ownerFirestore.doc(ACTIVE_CUSTOMER_PATH).get());
     await assertSucceeds(ownerFirestore.doc(ACTIVE_CUSTOMER_PATH).delete());
+  });
+
+  it("does not let the owner change the status or the status history from the browser (KAN-93, D5)", async () => {
+    const ownerFirestore = signInAsOwner(
+      "owner-active",
+      "business-active",
+    ).firestore();
+
+    await assertFails(
+      ownerFirestore.doc(ACTIVE_CUSTOMER_PATH).update({ status: "blocked" }),
+    );
+    await assertFails(
+      ownerFirestore
+        .doc(ACTIVE_CUSTOMER_PATH)
+        .update({ statusHistory: [{ note: "", status: "blocked" }] }),
+    );
   });
 
   it("does not let the owner nor a collaborator read or write the phone locks (KAN-88)", async () => {

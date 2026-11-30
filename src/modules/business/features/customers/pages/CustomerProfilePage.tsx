@@ -8,7 +8,11 @@ import {
   Spinner,
 } from "@/components/common";
 import { ERROR_MESSAGE_KEY, I18N_NAMESPACE } from "@/constants";
-import { CustomerBookingHistory, CustomerProfileDetails } from "../components";
+import {
+  CustomerBookingHistory,
+  CustomerProfileActions,
+  CustomerProfileDetails,
+} from "../components";
 import { useCustomerProfileViewModel } from "../hooks";
 
 export const CustomerProfilePage = (): ReactElement => {
@@ -34,6 +38,7 @@ export const CustomerProfilePage = (): ReactElement => {
           {t("business:customers.edit.action")}
         </Button>
       )}
+      {customer && <CustomerProfileActions customer={customer} />}
       <Button
         onClick={handleBackClick}
         type="button"

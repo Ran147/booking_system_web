@@ -38,6 +38,8 @@ export const useCustomerFormViewModel = (): CustomerFormViewModel => {
 
   const [serverErrorKey, setServerErrorKey] = useState<Nullable<string>>(null);
   const [duplicatePhone, setDuplicatePhone] = useState<Nullable<string>>(null);
+  const [duplicateCustomerId, setDuplicateCustomerId] =
+    useState<Nullable<string>>(null);
 
   const form = useForm<CustomerFormValues>({
     defaultValues: { ...DEFAULT_CUSTOMER_FORM_VALUES },
@@ -48,6 +50,7 @@ export const useCustomerFormViewModel = (): CustomerFormViewModel => {
   const submitForm = async (values: CustomerFormValues): Promise<void> => {
     setServerErrorKey(null);
     setDuplicatePhone(null);
+    setDuplicateCustomerId(null);
     try {
       await createMutation.mutateAsync({
         businessId,
@@ -62,6 +65,7 @@ export const useCustomerFormViewModel = (): CustomerFormViewModel => {
         mutationError.reason === CREATE_CUSTOMER_ERROR_REASON.DUPLICATE_PHONE
       ) {
         setDuplicatePhone(mutationError.existingPhone ?? values.phone);
+        setDuplicateCustomerId(mutationError.existingCustomerId);
         return;
       }
       setServerErrorKey(
@@ -77,9 +81,13 @@ export const useCustomerFormViewModel = (): CustomerFormViewModel => {
     handleCancel: (): void => {
       void navigate(CUSTOMER_LIST_PATH);
     },
-    // Until the profile exists (KAN-90), the list opens searching that phone
-    // (spec KAN-88, D4).
+    // Opens the profile of the customer who has that phone (spec KAN-88, D4,
+    // now that KAN-90 exists). Without its id, the list searches the phone.
     handleOpenDuplicateCustomer: (): void => {
+      if (duplicateCustomerId) {
+        void navigate(`${CUSTOMER_LIST_PATH}/${duplicateCustomerId}`);
+        return;
+      }
       const searchParameters = new URLSearchParams({
         [SEARCH_PARAM.SEARCH]: duplicatePhone ?? STRING.EMPTY,
       });

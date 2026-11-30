@@ -1,3 +1,4 @@
+export * from "./useCustomerBlockViewModel";
 export * from "./useCustomerEditViewModel";
 export * from "./useCustomerFormViewModel";
 export * from "./useCustomerListViewModel";
