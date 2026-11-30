@@ -7,7 +7,7 @@
 | Fecha | 2026-11-29 |
 | Estado | Borrador para revisión |
 | SPEC de la feature | `src/modules/business/features/customers/specs/SPEC.md` (AC-KAN-95-01 … AC-KAN-95-06) |
-| Depende de | #113 (KAN-88: carpeta `functions/src/customers/`, `assertHasBusinessPermission`, bloqueo `customerPhones`) y #114 (KAN-90: la página del perfil, donde va la acción). El código se escribe cuando los dos estén en `develop`. Ninguna pregunta abierta la bloquea |
+| Depende de | #113 (KAN-88) y #114 (KAN-90), ya en `develop`. Ninguna pregunta abierta la bloquea |
 
 ---
 
@@ -73,10 +73,11 @@ En `match /customers/{customerId}`, el `delete` pasa a `false`. El dueño sigue 
 
 | Archivo | Qué hace |
 | --- | --- |
-| `components/CustomerProfileActions.tsx` | Botón "Eliminar" (variante destructiva) en las acciones del perfil. Deshabilitado si el negocio está en solo lectura. Si KAN-93 ya creó este archivo, se le agrega el botón |
+| `components/CustomerDeleteAction.tsx` | Botón "Eliminar" (contorno; el rojo queda para confirmar en el diálogo) en las acciones del perfil. Deshabilitado si el negocio está en solo lectura. Es un componente propio y no se agrega a `CustomerProfileActions` porque ese archivo es de #115 (KAN-93), todavía sin merge (**D5**) |
 | `components/CustomerDeleteDialog.tsx` | `Modal` de confirmación: qué se borra (datos y notas internas) y que no se puede deshacer. Botones "Cancelar" y "Eliminar" (con `isLoading`) |
 | `hooks/useCustomerDeleteViewModel.ts` | Abrir y cerrar, confirmar, mapear errores, navegar al listado |
-| `api/deleteCustomer.ts`, `api/useDeleteCustomerMutation.ts`, `api/mapDeleteCustomerError.ts` | Llamada a la función, errores. Al terminar quita del caché el detalle (`removeQueries`) e invalida `customerQueryKeys.all(businessId)` |
+| `api/deleteCustomer.ts`, `api/useDeleteCustomerMutation.ts`, `api/mapDeleteCustomerError.ts` | Llamada a la función, errores. Al terminar (o con `not-found`) quita del caché el detalle (`removeQueries`) e invalida `customerQueryKeys.all(businessId)` |
+| `api/readCustomerCallableError.ts`, `api/mapCreateCustomerError.ts` | Iguales a los de #115: lectura común de `details`, red y permiso. Mismo contenido, así el merge no choca |
 
 **Comportamiento:**
 
@@ -97,7 +98,7 @@ En `match /customers/{customerId}`, el `delete` pasa a `false`. El dueño sigue 
 | Archivo | Cubre |
 | --- | --- |
 | `functions/src/customers/tests/deleteCustomer.test.ts` | Dueño y colaborador con permiso borran; sin permiso u otro negocio → `permission-denied`; payload inválido; negocio `inactive` o `suspended` → `businessReadOnly`; inexistente → `not-found`; una reserva en cualquier estado → `hasBookings` y no se borra nada; borra las notas; borra su bloqueo de teléfono y no el de otro cliente; no toca el `User` ni el `Customer` de otro negocio (AC-KAN-95-05); concurrencia con `handleCreateBooking`; handler con el Firestore de la raíz (copia del despachador) |
-| `customers/tests/CustomerProfileScreen.test.tsx` + Page Object | AC-KAN-95-01 … 04 y 06 |
+| `customers/tests/CustomerDeleteScreen.test.tsx` + `CustomerDeleteScreen.page.ts` | AC-KAN-95-01 … 04 y 06, permiso y ya borrado. Archivo propio para no chocar con #115 y #116 |
 | `tests/rules/businessCustomers.rules.test.ts` | §3.3 |
 
 ## 5. Decisiones para revisar
@@ -105,9 +106,11 @@ En `match /customers/{customerId}`, el `delete` pasa a `false`. El dueño sigue 
 | Id | Decisión | Por qué |
 | --- | --- | --- |
 | D1 | Función del servidor `deleteCustomer` | La comprobación de reservas y el borrado de notas y bloqueo no se pueden hacer seguros desde el navegador (§3.1) |
-| D2 | Las notas se borran después de la transacción, con `recursiveDelete` | Una transacción admite como máximo 500 escrituras y las notas no tienen tope. Si el borrado de notas falla, quedan notas sin cliente que nadie puede abrir desde la app; se registra en el log y al volver a llamar se limpian (la función, al no encontrar el cliente, igual intenta borrar `notes`) |
+| D2 | Las notas se borran después de la transacción, con `recursiveDelete` | Una transacción admite como máximo 500 escrituras y las notas no tienen tope. Si el borrado de notas falla, el error sube (el handler no escribe logs: corre también en Vercel y el lint prohíbe `console`); el registro ya no existe, así que al volver a intentar la función responde `not-found` después de limpiar las notas, y la app vuelve al listado. Plan gratuito: borra lo que haya (una escritura por nota) y entra en el tiempo de Vercel Hobby |
 | D3 | La regla deja de permitir borrar un `Customer` desde el navegador | Hoy el dueño puede borrar directo y saltarse la comprobación de reservas |
 | D4 | El botón se muestra aunque haya reservas; el servidor responde con el error que lleva a anonimizar | Explica al dueño qué hacer, y la regla de negocio vive en un solo lugar |
+| D5 | `CustomerDeleteAction` propio en vez de agregar a `CustomerProfileActions` | #115 todavía no entró; así cada PR merge por separado y la página solo une dos líneas |
+| D6 | `toPhoneDigits` pasa a `functions/src/shared/` | Lo usan `createCustomer` y `deleteCustomer` para el id del bloqueo; una sola copia |
 
 ## 6. División en PRs
 

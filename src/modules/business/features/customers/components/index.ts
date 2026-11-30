@@ -1,5 +1,7 @@
 export * from "./CustomerBookingHistory";
 export * from "./CustomerBookingHistoryTable";
+export * from "./CustomerDeleteAction";
+export * from "./CustomerDeleteDialog";
 export * from "./CustomerDuplicatePhoneAlert";
 export * from "./CustomerForm";
 export * from "./CustomerFormFields";

@@ -218,6 +218,14 @@
       "success": "Cliente registrado.",
       "title": "Registrar cliente"
     },
+    "delete": {
+      "action": "Eliminar",
+      "confirmAction": "Eliminar cliente",
+      "description": "Se borran sus datos y sus notas internas de tu negocio. No se puede deshacer. Su cuenta, si la tiene, no se toca.",
+      "hasBookingsError": "No se puede eliminar: este cliente tiene reservas en tu negocio. Puedes anonimizarlo para borrar sus datos personales y conservar el historial.",
+      "success": "Cliente eliminado.",
+      "title": "Eliminar cliente"
+    },
     "list": {
       "clearFiltersAction": "Limpiar filtros",
       "createAction": "Registrar cliente",
