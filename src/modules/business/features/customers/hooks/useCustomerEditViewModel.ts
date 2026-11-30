@@ -62,6 +62,9 @@ export const useCustomerEditViewModel = (): CustomerEditViewModel => {
   const profilePath = `${CUSTOMER_LIST_PATH}/${customerId}`;
 
   const [serverErrorKey, setServerErrorKey] = useState<Nullable<string>>(null);
+  // The duplicate error is kept apart from the id: the error shows even if
+  // the server does not send who has the phone (same as KAN-88).
+  const [hasDuplicatePhone, setHasDuplicatePhone] = useState(false);
   const [duplicateCustomerId, setDuplicateCustomerId] =
     useState<Nullable<string>>(null);
 
@@ -76,6 +79,7 @@ export const useCustomerEditViewModel = (): CustomerEditViewModel => {
 
   const submitForm = async (values: CustomerFormValues): Promise<void> => {
     setServerErrorKey(null);
+    setHasDuplicatePhone(false);
     setDuplicateCustomerId(null);
     try {
       await updateMutation.mutateAsync({
@@ -92,6 +96,7 @@ export const useCustomerEditViewModel = (): CustomerEditViewModel => {
       if (
         mutationError.reason === UPDATE_CUSTOMER_ERROR_REASON.DUPLICATE_PHONE
       ) {
+        setHasDuplicatePhone(true);
         setDuplicateCustomerId(mutationError.existingCustomerId ?? null);
         return;
       }
@@ -117,7 +122,7 @@ export const useCustomerEditViewModel = (): CustomerEditViewModel => {
     },
     handleSubmit: form.handleSubmit(submitForm),
     hasAccount: customer?.hasAccount ?? false,
-    hasDuplicatePhone: duplicateCustomerId !== null,
+    hasDuplicatePhone,
     isAnonymized: customer?.isAnonymized ?? false,
     isDetailError: detailQuery.isError,
     isDetailLoading: detailQuery.isPending,
