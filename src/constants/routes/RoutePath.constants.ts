@@ -24,6 +24,8 @@ export const ROUTE_PATH = {
     COLLABORATOR_NEW: "collaborators/new",
     COLLABORATOR_PERMISSIONS: "collaborators/:collaboratorId/permissions",
     COLLABORATORS: "collaborators",
+    CUSTOMER_DETAIL: "customers/:customerId",
+    CUSTOMER_NEW: "customers/new",
     CUSTOMERS: "customers",
     REPORTS: "reports",
     ROOT: "/business",
@@ -46,6 +48,7 @@ export const ROUTE_PATH = {
     BOOKING_DETAIL: "my-bookings/:bookingId",
     MY_BOOKINGS: "my-bookings",
     ROOT: "/:businessSlug",
+    SIGN_UP: "sign-up",
   },
   LANDING: {
     ABOUT: "/about",

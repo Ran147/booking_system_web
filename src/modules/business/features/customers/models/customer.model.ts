@@ -1,10 +1,16 @@
+import type { BaseSyntheticEvent } from "react";
+import type { UseFormReturn } from "react-hook-form";
 import type { ErrorMessageKey, ViewState } from "@/constants";
-import type { CustomerStatus } from "@/domain";
-import type { Nullable, PageCursor } from "@/types";
-import type { CustomerSearchField } from "../constants";
+import type { BookingStatus, CustomerStatus } from "@/domain";
+import type { MutationError, Nullable, PageCursor } from "@/types";
+import type {
+  CreateCustomerErrorReason,
+  CustomerSearchField,
+} from "../constants";
+import type { CustomerFormValues } from "./CustomerForm.schema";
 
 /**
- * @file Contratos del listado de clientes del negocio (KAN-87, KAN-89).
+ * @file Contratos del listado (KAN-89), del alta (KAN-88) y del perfil (KAN-90) de clientes del negocio (KAN-87).
  */
 
 /**
@@ -62,6 +68,7 @@ export interface CustomerSearch {
  * @property {ErrorMessageKey} errorMessageKey - Clave de `common:errors.*` del ultimo fallo.
  * @property {CustomerListFilters} filters - Filtros leidos de la URL.
  * @property {() => void} handleClearFilters - Quita busqueda y filtro.
+ * @property {() => void} handleCreateClick - Abre el formulario para registrar un cliente (KAN-88).
  * @property {() => void} handleNextPageClick - Pasa a la pagina siguiente.
  * @property {() => void} handlePreviousPageClick - Vuelve a la pagina anterior.
  * @property {() => void} handleRetry - Vuelve a pedir la pagina actual.
@@ -80,6 +87,7 @@ export interface CustomerListViewModel {
   readonly errorMessageKey: ErrorMessageKey;
   readonly filters: CustomerListFilters;
   readonly handleClearFilters: () => void;
+  readonly handleCreateClick: () => void;
   readonly handleNextPageClick: () => void;
   readonly handlePreviousPageClick: () => void;
   readonly handleRetry: () => void;
@@ -93,4 +101,184 @@ export interface CustomerListViewModel {
   readonly pageNumber: number;
   readonly totalCount: number;
   readonly viewState: ViewState;
+}
+
+/**
+ * Contrato del callable createCustomer (KAN-88). Coincide campo por campo con
+ * functions/src/customers/models/CreateCustomer.mutation.ts.
+ * @typedef {Object} CreateCustomerPayload
+ * @property {string} businessId - Negocio de la sesion, nunca de la URL.
+ * @property {string} fullName - Nombre completo, recortado.
+ * @property {string} phone - Telefono tal como se escribio, recortado.
+ */
+export interface CreateCustomerPayload {
+  readonly businessId: string;
+  readonly fullName: string;
+  readonly phone: string;
+}
+
+/**
+ * @typedef {Object} CreateCustomerResponse
+ * @property {string} customerId - Identificador del `Customer` creado.
+ */
+export interface CreateCustomerResponse {
+  readonly customerId: string;
+}
+
+/**
+ * Error del alta con el motivo que manda el servidor.
+ * @typedef {Object} CreateCustomerMutationError
+ * @property {Nullable<string>} existingCustomerId - Cliente que ya tiene ese telefono.
+ * @property {Nullable<string>} existingPhone - Su telefono tal como esta guardado.
+ * @property {Nullable<CreateCustomerErrorReason>} reason - `businessReadOnly` o `duplicatePhone`.
+ */
+export interface CreateCustomerMutationError extends MutationError {
+  readonly existingCustomerId: Nullable<string>;
+  readonly existingPhone: Nullable<string>;
+  readonly reason: Nullable<CreateCustomerErrorReason>;
+}
+
+/**
+ * @typedef {Object} CustomerFormViewModel
+ * @property {UseFormReturn<CustomerFormValues>} form - Estado del formulario.
+ * @property {() => void} handleCancel - Vuelve al listado sin guardar.
+ * @property {() => void} handleOpenDuplicateCustomer - Abre el cliente que ya tiene ese telefono.
+ * @property {(event?: BaseSyntheticEvent) => Promise<void>} handleSubmit - Valida y guarda.
+ * @property {boolean} hasDuplicatePhone - El telefono ya es de otro cliente del negocio.
+ * @property {boolean} isReadOnly - El negocio esta `inactive` o `suspended`.
+ * @property {boolean} isSubmitting - El alta esta en curso.
+ * @property {Nullable<string>} serverErrorKey - Clave i18n del ultimo error del servidor.
+ */
+export interface CustomerFormViewModel {
+  readonly form: UseFormReturn<CustomerFormValues>;
+  readonly handleCancel: () => void;
+  readonly handleOpenDuplicateCustomer: () => void;
+  readonly handleSubmit: (event?: BaseSyntheticEvent) => Promise<void>;
+  readonly hasDuplicatePhone: boolean;
+  readonly isReadOnly: boolean;
+  readonly isSubmitting: boolean;
+  readonly serverErrorKey: Nullable<string>;
+}
+
+/**
+ * Cliente del perfil (KAN-90).
+ * @typedef {Object} CustomerDetail
+ * @property {Nullable<string>} email - Correo, si lo tiene.
+ * @property {Nullable<string>} fullName - Nombre completo, si se conoce.
+ * @property {boolean} hasAccount - El registro esta ligado a una cuenta (`userId`).
+ * @property {string} id - Identificador del documento `Customer`.
+ * @property {Nullable<string>} phone - Telefono tal como se escribio.
+ * @property {CustomerStatus} status - `active` o `blocked`.
+ */
+export interface CustomerDetail {
+  readonly email: Nullable<string>;
+  readonly fullName: Nullable<string>;
+  readonly hasAccount: boolean;
+  readonly id: string;
+  readonly phone: Nullable<string>;
+  readonly status: CustomerStatus;
+}
+
+/**
+ * Una reserva del cliente en este negocio, con lo que muestra el historial.
+ * @typedef {Object} CustomerBookingItem
+ * @property {string} id - Identificador de la reserva.
+ * @property {number} priceInCents - Precio de `serviceSnapshot`.
+ * @property {string} serviceName - Nombre de `serviceSnapshot`.
+ * @property {Date} startsAt - Inicio de la reserva.
+ * @property {BookingStatus} status - Estado de la reserva.
+ */
+export interface CustomerBookingItem {
+  readonly id: string;
+  readonly priceInCents: number;
+  readonly serviceName: string;
+  readonly startsAt: Date;
+  readonly status: BookingStatus;
+}
+
+/**
+ * @typedef {Object} CustomerBookingRow
+ * @property {string} formattedDate - Fecha y hora en la zona del negocio.
+ * @property {string} formattedPrice - Precio en la moneda del negocio.
+ * @property {string} id - Identificador de la reserva.
+ * @property {string} serviceName - Nombre del servicio.
+ * @property {BookingStatus} status - Estado de la reserva.
+ */
+export interface CustomerBookingRow {
+  readonly formattedDate: string;
+  readonly formattedPrice: string;
+  readonly id: string;
+  readonly serviceName: string;
+  readonly status: BookingStatus;
+}
+
+/**
+ * @typedef {Object} CustomerBookingsQueryParams
+ * @property {string} businessId - Negocio de la sesion, nunca de la URL.
+ * @property {string} customerId - Cliente del perfil.
+ * @property {Nullable<PageCursor>} pageCursor - Ultima reserva de la pagina anterior.
+ * @property {number} pageSize - Tamano de pagina (`PAGINATION`).
+ */
+export interface CustomerBookingsQueryParams {
+  readonly businessId: string;
+  readonly customerId: string;
+  readonly pageCursor: Nullable<PageCursor>;
+  readonly pageSize: number;
+}
+
+/**
+ * Numeros clave sobre todas las reservas del cliente (AS-4).
+ * @typedef {Object} CustomerMetrics
+ * @property {number} cancelledCount - Reservas `cancelled`.
+ * @property {Nullable<Date>} lastVisitAt - Inicio de la ultima reserva `completed`.
+ * @property {number} noShowCount - Reservas `no_show`.
+ * @property {number} totalCount - Reservas en cualquier estado.
+ */
+export interface CustomerMetrics {
+  readonly cancelledCount: number;
+  readonly lastVisitAt: Nullable<Date>;
+  readonly noShowCount: number;
+  readonly totalCount: number;
+}
+
+/**
+ * @typedef {Object} CustomerProfileViewModel
+ * @property {readonly CustomerBookingRow[]} bookingRows - Reservas de la pagina actual.
+ * @property {ErrorMessageKey} bookingsErrorMessageKey - Clave de `common:errors.*` del historial.
+ * @property {number} bookingsPageNumber - Pagina actual del historial, desde 1.
+ * @property {ViewState} bookingsViewState - Estado del historial.
+ * @property {Nullable<CustomerDetail>} customer - Cliente; `null` si no existe.
+ * @property {ErrorMessageKey} detailErrorMessageKey - Clave de `common:errors.*` del cliente.
+ * @property {() => void} handleBackClick - Vuelve al listado.
+ * @property {() => void} handleNextBookingsPage - Pagina siguiente del historial.
+ * @property {() => void} handlePreviousBookingsPage - Pagina anterior del historial.
+ * @property {() => void} handleRetryBookings - Vuelve a pedir el historial y las metricas.
+ * @property {() => void} handleRetryDetail - Vuelve a pedir el cliente.
+ * @property {boolean} hasNextBookingsPage - Hay otra pagina de reservas.
+ * @property {boolean} hasPreviousBookingsPage - Hay una pagina anterior.
+ * @property {boolean} isDetailError - Fallo la carga del cliente.
+ * @property {boolean} isDetailLoading - El cliente esta cargando.
+ * @property {boolean} isNotFound - El cliente no existe en este negocio.
+ * @property {Nullable<string>} lastVisitLabel - Ultima visita ya formateada, o `null`.
+ * @property {Nullable<CustomerMetrics>} metrics - Numeros clave, cuando cargaron.
+ */
+export interface CustomerProfileViewModel {
+  readonly bookingRows: readonly CustomerBookingRow[];
+  readonly bookingsErrorMessageKey: ErrorMessageKey;
+  readonly bookingsPageNumber: number;
+  readonly bookingsViewState: ViewState;
+  readonly customer: Nullable<CustomerDetail>;
+  readonly detailErrorMessageKey: ErrorMessageKey;
+  readonly handleBackClick: () => void;
+  readonly handleNextBookingsPage: () => void;
+  readonly handlePreviousBookingsPage: () => void;
+  readonly handleRetryBookings: () => void;
+  readonly handleRetryDetail: () => void;
+  readonly hasNextBookingsPage: boolean;
+  readonly hasPreviousBookingsPage: boolean;
+  readonly isDetailError: boolean;
+  readonly isDetailLoading: boolean;
+  readonly isNotFound: boolean;
+  readonly lastVisitLabel: Nullable<string>;
+  readonly metrics: Nullable<CustomerMetrics>;
 }
