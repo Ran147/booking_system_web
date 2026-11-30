@@ -220,6 +220,20 @@
       "success": "Customer added.",
       "title": "Add customer"
     },
+    "invite": {
+      "action": "Invite to create an account",
+      "alreadyRegisteredError": "This customer already has an account. There is no need to invite them.",
+      "blockedError": "This customer is blocked and cannot be invited.",
+      "confirmAction": "Send invitation",
+      "description": "We will send {{email}} a link to create their account at your business. The link expires in 7 days and works only once.",
+      "emailRequiredError": "This customer has no email. Edit their details and add an email to invite them.",
+      "lastSent": "Last invitation sent: {{date}}",
+      "notInvited": "This customer has no account. You can invite them to create one so they can book on their own.",
+      "sectionLabel": "Invitation to create an account",
+      "sent": "Invitation sent to {{email}}.",
+      "title": "Invite to create an account",
+      "tooSoonError": "An invitation was sent recently. You can send another one from {{date}}."
+    },
     "list": {
       "clearFiltersAction": "Clear filters",
       "createAction": "Add customer",

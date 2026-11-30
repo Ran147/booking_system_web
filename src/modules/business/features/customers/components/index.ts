@@ -3,6 +3,8 @@ export * from "./CustomerBookingHistoryTable";
 export * from "./CustomerDuplicatePhoneAlert";
 export * from "./CustomerForm";
 export * from "./CustomerFormFields";
+export * from "./CustomerInviteAction";
+export * from "./CustomerInviteDialog";
 export * from "./CustomerListContent";
 export * from "./CustomerListTable";
 export * from "./CustomerListToolbar";

@@ -6,6 +6,7 @@ import type { MutationError, Nullable, PageCursor } from "@/types";
 import type {
   CreateCustomerErrorReason,
   CustomerSearchField,
+  InviteCustomerErrorReason,
 } from "../constants";
 import type { CustomerFormValues } from "./CustomerForm.schema";
 
@@ -167,6 +168,7 @@ export interface CustomerFormViewModel {
  * @property {Nullable<string>} fullName - Nombre completo, si se conoce.
  * @property {boolean} hasAccount - El registro esta ligado a una cuenta (`userId`).
  * @property {string} id - Identificador del documento `Customer`.
+ * @property {Nullable<Date>} [invitedAt] - Ultima invitacion a crear cuenta (KAN-97).
  * @property {Nullable<string>} phone - Telefono tal como se escribio.
  * @property {CustomerStatus} status - `active` o `blocked`.
  */
@@ -175,6 +177,8 @@ export interface CustomerDetail {
   readonly fullName: Nullable<string>;
   readonly hasAccount: boolean;
   readonly id: string;
+  // Optional so the profile fixtures of the other customers PRs still build.
+  readonly invitedAt?: Nullable<Date>;
   readonly phone: Nullable<string>;
   readonly status: CustomerStatus;
 }
@@ -281,4 +285,62 @@ export interface CustomerProfileViewModel {
   readonly isNotFound: boolean;
   readonly lastVisitLabel: Nullable<string>;
   readonly metrics: Nullable<CustomerMetrics>;
+}
+
+/**
+ * Invitar a un cliente a crear su cuenta (KAN-97). El negocio sale de la sesion.
+ * @typedef {Object} InviteCustomerPayload
+ * @property {string} businessId - Negocio de la sesion, nunca de la URL.
+ * @property {string} customerId - Cliente del perfil.
+ */
+export interface InviteCustomerPayload {
+  readonly businessId: string;
+  readonly customerId: string;
+}
+
+/**
+ * @typedef {Object} InviteCustomerResponse
+ * @property {string} customerId - Cliente invitado.
+ * @property {string} invitedAt - Fecha del envio, en ISO 8601.
+ */
+export interface InviteCustomerResponse {
+  readonly customerId: string;
+  readonly invitedAt: string;
+}
+
+/**
+ * @typedef {Object} InviteCustomerMutationError
+ * @property {Nullable<InviteCustomerErrorReason>} reason - Motivo del servidor.
+ * @property {Nullable<number>} retryAfterSeconds - Segundos hasta poder reenviar (`tooSoon`).
+ */
+export interface InviteCustomerMutationError extends MutationError {
+  readonly reason: Nullable<InviteCustomerErrorReason>;
+  readonly retryAfterSeconds: Nullable<number>;
+}
+
+/**
+ * Accion "Invitar a crear cuenta" del perfil (KAN-97).
+ * @typedef {Object} CustomerInviteViewModel
+ * @property {Nullable<string>} blockedUntilLabel - Desde cuando se puede reenviar, si falta esperar (AS-12).
+ * @property {Nullable<string>} errorMessage - Error ya traducido, si lo hay.
+ * @property {() => void} handleClose - Cierra el dialogo sin enviar.
+ * @property {() => void} handleConfirm - Envia la invitacion.
+ * @property {() => void} handleOpen - Abre el dialogo, o muestra que falta el correo (AC-KAN-97-03).
+ * @property {boolean} isInviting - El envio esta en curso.
+ * @property {boolean} isOpen - El dialogo esta abierto.
+ * @property {boolean} isReadOnly - El negocio esta en solo lectura (KAN-49).
+ * @property {boolean} isVisible - El cliente se puede invitar: sin cuenta y `active` (AC-KAN-97-04, 08).
+ * @property {Nullable<string>} lastInvitedLabel - Fecha de la ultima invitacion.
+ */
+export interface CustomerInviteViewModel {
+  readonly blockedUntilLabel: Nullable<string>;
+  readonly errorMessage: Nullable<string>;
+  readonly handleClose: () => void;
+  readonly handleConfirm: () => void;
+  readonly handleOpen: () => void;
+  readonly isInviting: boolean;
+  readonly isOpen: boolean;
+  readonly isReadOnly: boolean;
+  readonly isVisible: boolean;
+  readonly lastInvitedLabel: Nullable<string>;
 }

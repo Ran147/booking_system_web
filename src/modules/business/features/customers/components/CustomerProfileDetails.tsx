@@ -11,13 +11,17 @@ import {
 } from "@/components/common";
 import { I18N_NAMESPACE } from "@/constants";
 import { CUSTOMER_STATUS_TONE } from "@/domain";
+import { CustomerInviteAction } from "./CustomerInviteAction";
 import type { CustomerDetail } from "../models";
 
 interface CustomerProfileDetailsProps {
   readonly customer: CustomerDetail;
 }
 
-/** Basic data, status and whether the customer has an account (AC-KAN-90-01). */
+/**
+ * Basic data, status and whether the customer has an account (AC-KAN-90-01),
+ * with the invitation to create one when it has none (KAN-97).
+ */
 export const CustomerProfileDetails = ({
   customer,
 }: CustomerProfileDetailsProps): ReactElement => {
@@ -64,6 +68,7 @@ export const CustomerProfileDetails = ({
             <p className="text-sm text-foreground">{field.value}</p>
           </div>
         ))}
+        <CustomerInviteAction customer={customer} />
       </CardContent>
     </Card>
   );
