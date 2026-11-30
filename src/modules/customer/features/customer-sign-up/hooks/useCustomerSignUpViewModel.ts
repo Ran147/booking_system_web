@@ -2,22 +2,29 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm, useWatch, type FieldError } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import {
   DEFAULT_LANGUAGE,
   FIREBASE_ERROR_CODE,
   I18N_NAMESPACE,
   LANGUAGE,
+  SEARCH_PARAM,
   STRING,
   type Language,
 } from "@/constants";
+import { USER_ROLE } from "@/domain";
+import {
+  buildSignInPath,
+  resolveSafeRedirectPath,
+  type SignInLocationState,
+} from "@/modules/auth";
 import { recaptchaSiteKey } from "@/services/firebase";
 import type { MutationError, Nullable, NullableUndefined } from "@/types";
 import { isValidationMessageKey } from "@/utils";
 import { useCompleteCustomerSignUpMutation } from "../api/useCompleteCustomerSignUpMutation";
 import {
   DEFAULT_CUSTOMER_SIGN_UP_FORM_VALUES,
-  type VerificationEmailStatus,
+  VERIFICATION_EMAIL_STATUS,
 } from "../constants/CustomerSignUp.constants";
 import {
   customerSignUpFormSchema,
@@ -31,6 +38,22 @@ const toSupportedLanguage = (
   Object.values(LANGUAGE).find((language) => language === activeLanguage) ??
   DEFAULT_LANGUAGE;
 
+// Where to go after signing in: the redirectTo that brought the visitor here
+// if it is a page of this same business (a book action keeps its service,
+// AC-KAN-127-05), otherwise the business home (AC-KAN-127-03).
+const resolveReturnPath = (
+  businessHomePath: string,
+  rawRedirectPath: Nullable<string>,
+): string => {
+  const safeRedirectPath = resolveSafeRedirectPath(rawRedirectPath);
+  const isSameBusiness =
+    safeRedirectPath === businessHomePath ||
+    safeRedirectPath?.startsWith(`${businessHomePath}${STRING.SLASH}`);
+  return isSameBusiness && safeRedirectPath
+    ? safeRedirectPath
+    : businessHomePath;
+};
+
 /**
  * Formulario de registro del cliente (KAN-123): valida, verifica el
  * reCAPTCHA y crea la cuenta en el servidor.
@@ -42,7 +65,10 @@ export const useCustomerSignUpViewModel = (): CustomerSignUpViewModel => {
     I18N_NAMESPACE.VALIDATION,
     I18N_NAMESPACE.COMMON,
   ]);
+  const navigate = useNavigate();
   const { businessSlug } = useParams();
+  const [searchParams] = useSearchParams();
+  const businessHomePath = `${STRING.SLASH}${businessSlug ?? STRING.EMPTY}`;
   const form = useForm<CustomerSignUpFormValues>({
     defaultValues: DEFAULT_CUSTOMER_SIGN_UP_FORM_VALUES,
     // First check on blur, then on every change (AC-KAN-123-03).
@@ -56,8 +82,6 @@ export const useCustomerSignUpViewModel = (): CustomerSignUpViewModel => {
   const [recaptchaToken, setRecaptchaToken] = useState<Nullable<string>>(null);
   const [recaptchaResetSignal, setRecaptchaResetSignal] = useState(0);
   const [submitError, setSubmitError] = useState<Nullable<string>>(null);
-  const [verificationEmail, setVerificationEmail] =
-    useState<Nullable<VerificationEmailStatus>>(null);
   const language = toSupportedLanguage(i18n.resolvedLanguage);
 
   const translateFieldError = (
@@ -88,7 +112,7 @@ export const useCustomerSignUpViewModel = (): CustomerSignUpViewModel => {
     completeSignUpMutation.mutate(
       {
         // The business page to return to after signing in (AC-KAN-127-03).
-        continueUrl: `${window.location.origin}/${businessSlug ?? STRING.EMPTY}`,
+        continueUrl: `${window.location.origin}${businessHomePath}`,
         email: formValues.email,
         fullName: formValues.fullName,
         language,
@@ -98,8 +122,26 @@ export const useCustomerSignUpViewModel = (): CustomerSignUpViewModel => {
       },
       {
         onError: handleSignUpError,
+        // AC-KAN-127-01: the account exists but nobody is signed in (AS-8,
+        // the server created it); sign-in gets the email, never the password
+        // (AS-9), and the result of the verification email (KAN-126).
         onSuccess: (signUpResponse) => {
-          setVerificationEmail(signUpResponse.verificationEmail);
+          const signUpCompletedState: SignInLocationState = {
+            signUpEmail: formValues.email,
+            signUpRole: USER_ROLE.CUSTOMER,
+            verificationEmailSent:
+              signUpResponse.verificationEmail ===
+              VERIFICATION_EMAIL_STATUS.SENT,
+          };
+          void navigate(
+            buildSignInPath(
+              resolveReturnPath(
+                businessHomePath,
+                searchParams.get(SEARCH_PARAM.REDIRECT_TO),
+              ),
+            ),
+            { replace: true, state: signUpCompletedState },
+          );
         },
       },
     );
@@ -129,6 +171,5 @@ export const useCustomerSignUpViewModel = (): CustomerSignUpViewModel => {
     recaptchaResetSignal,
     recaptchaSiteKey,
     submitError,
-    verificationEmail,
   };
 };
