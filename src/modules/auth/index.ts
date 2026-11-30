@@ -16,4 +16,9 @@ export {
   phoneFieldSchema,
 } from "./models/PhoneField.schema";
 export type { Session } from "./models/Session.types";
-export type { SignInLocationState } from "./models/SignInLocationState.interface";
+export type {
+  SignInLocationState,
+  SignUpRole,
+} from "./models/SignInLocationState.interface";
+export { buildSignInPath } from "./utils/buildSignInPath";
+export { resolveSafeRedirectPath } from "./utils/resolveSafeRedirectPath";

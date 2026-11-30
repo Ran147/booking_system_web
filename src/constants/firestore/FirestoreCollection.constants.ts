@@ -5,6 +5,7 @@ export const FIRESTORE_COLLECTION = {
   BUSINESSES: "businesses",
   COLLABORATOR_INVITATIONS: "collaboratorInvitations",
   COLLABORATORS: "collaborators",
+  CUSTOMER_PHONES: "customerPhones",
   CUSTOMERS: "customers",
   NOTIFICATIONS: "notifications",
   PAYMENTS: "payments",
