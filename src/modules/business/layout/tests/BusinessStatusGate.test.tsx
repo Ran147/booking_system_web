@@ -28,6 +28,7 @@ vi.mock("firebase/auth", async (importOriginal) => ({
 }));
 
 const PENDING_BUSINESS: BusinessGate = {
+  currency: null,
   name: "Barbería Pendiente",
   rejectionReason: null,
   signedUpAt: new Date("2026-10-15T15:30:00Z"),

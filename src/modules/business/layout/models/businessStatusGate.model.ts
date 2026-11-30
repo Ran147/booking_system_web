@@ -6,6 +6,7 @@ import type { BusinessGateState } from "../constants/BusinessGateState.constants
 /**
  * Campos del negocio que necesita el portero del portal (US-33, D-2).
  * @typedef {Object} BusinessGate
+ * @property {Nullable<string>} currency - Código ISO 4217 de la moneda del negocio.
  * @property {string} name - Nombre del negocio.
  * @property {Nullable<string>} rejectionReason - Motivo del rechazo, si lo hay.
  * @property {Nullable<Date>} signedUpAt - Fecha de registro (`createdAt`).
@@ -13,6 +14,7 @@ import type { BusinessGateState } from "../constants/BusinessGateState.constants
  * @property {Nullable<string>} timeZone - Zona horaria IANA del negocio.
  */
 export interface BusinessGate {
+  readonly currency: Nullable<string>;
   readonly name: string;
   readonly rejectionReason: Nullable<string>;
   readonly signedUpAt: Nullable<Date>;

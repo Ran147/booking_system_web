@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate } from "react-router";
-import { DEFAULT_LANGUAGE } from "@/constants";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { DEFAULT_LANGUAGE, SEARCH_PARAM } from "@/constants";
 import { recaptchaSiteKey } from "@/services/firebase";
 import type { Nullable, NullableRef } from "@/types";
 import { useRedirectAfterSignIn } from "./useRedirectAfterSignIn";
@@ -22,7 +22,9 @@ import {
   type SignInFormValues,
 } from "../models/SignInForm.schema";
 import type { SignInViewModel } from "../models/signIn.model";
-import { readSignUpEmail } from "../utils/readSignUpEmail";
+import { buildCustomerSignUpPath } from "../utils/buildCustomerSignUpPath";
+import { readSignUpNotice } from "../utils/readSignUpNotice";
+import { resolveSafeRedirectPath } from "../utils/resolveSafeRedirectPath";
 import { toLocationWithoutState } from "../utils/toLocationWithoutState";
 
 /**
@@ -33,6 +35,7 @@ export const useSignInViewModel = (): SignInViewModel => {
   const { i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const resolveSignInDestination = useRedirectAfterSignIn();
   const signInMutation = useSignInMutation();
   const serverErrorAlertReference = useRef<NullableRef<HTMLDivElement>>(null);
@@ -42,12 +45,12 @@ export const useSignInViewModel = (): SignInViewModel => {
   const [recaptchaResetSignal, setRecaptchaResetSignal] = useState(0);
   const [serverErrorKey, setServerErrorKey] =
     useState<Nullable<SignInErrorKey>>(null);
-  // Read once: the email of a sign-up that just finished (AC-KAN-27-01).
-  const [signUpEmail] = useState(() => readSignUpEmail(location.state));
+  // Read once: the sign-up that just finished (AC-KAN-27-01, AC-KAN-127-01).
+  const [signUpNotice] = useState(() => readSignUpNotice(location.state));
   const form = useForm<SignInFormValues>({
     defaultValues: {
       ...DEFAULT_SIGN_IN_FORM_VALUES,
-      email: signUpEmail ?? DEFAULT_SIGN_IN_FORM_VALUES.email,
+      email: signUpNotice?.email ?? DEFAULT_SIGN_IN_FORM_VALUES.email,
     },
     // First check on blur, then on every change (AC-KAN-34-01).
     mode: "onTouched",
@@ -56,7 +59,7 @@ export const useSignInViewModel = (): SignInViewModel => {
 
   // The sign-up state is dropped from history, so a reload or a later visit
   // does not show the success message again (AC-KAN-27-01, "once").
-  const hasSignUpState = readSignUpEmail(location.state) !== null;
+  const hasSignUpState = readSignUpNotice(location.state) !== null;
   useEffect(() => {
     if (!hasSignUpState) return;
     void navigate(toLocationWithoutState(location), {
@@ -124,7 +127,14 @@ export const useSignInViewModel = (): SignInViewModel => {
     isGoogleSubmitting;
   const isSubmitDisabled = !recaptchaToken || isSubmitting;
 
+  // A sign-up message gives way to a sign-in error (AC-KAN-27-01).
+  const visibleSignUpNotice = serverErrorKey === null ? signUpNotice : null;
+
   return {
+    // Only a business page has a customer sign-up (KAN-127).
+    customerSignUpPath: buildCustomerSignUpPath(
+      resolveSafeRedirectPath(searchParams.get(SEARCH_PARAM.REDIRECT_TO)),
+    ),
     form,
     handleGoogleSignIn,
     handleRecaptchaTokenChange: setRecaptchaToken,
@@ -144,6 +154,8 @@ export const useSignInViewModel = (): SignInViewModel => {
     serverErrorKey,
     shouldShowPasswordRecoveryLink:
       serverErrorKey === SIGN_IN_ERROR_KEY.TOO_MANY_ATTEMPTS,
-    shouldShowSignUpSuccess: signUpEmail !== null && serverErrorKey === null,
+    signUpSuccessMessageKey: visibleSignUpNotice?.successMessageKey ?? null,
+    signUpVerificationMessageKey:
+      visibleSignUpNotice?.verificationMessageKey ?? null,
   };
 };

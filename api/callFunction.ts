@@ -14,6 +14,7 @@ import { verifyRecaptchaToken } from "../functions/src/auth/verifyRecaptchaToken
 import { handlePayPlanCheckout } from "../functions/src/billing/handlers/handlePayPlanCheckout.js";
 import { handleCreateBooking } from "../functions/src/bookings/handlers/handleCreateBooking.js";
 import { handleGetAvailability } from "../functions/src/bookings/handlers/handleGetAvailability.js";
+import { handleCreateCustomer } from "../functions/src/customers/handlers/handleCreateCustomer.js";
 import { CallableFailure } from "../functions/src/shared/CallableFailure.js";
 import type { Nullable } from "../src/types/Nullable";
 
@@ -46,6 +47,7 @@ const FUNCTION_NAME = Object.freeze({
   COMPLETE_CUSTOMER_SIGN_UP: "completeCustomerSignUp",
   COMPLETE_SUBSCRIBER_SIGN_UP: "completeSubscriberSignUp",
   CREATE_BOOKING: "createBooking",
+  CREATE_CUSTOMER: "createCustomer",
   CREATE_SCHEDULE_BLOCK: "createScheduleBlock",
   CREATE_SERVICE: "createService",
   DELETE_SCHEDULE_BLOCK: "deleteScheduleBlock",
@@ -579,6 +581,7 @@ const isCustomerCaller = (caller: Nullable<Caller>): caller is Caller =>
 // HTTP status of each code a shared handler of functions/src reports (Q8).
 const CALLABLE_FAILURE_HTTP_STATUS: Readonly<Record<string, number>> =
   Object.freeze({
+    "already-exists": HTTP_STATUS.CONFLICT,
     "failed-precondition": HTTP_STATUS.PRECONDITION_FAILED,
     "invalid-argument": HTTP_STATUS.BAD_REQUEST,
     "not-found": HTTP_STATUS.NOT_FOUND,
@@ -812,6 +815,16 @@ const checkCallerAccess = async (
   }
   if (functionName === FUNCTION_NAME.GET_AVAILABILITY) {
     return CALLER_ACCESS.PERMISSION_DENIED;
+  }
+
+  if (functionName === FUNCTION_NAME.CREATE_CUSTOMER) {
+    const isAllowed = await hasCollaboratorPermission(
+      firestore,
+      caller,
+      businessId,
+      COLLABORATOR_PERMISSION.MANAGE_CUSTOMERS,
+    );
+    return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
   }
 
   if (functionName === FUNCTION_NAME.CREATE_BOOKING) {
@@ -1443,6 +1456,22 @@ export default async function handler(
           firestore,
           now: new Date(),
           payload,
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // registers a customer with the same handler as the callable (KAN-88).
+    if (functionName === FUNCTION_NAME.CREATE_CUSTOMER) {
+      await runSharedHandler(response, () =>
+        handleCreateCustomer({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
         }),
       );
       return;

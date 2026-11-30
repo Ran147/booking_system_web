@@ -5,3 +5,6 @@ export const COLLABORATOR_PERMISSION = Object.freeze({
   MANAGE_SERVICES: "manage_services",
   VIEW_REPORTS: "view_reports",
 });
+
+export type CollaboratorPermission =
+  (typeof COLLABORATOR_PERMISSION)[keyof typeof COLLABORATOR_PERMISSION];
