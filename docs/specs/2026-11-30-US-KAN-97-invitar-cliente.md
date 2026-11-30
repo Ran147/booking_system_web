@@ -62,6 +62,7 @@ Solo se guarda el **hash SHA-256** del token; el token va únicamente en el corr
 | 1 | Payload con Zod | `invalid-argument` |
 | 2 | Permiso: dueño o colaborador con `manage_customers` (antes del handler, como `createCustomer`) | `unauthenticated` / `permission-denied` |
 | 3 | Transacción: el negocio existe y está `active` | `not-found` / `failed-precondition` (`reason: businessReadOnly`) |
+| 3b | El negocio tiene `slug`; sin él el enlace `/<slug>/sign-up` apuntaría a otro dominio | `failed-precondition` (sin `reason`: error genérico) |
 | 4 | El cliente existe y no está anonimizado | `not-found` |
 | 5 | El cliente no tiene cuenta (`userId` vacío) | `failed-precondition` (`reason: alreadyRegistered`) (AC-KAN-97-04) |
 | 6 | El cliente no está `blocked` | `failed-precondition` (`reason: customerBlocked`) (AC-KAN-97-08, AS-13) |

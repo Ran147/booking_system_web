@@ -4,6 +4,7 @@ export const INVITE_CUSTOMER_ERROR = Object.freeze({
   ALREADY_REGISTERED: "customer_already_registered",
   BUSINESS_NOT_FOUND: "business_not_found",
   BUSINESS_READ_ONLY: "business_read_only",
+  BUSINESS_SLUG_MISSING: "business_slug_missing",
   CUSTOMER_BLOCKED: "customer_blocked",
   CUSTOMER_NOT_FOUND: "customer_not_found",
   EMAIL_NOT_SENT: "invitation_email_not_sent",

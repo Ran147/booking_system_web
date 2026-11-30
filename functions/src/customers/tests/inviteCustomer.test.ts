@@ -416,6 +416,19 @@ describe("inviteCustomer (KAN-97)", () => {
     expect(failure.code).toBe("not-found");
   });
 
+  it("rejects a business without a slug, so the link never points to another host", async () => {
+    await seedCustomer();
+    await businessReference().update({ slug: "" });
+    const { sendInvitationEmail, sentInvitations } = createRecordingSender();
+
+    const failure = await captureFailure(inviteAsOwner(sendInvitationEmail));
+
+    expect(failure.code).toBe("failed-precondition");
+    expect(sentInvitations).toHaveLength(0);
+    expect(await listInvitations()).toHaveLength(0);
+    expect(await readInvitedAtMillis()).toBeNull();
+  });
+
   it("rejects an invalid payload with invalid-argument", async () => {
     const failure = await captureFailure(
       inviteAsOwner(createRecordingSender().sendInvitationEmail, {

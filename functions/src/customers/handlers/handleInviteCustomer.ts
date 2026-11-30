@@ -146,6 +146,15 @@ export const handleInviteCustomer = async ({
           INVITE_CUSTOMER_ERROR_REASON.BUSINESS_READ_ONLY,
         );
       }
+      // The link is /<slug>/sign-up: without a slug it would point to
+      // another host (https://sign-up/), so nothing is sent.
+      const businessSlug = readString(businessData.slug);
+      if (!businessSlug) {
+        throw rejectInvitation(
+          "failed-precondition",
+          INVITE_CUSTOMER_ERROR.BUSINESS_SLUG_MISSING,
+        );
+      }
 
       const customerData = customerSnapshot.data();
       // An anonymized record has no one to invite (KAN-98).
@@ -206,7 +215,6 @@ export const handleInviteCustomer = async ({
       }
 
       const businessName = readString(businessData.name);
-      const businessSlug = readString(businessData.slug);
       // Dates are written as Date, not with FieldValue: the Vercel dispatcher
       // runs this handler with the firebase-admin copy of the repository
       // root (Q8, as in handleCreateCustomer).
