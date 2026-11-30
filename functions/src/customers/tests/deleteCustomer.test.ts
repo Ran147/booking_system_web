@@ -340,7 +340,7 @@ describe("deleteCustomer", () => {
       });
     await customerReference().update({ userId: CUSTOMER_USER_ID });
 
-    await Promise.allSettled([
+    const [, bookingResult] = await Promise.allSettled([
       deleteAsOwner(),
       callCreateBooking(
         buildAuthenticatedCallableRequest(
@@ -360,9 +360,13 @@ describe("deleteCustomer", () => {
       ),
     ]);
 
+    // The booking always goes through: on the existing record, or on a new
+    // one when the delete won.
+    expect(bookingResult.status).toBe("fulfilled");
     const bookings = await businessReference()
       .collection(FIRESTORE_COLLECTION.BOOKINGS)
       .get();
+    expect(bookings.size).toBe(1);
     const customerIds = bookings.docs.map(
       (booking) => booking.data().customerId as string,
     );

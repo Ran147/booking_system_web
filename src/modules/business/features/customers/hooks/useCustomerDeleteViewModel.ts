@@ -51,13 +51,8 @@ export const useCustomerDeleteViewModel = (
   const [isOpen, setIsOpen] = useState(false);
   const [serverErrorKey, setServerErrorKey] = useState<Nullable<string>>(null);
 
-  const leaveToList = (message: string, isError: boolean): void => {
+  const leaveToList = (): void => {
     setIsOpen(false);
-    if (isError) {
-      toast.error(message);
-    } else {
-      toast.success(message);
-    }
     void navigate(CUSTOMER_LIST_PATH);
   };
 
@@ -65,11 +60,13 @@ export const useCustomerDeleteViewModel = (
     setServerErrorKey(null);
     try {
       await deleteMutation.mutateAsync({ businessId, customerId: customer.id });
-      leaveToList(t("business:customers.delete.success"), false);
+      toast.success(t("business:customers.delete.success"));
+      leaveToList();
     } catch (error) {
       const mutationError = error as DeleteCustomerMutationError;
       if (mutationError.messageKey === ERROR_MESSAGE_KEY.NOT_FOUND) {
-        leaveToList(t(`common:${ERROR_MESSAGE_KEY.NOT_FOUND}`), true);
+        toast.error(t(`common:${ERROR_MESSAGE_KEY.NOT_FOUND}`));
+        leaveToList();
         return;
       }
       setServerErrorKey(toServerErrorKey(mutationError));
