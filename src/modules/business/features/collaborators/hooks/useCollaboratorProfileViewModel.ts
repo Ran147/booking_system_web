@@ -74,6 +74,7 @@ export const useCollaboratorProfileViewModel =
       useState<CollaboratorInvitationLinkDialogState>({
         collaboratorName: STRING.EMPTY,
         invitationUrl: STRING.EMPTY,
+        emailSent: false,
         isOpen: false,
       });
     const [cooldownSecondsRemaining, setCooldownSecondsRemaining] = useState(0);
@@ -156,6 +157,7 @@ export const useCollaboratorProfileViewModel =
             invitationUrl: buildCollaboratorInvitationUrl(
               result.invitationToken,
             ),
+            emailSent: result.emailSent === true,
             isOpen: true,
           });
         }
@@ -195,6 +197,7 @@ export const useCollaboratorProfileViewModel =
         setInvitationLinkDialog({
           collaboratorName: STRING.EMPTY,
           invitationUrl: STRING.EMPTY,
+          emailSent: false,
           isOpen: false,
         });
       },

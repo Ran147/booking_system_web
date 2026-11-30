@@ -34,13 +34,21 @@ export const CollaboratorInvitationLinkDialog = ({
     <Modal
       isOpen={dialog.isOpen}
       onClose={onClose}
-      title={t("business:collaborators.invitationLink.title")}
+      title={
+        dialog.emailSent
+          ? t("business:collaborators.invitationLink.titleEmailSent")
+          : t("business:collaborators.invitationLink.title")
+      }
     >
       <div className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">
-          {t("business:collaborators.invitationLink.description", {
-            name: dialog.collaboratorName,
-          })}
+          {dialog.emailSent
+            ? t("business:collaborators.invitationLink.descriptionEmailSent", {
+                name: dialog.collaboratorName,
+              })
+            : t("business:collaborators.invitationLink.description", {
+                name: dialog.collaboratorName,
+              })}
         </p>
 
         <InputField

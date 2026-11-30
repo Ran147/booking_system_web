@@ -57,6 +57,7 @@ export const useCollaboratorFormViewModel = (): CollaboratorFormViewModel => {
     useState<CollaboratorInvitationLinkDialogState>({
       collaboratorName: STRING.EMPTY,
       invitationUrl: STRING.EMPTY,
+      emailSent: false,
       isOpen: false,
     });
 
@@ -170,6 +171,7 @@ export const useCollaboratorFormViewModel = (): CollaboratorFormViewModel => {
             invitationUrl: buildCollaboratorInvitationUrl(
               updateResult.invitationToken,
             ),
+            emailSent: updateResult.emailSent === true,
             isOpen: true,
           });
           return;
@@ -196,6 +198,7 @@ export const useCollaboratorFormViewModel = (): CollaboratorFormViewModel => {
           invitationUrl: buildCollaboratorInvitationUrl(
             registerResult.invitationToken,
           ),
+          emailSent: registerResult.emailSent === true,
           isOpen: true,
         });
         return;
@@ -237,6 +240,7 @@ export const useCollaboratorFormViewModel = (): CollaboratorFormViewModel => {
       setInvitationLinkDialog({
         collaboratorName: STRING.EMPTY,
         invitationUrl: STRING.EMPTY,
+        emailSent: false,
         isOpen: false,
       });
       const targetPath = pendingNavigationPath;
