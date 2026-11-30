@@ -10,6 +10,7 @@ import {
 import { I18N_NAMESPACE } from "@/constants";
 import { CustomerDuplicatePhoneAlert } from "./CustomerDuplicatePhoneAlert";
 import { CustomerFormFields } from "./CustomerFormFields";
+import { CUSTOMER_FORM_MODE } from "../constants";
 import type { CustomerFormViewModel } from "../models";
 
 interface CustomerFormProps {
@@ -29,10 +30,14 @@ export const CustomerForm = ({
     handleOpenDuplicateCustomer,
     handleSubmit,
     hasDuplicatePhone,
+    isEditing,
     isReadOnly,
     isSubmitting,
     serverErrorKey,
   } = viewModel;
+  const formMode = isEditing
+    ? CUSTOMER_FORM_MODE.EDIT
+    : CUSTOMER_FORM_MODE.CREATE;
 
   return (
     <Form {...form}>
@@ -52,6 +57,7 @@ export const CustomerForm = ({
         <CustomerFormFields
           form={form}
           isDisabled={isReadOnly || isSubmitting}
+          showEmail={isEditing}
         />
 
         <div className="flex flex-wrap justify-end gap-3">
@@ -65,8 +71,8 @@ export const CustomerForm = ({
           </Button>
           <Button disabled={isReadOnly} isLoading={isSubmitting} type="submit">
             {isSubmitting
-              ? t("business:customers.create.submittingLabel")
-              : t("business:customers.create.submitAction")}
+              ? t(`business:customers.${formMode}.submittingLabel`)
+              : t(`business:customers.${formMode}.submitAction`)}
           </Button>
         </div>
       </form>

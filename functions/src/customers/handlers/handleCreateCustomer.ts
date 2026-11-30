@@ -3,6 +3,7 @@ import { buildCustomerSearchFields } from "../../shared/buildCustomerSearchField
 import { BUSINESS_STATUS } from "../../shared/constants/BusinessStatus.constants.js";
 import { CUSTOMER_STATUS } from "../../shared/constants/CustomerStatus.constants.js";
 import { FIRESTORE_COLLECTION } from "../../shared/constants/FirestoreCollection.constants.js";
+import { isSamePhone } from "../../shared/isSamePhone.js";
 import type { CallableHandlerInput } from "../../shared/models/CallableHandler.model.js";
 import { parseCallablePayload } from "../../shared/parseCallablePayload.js";
 import { toPhoneDigits } from "../../shared/toPhoneDigits.js";
@@ -17,12 +18,6 @@ const CREATE_CUSTOMER_QUERY = Object.freeze({
   ARRAY_CONTAINS_ANY: "array-contains-any",
   SEARCH_PHONES_FIELD: "searchPhones",
 } as const);
-
-// The same number with or without its country code: one ends with the other
-// (spec KAN-88 D2). Both have at least PHONE_RULE.MIN_DIGITS digits.
-const isSamePhone = (existingDigits: string, newDigits: string): boolean =>
-  existingDigits.length > 0 &&
-  (existingDigits.endsWith(newDigits) || newDigits.endsWith(existingDigits));
 
 // `existingPhone` is how the existing customer's phone was written, so the
 // list can search it even when only one of the two has the country code

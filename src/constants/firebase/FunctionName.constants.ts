@@ -28,6 +28,7 @@ export const FUNCTION_NAME = Object.freeze({
   UPDATE_COLLABORATOR_PERMISSIONS: "updateCollaboratorPermissions",
   UPDATE_COLLABORATOR_STATUS: "updateCollaboratorStatus",
   UPDATE_CONFIRMATION_MODE: "updateConfirmationMode",
+  UPDATE_CUSTOMER: "updateCustomer",
   UPDATE_SERVICE: "updateService",
   UPDATE_SERVICE_COLLABORATORS: "updateServiceCollaborators",
   VALIDATE_COLLABORATOR_INVITATION: "validateCollaboratorInvitation",
