@@ -11,6 +11,7 @@ import type {
   UpdateCustomerErrorReason,
 } from "../constants";
 import type { CustomerFormValues } from "./CustomerForm.schema";
+import type { CustomerNoteValues } from "./CustomerNote.schema";
 import type { CustomerStatusNoteValues } from "./CustomerStatusNote.schema";
 
 /**
@@ -460,4 +461,95 @@ export interface CustomerEditViewModel extends CustomerFormViewModel {
   readonly isDetailError: boolean;
   readonly isDetailLoading: boolean;
   readonly isNotFound: boolean;
+}
+
+/**
+ * Nota interna nueva (KAN-92). El negocio sale de la sesion.
+ * @typedef {Object} AddCustomerNotePayload
+ * @property {string} businessId - Negocio de la sesion, nunca de la URL.
+ * @property {string} createdBy - `uid` de quien escribe; la regla lo exige.
+ * @property {string} customerId - Cliente del perfil.
+ * @property {string} text - Texto ya recortado, 1 a 1000 caracteres (AS-7).
+ */
+export interface AddCustomerNotePayload {
+  readonly businessId: string;
+  readonly createdBy: string;
+  readonly customerId: string;
+  readonly text: string;
+}
+
+/**
+ * Una nota interna guardada.
+ * @typedef {Object} CustomerNoteItem
+ * @property {Date} createdAt - Cuando se guardo.
+ * @property {string} id - Identificador de la nota.
+ * @property {string} text - Texto de la nota.
+ */
+export interface CustomerNoteItem {
+  readonly createdAt: Date;
+  readonly id: string;
+  readonly text: string;
+}
+
+/**
+ * @typedef {Object} CustomerNoteRow
+ * @property {string} formattedDate - Fecha y hora en la zona del negocio.
+ * @property {string} id - Identificador de la nota.
+ * @property {string} text - Texto de la nota.
+ */
+export interface CustomerNoteRow {
+  readonly formattedDate: string;
+  readonly id: string;
+  readonly text: string;
+}
+
+/**
+ * @typedef {Object} CustomerNotesQueryParams
+ * @property {string} businessId - Negocio de la sesion, nunca de la URL.
+ * @property {string} customerId - Cliente del perfil.
+ * @property {Nullable<PageCursor>} pageCursor - Ultima nota de la pagina anterior.
+ * @property {number} pageSize - Tamano de pagina (`PAGINATION`).
+ */
+export interface CustomerNotesQueryParams {
+  readonly businessId: string;
+  readonly customerId: string;
+  readonly pageCursor: Nullable<PageCursor>;
+  readonly pageSize: number;
+}
+
+/**
+ * Notas internas del perfil (KAN-92).
+ * @typedef {Object} CustomerNotesViewModel
+ * @property {UseFormReturn<CustomerNoteValues>} form - Formulario de la nota nueva.
+ * @property {() => void} handleNextPage - Pagina siguiente de notas.
+ * @property {() => void} handlePreviousPage - Pagina anterior de notas.
+ * @property {() => void} handleRetry - Vuelve a pedir las notas.
+ * @property {(event?: BaseSyntheticEvent) => Promise<void>} handleSubmit - Guarda la nota.
+ * @property {boolean} hasNextPage - Hay otra pagina de notas.
+ * @property {boolean} hasPreviousPage - Hay una pagina anterior.
+ * @property {boolean} isReadOnly - El negocio esta en solo lectura (KAN-49).
+ * @property {boolean} isSubmitting - La nota se esta guardando.
+ * @property {readonly CustomerNoteRow[]} noteRows - Notas de la pagina, la mas nueva primero.
+ * @property {ErrorMessageKey} notesErrorMessageKey - Clave de `common:errors.*` de la lista.
+ * @property {ViewState} notesViewState - Estado de la lista.
+ * @property {number} pageNumber - Pagina actual, desde 1.
+ * @property {Nullable<string>} serverErrorKey - Clave completa del error al guardar.
+ * @property {number} totalCount - Notas del cliente en total.
+ */
+export interface CustomerNotesViewModel {
+  readonly form: UseFormReturn<CustomerNoteValues>;
+  readonly handleNextPage: () => void;
+  readonly handlePreviousPage: () => void;
+  readonly handleRetry: () => void;
+  readonly handleSubmit: (event?: BaseSyntheticEvent) => Promise<void>;
+  readonly hasNextPage: boolean;
+  readonly hasPreviousPage: boolean;
+  readonly isReadOnly: boolean;
+  readonly isSubmitting: boolean;
+  readonly noteRows: readonly CustomerNoteRow[];
+  readonly notesErrorMessageKey: ErrorMessageKey;
+  readonly notesViewState: ViewState;
+  readonly pageNumber: number;
+  readonly serverErrorKey: Nullable<string>;
+  readonly totalCount: number;
 }

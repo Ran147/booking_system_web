@@ -11,6 +11,7 @@ import { ERROR_MESSAGE_KEY, I18N_NAMESPACE } from "@/constants";
 import {
   CustomerBookingHistory,
   CustomerDeleteAction,
+  CustomerNotes,
   CustomerProfileActions,
   CustomerProfileDetails,
 } from "../components";
@@ -72,6 +73,7 @@ export const CustomerProfilePage = (): ReactElement => {
         {customer && (
           <>
             <CustomerProfileDetails customer={customer} />
+            <CustomerNotes customerId={customer.id} />
             <CustomerBookingHistory viewModel={viewModel} />
           </>
         )}

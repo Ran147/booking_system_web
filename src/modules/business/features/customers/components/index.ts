@@ -10,5 +10,8 @@ export * from "./CustomerListContent";
 export * from "./CustomerListTable";
 export * from "./CustomerListToolbar";
 export * from "./CustomerMetricsCards";
+export * from "./CustomerNoteForm";
+export * from "./CustomerNoteList";
+export * from "./CustomerNotes";
 export * from "./CustomerProfileActions";
 export * from "./CustomerProfileDetails";

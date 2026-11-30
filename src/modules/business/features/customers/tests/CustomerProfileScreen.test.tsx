@@ -44,6 +44,12 @@ vi.mock("../api/fetchCustomerBookingsPage", () => ({
 vi.mock("../api/fetchCustomerMetrics", () => ({
   fetchCustomerMetrics: vi.fn(),
 }));
+// The notes have their own tests (CustomerNotesScreen.test.tsx).
+vi.mock("../api/fetchCustomerNotesPage", () => ({
+  fetchCustomerNotesPage: vi.fn(() =>
+    Promise.resolve({ items: [], nextCursor: null, totalCount: 0 }),
+  ),
+}));
 vi.mock("@/modules/business/layout/api/fetchBusinessGate", () => ({
   fetchBusinessGate: vi.fn(),
 }));
