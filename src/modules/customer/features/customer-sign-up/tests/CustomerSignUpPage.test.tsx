@@ -7,6 +7,7 @@ import {
   ROUTE_PATH,
   type ValidationMessageKey,
 } from "@/constants";
+import { PASSWORD_RULE_ID } from "@/domain";
 import { GuestOnly, type Session } from "@/modules/auth";
 import { callFunction } from "@/services/firebase/callFunction";
 import { renderRoutesWithProviders } from "@/test-utils/renderRoutesWithProviders";
@@ -187,7 +188,7 @@ describe("CustomerSignUpPage (KAN-123)", () => {
     expect(await findValidationMessage("phoneInvalid")).toBeInTheDocument();
   });
 
-  it("AC-KAN-124-02 (field rule): a weak password shows passwordTooWeak and creates nothing", async () => {
+  it("AC-KAN-124-02: a weak password shows passwordTooWeak and creates nothing", async () => {
     const signUpPage = renderSignUpPage();
     await signUpPage.findTitle();
     await signUpPage.typeInto("fullName", "Ana Pérez");
@@ -303,6 +304,75 @@ describe("CustomerSignUpPage (KAN-123)", () => {
         name: testI18n.t("customer:signUp.title"),
       }),
     ).toBeNull();
+  });
+});
+
+describe("CustomerSignUpPage password strength (KAN-124)", () => {
+  beforeEach(() => {
+    answerSignUpWith(VERIFICATION_EMAIL_STATUS.SENT);
+  });
+
+  afterEach(() => {
+    vi.mocked(callFunction).mockReset();
+  });
+
+  it("AC-KAN-124-04: an empty password shows every rule as not met and no error", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+
+    expect(signUpPage.getStrengthStatus()).toHaveTextContent(
+      testI18n.t("common:auth.password.strengthEmpty"),
+    );
+    for (const ruleId of Object.values(PASSWORD_RULE_ID)) {
+      expect(signUpPage.getPasswordRule(ruleId)).toHaveTextContent(
+        testI18n.t("common:auth.password.ruleMissing"),
+      );
+    }
+    expect(
+      screen.queryByText(testI18n.t("validation:passwordTooWeak")),
+    ).not.toBeInTheDocument();
+  });
+
+  it("AC-KAN-124-01: the meter marks each rule and the level while typing", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+
+    await signUpPage.typeInto("password", "reserva2026");
+
+    expect(signUpPage.getStrengthStatus()).toHaveTextContent(
+      testI18n.t("common:auth.password.strength.medium"),
+    );
+    expect(
+      signUpPage.getPasswordRule(PASSWORD_RULE_ID.LOWERCASE),
+    ).toHaveTextContent(testI18n.t("common:auth.password.ruleMet"));
+    expect(
+      signUpPage.getPasswordRule(PASSWORD_RULE_ID.DIGIT),
+    ).toHaveTextContent(testI18n.t("common:auth.password.ruleMet"));
+    expect(
+      signUpPage.getPasswordRule(PASSWORD_RULE_ID.UPPERCASE),
+    ).toHaveTextContent(testI18n.t("common:auth.password.ruleMissing"));
+    expect(
+      signUpPage.getPasswordRule(PASSWORD_RULE_ID.SYMBOL),
+    ).toHaveTextContent(testI18n.t("common:auth.password.ruleMissing"));
+  });
+
+  it("AC-KAN-124-03: a password that meets every rule of the meter is accepted", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await fillValidForm(signUpPage);
+
+    for (const ruleId of Object.values(PASSWORD_RULE_ID)) {
+      expect(signUpPage.getPasswordRule(ruleId)).toHaveTextContent(
+        testI18n.t("common:auth.password.ruleMet"),
+      );
+    }
+
+    await signUpPage.clickSubmit();
+
+    expect(callFunction).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByText(testI18n.t("validation:passwordTooWeak")),
+    ).not.toBeInTheDocument();
   });
 });
 
