@@ -198,8 +198,11 @@
     "subtitle": "Crea tu cuenta para reservar y gestionar tus citas.",
     "title": "Crear cuenta",
     "verification": {
+      "pending": "Tu correo todavía no está verificado. Revisa tu bandeja de entrada o pide otro correo.",
+      "resendAction": "Reenviar correo",
       "sendFailed": "Tu cuenta se creó, pero no pudimos enviarte el correo de verificación. Inicia sesión para pedir uno nuevo.",
-      "sent": "Te enviamos un correo para verificar tu cuenta. Revisa tu bandeja de entrada."
+      "sent": "Te enviamos un correo para verificar tu cuenta. Revisa tu bandeja de entrada.",
+      "tooManyRequests": "Pediste varios correos seguidos. Espera unos minutos antes de intentarlo de nuevo."
     }
   },
   "businessHome": {

@@ -10,6 +10,7 @@ export interface CustomerListScreenPageObject {
   readonly clickNextPage: () => Promise<void>;
   readonly clickPreviousPage: () => Promise<void>;
   readonly clickRetry: () => Promise<void>;
+  readonly findCreateButton: () => Promise<HTMLElement>;
   readonly findEmptyState: () => Promise<HTMLElement>;
   readonly findErrorMessage: (
     messageKey: ErrorMessageKey,
@@ -45,6 +46,10 @@ export const createCustomerListScreen = (): CustomerListScreenPageObject => {
       clickButton(testI18n.t("common:pagination.previousAction")),
     clickRetry: () =>
       clickButton(testI18n.t("business:customers.list.retryAction")),
+    findCreateButton: () =>
+      screen.findByRole("button", {
+        name: testI18n.t("business:customers.list.createAction"),
+      }),
     findEmptyState: () =>
       screen.findByText(testI18n.t("business:customers.list.empty")),
     findErrorMessage: (messageKey: ErrorMessageKey) =>

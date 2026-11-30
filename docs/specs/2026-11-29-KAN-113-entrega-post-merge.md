@@ -1,6 +1,9 @@
 # KAN-113 - Entrega del catalogo publico sobre develop actual
 
-Base: fa69a5b85e84f13f6f095263d1f1af548625456e. Los candidatos anteriores y sus
+Base inicial: fa69a5b85e84f13f6f095263d1f1af548625456e.
+Base de integracion actual: b09939f7208dd10722e090b4a5bc37d5346db7fb.
+Tras validar la base inicial se integro el avance concurrente de develop
+(KAN-88, KAN-124 y KAN-126) sin conflictos y se repitieron los controles. Los candidatos anteriores y sus
 merges pendientes permanecen intactos. Se recupera la implementacion aprobada
 KAN-113-final-preparation-20261125, sin crear otra implementacion ni otra demo.
 La SPEC canonica ya contiene AC-KAN-113-01 a 05 y sigue Draft para code review.
@@ -59,3 +62,7 @@ La SPEC precede a esta recuperacion y su ratificacion queda para code review;
 el flujo actual no exige un PR documental separado. Solo crear commits locales
 documental/funcional si pasan todos los controles exigidos. No push, PR,
 despliegues, semillas destructivas ni operaciones productivas.
+
+## Avance remoto posterior no integrado
+
+La comprobacion final encontro origin/develop en 30cfe957531cb9b8598fba63f8f9a07d5463a06e (KAN-90, KAN-125 y KAN-127), posterior a la base probada b09939f7208dd10722e090b4a5bc37d5346db7fb. No se integra otro avance ni se completa el merge propio mientras Functions falle. Esta evidencia NO valida el ultimo HEAD remoto. KAN-90 agrega dos indices bookings y currency opcional a BusinessGate (mismo campo del negocio, sin default); deben preservarse al sincronizar. Conciliar tambien locales y nuevas restricciones Rules del ultimo develop, sin sobrescribirlos con la preparacion. El candidato no esta listo para PR contra ese ultimo HEAD.

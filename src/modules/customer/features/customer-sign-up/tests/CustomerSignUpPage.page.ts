@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ARIA_ROLE } from "@/constants";
+import { PASSWORD_RULE, type PasswordRuleId } from "@/domain";
 import { testI18n } from "@/test-utils/testI18n";
 
 // The first render of a test run can be slow (i18n and the router load).
@@ -13,6 +14,11 @@ const FIELD_LABEL_KEY = Object.freeze({
   phone: "customer:signUp.form.phoneLabel",
 } as const);
 
+const REGEXP_SPECIAL_CHARACTERS = /[.*+?^${}()|[\]\\]/g;
+
+const escapeRegExp = (text: string): string =>
+  text.replace(REGEXP_SPECIAL_CHARACTERS, "\\$&");
+
 export type CustomerSignUpField = keyof typeof FIELD_LABEL_KEY;
 
 export interface CustomerSignUpPageObject {
@@ -21,7 +27,9 @@ export interface CustomerSignUpPageObject {
   readonly doubleClickSubmit: () => Promise<void>;
   readonly findTitle: () => Promise<HTMLElement>;
   readonly getField: (field: CustomerSignUpField) => HTMLElement;
+  readonly getPasswordRule: (ruleId: PasswordRuleId) => HTMLElement;
   readonly getRecaptcha: () => HTMLElement;
+  readonly getStrengthStatus: () => HTMLElement;
   readonly getSubmitButton: () => HTMLElement;
   readonly solveRecaptcha: () => Promise<void>;
   readonly typeInto: (
@@ -63,7 +71,19 @@ export const createCustomerSignUpPage = (): CustomerSignUpPageObject => {
         { timeout: PAGE_TIMEOUT_MS },
       ),
     getField,
+    // Each rule of the strength meter, read with its met / missing mark.
+    getPasswordRule: (ruleId: PasswordRuleId): HTMLElement =>
+      screen.getByText(
+        new RegExp(
+          escapeRegExp(
+            testI18n.t(`common:auth.password.rules.${ruleId}`, {
+              count: PASSWORD_RULE.MIN_LENGTH,
+            }),
+          ),
+        ),
+      ),
     getRecaptcha,
+    getStrengthStatus: (): HTMLElement => screen.getByRole(ARIA_ROLE.STATUS),
     getSubmitButton,
     solveRecaptcha: async (): Promise<void> => {
       await user.click(getRecaptcha());

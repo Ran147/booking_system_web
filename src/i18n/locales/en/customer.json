@@ -198,8 +198,11 @@
     "subtitle": "Create your account to book and manage your appointments.",
     "title": "Create account",
     "verification": {
+      "pending": "Your email is not verified yet. Check your inbox or request another email.",
+      "resendAction": "Resend email",
       "sendFailed": "Your account was created, but we could not send the verification email. Sign in to request a new one.",
-      "sent": "We sent you an email to verify your account. Check your inbox."
+      "sent": "We sent you an email to verify your account. Check your inbox.",
+      "tooManyRequests": "You requested several emails in a row. Wait a few minutes before trying again."
     }
   },
   "businessHome": {
