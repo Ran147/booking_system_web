@@ -265,8 +265,8 @@ export interface CustomerMetrics {
  * @property {boolean} hasPreviousBookingsPage - Hay una pagina anterior.
  * @property {boolean} isDetailError - Fallo la carga del cliente.
  * @property {boolean} isDetailLoading - El cliente esta cargando.
- * @property {boolean} isReadOnly - El negocio esta en solo lectura: no se edita.
  * @property {boolean} isNotFound - El cliente no existe en este negocio.
+ * @property {boolean} isReadOnly - El negocio esta en solo lectura: no se edita.
  * @property {Nullable<string>} lastVisitLabel - Ultima visita ya formateada, o `null`.
  * @property {Nullable<CustomerMetrics>} metrics - Numeros clave, cuando cargaron.
  */
@@ -288,8 +288,8 @@ export interface CustomerProfileViewModel {
   readonly hasPreviousBookingsPage: boolean;
   readonly isDetailError: boolean;
   readonly isDetailLoading: boolean;
-  readonly isReadOnly: boolean;
   readonly isNotFound: boolean;
+  readonly isReadOnly: boolean;
   readonly lastVisitLabel: Nullable<string>;
   readonly metrics: Nullable<CustomerMetrics>;
 }

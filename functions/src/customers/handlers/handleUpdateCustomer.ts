@@ -14,7 +14,9 @@ import {
 import type { UpdateCustomerResponse } from "../models/UpdateCustomer.mutation.js";
 import { updateCustomerPayloadSchema } from "../models/UpdateCustomer.schema.js";
 
-const ARRAY_CONTAINS_ANY = "array-contains-any";
+const UPDATE_CUSTOMER_QUERY = Object.freeze({
+  ARRAY_CONTAINS_ANY: "array-contains-any",
+} as const);
 
 const duplicatePhone = (
   existingCustomerId: string,
@@ -119,7 +121,7 @@ export const handleUpdateCustomer = async ({
           transaction.get(
             customersCollection.where(
               UPDATE_CUSTOMER_FIELD.SEARCH_PHONES,
-              ARRAY_CONTAINS_ANY,
+              UPDATE_CUSTOMER_QUERY.ARRAY_CONTAINS_ANY,
               [...searchFields.searchPhones],
             ),
           ),

@@ -114,8 +114,8 @@ export const useCustomerProfileViewModel = (): CustomerProfileViewModel => {
     hasPreviousBookingsPage: pagination.hasPreviousPage,
     isDetailError: detailQuery.isError,
     isDetailLoading: detailQuery.isPending,
-    isReadOnly,
     isNotFound: detailQuery.isSuccess && !isCustomerFound,
+    isReadOnly,
     lastVisitLabel: lastVisitAt
       ? formatDateTime(lastVisitAt, timeZone, language)
       : null,
