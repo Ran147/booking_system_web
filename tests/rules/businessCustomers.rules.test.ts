@@ -160,15 +160,17 @@ describe("firestore.rules: business customers (KAN-89, KAN-88, KAN-90)", () => {
     await assertFails(ownerFirestore.doc(NEW_CUSTOMER_PATH).set(CUSTOMER_DATA));
   });
 
-  it("still lets the owner of an active business edit and delete a customer", async () => {
+  it("lets the owner delete a customer, but not edit it directly (KAN-91)", async () => {
     const ownerFirestore = signInAsOwner(
       "owner-active",
       "business-active",
     ).firestore();
 
-    await assertSucceeds(
+    // Only updateCustomer edits, keeping the phone unique.
+    await assertFails(
       ownerFirestore.doc(ACTIVE_CUSTOMER_PATH).update({ fullName: "Ana P." }),
     );
+    await assertSucceeds(ownerFirestore.doc(ACTIVE_CUSTOMER_PATH).get());
     await assertSucceeds(ownerFirestore.doc(ACTIVE_CUSTOMER_PATH).delete());
   });
 

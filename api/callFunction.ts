@@ -15,6 +15,7 @@ import { handlePayPlanCheckout } from "../functions/src/billing/handlers/handleP
 import { handleCreateBooking } from "../functions/src/bookings/handlers/handleCreateBooking.js";
 import { handleGetAvailability } from "../functions/src/bookings/handlers/handleGetAvailability.js";
 import { handleCreateCustomer } from "../functions/src/customers/handlers/handleCreateCustomer.js";
+import { handleUpdateCustomer } from "../functions/src/customers/handlers/handleUpdateCustomer.js";
 import { CallableFailure } from "../functions/src/shared/CallableFailure.js";
 import type { Nullable } from "../src/types/Nullable";
 
@@ -63,6 +64,7 @@ const FUNCTION_NAME = Object.freeze({
   UPDATE_BOOKING_STATUS: "updateBookingStatus",
   UPDATE_BUSINESS_HOURS: "updateBusinessHours",
   UPDATE_CONFIRMATION_MODE: "updateConfirmationMode",
+  UPDATE_CUSTOMER: "updateCustomer",
   UPDATE_SERVICE: "updateService",
   UPDATE_SERVICE_COLLABORATORS: "updateServiceCollaborators",
   VALIDATE_SIGN_UP_LINK: "validateSignUpLink",
@@ -827,6 +829,17 @@ const checkCallerAccess = async (
     return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
   }
 
+  // Editing a customer needs the same permission as creating one (KAN-91).
+  if (functionName === FUNCTION_NAME.UPDATE_CUSTOMER) {
+    const isAllowed = await hasCollaboratorPermission(
+      firestore,
+      caller,
+      businessId,
+      COLLABORATOR_PERMISSION.MANAGE_CUSTOMERS,
+    );
+    return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
+  }
+
   if (functionName === FUNCTION_NAME.CREATE_BOOKING) {
     const isStaff = await hasCollaboratorPermission(
       firestore,
@@ -1466,6 +1479,22 @@ export default async function handler(
     if (functionName === FUNCTION_NAME.CREATE_CUSTOMER) {
       await runSharedHandler(response, () =>
         handleCreateCustomer({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // edits a customer with the same handler as the callable (KAN-91).
+    if (functionName === FUNCTION_NAME.UPDATE_CUSTOMER) {
+      await runSharedHandler(response, () =>
+        handleUpdateCustomer({
           caller: caller
             ? { role: caller.claims.role, uid: caller.userId }
             : null,
