@@ -249,6 +249,21 @@
       "success": "Cliente actualizado.",
       "title": "Editar cliente"
     },
+    "invite": {
+      "action": "Invitar a crear cuenta",
+      "alreadyRegisteredError": "Este cliente ya tiene una cuenta. No hace falta invitarlo.",
+      "blockedError": "Este cliente está bloqueado y no se puede invitar.",
+      "confirmAction": "Enviar invitación",
+      "description": "Le enviaremos a {{email}} un enlace para crear su cuenta en tu negocio. El enlace vence en 7 días y solo sirve una vez.",
+      "editAction": "Editar cliente",
+      "emailRequiredError": "Este cliente no tiene correo. Edita sus datos y agrega un correo para poder invitarlo.",
+      "lastSent": "Última invitación enviada: {{date}}",
+      "notInvited": "Este cliente no tiene cuenta. Puedes invitarlo a crear una para que reserve por su cuenta.",
+      "sectionLabel": "Invitación a crear cuenta",
+      "sent": "Invitación enviada a {{email}}.",
+      "title": "Invitar a crear cuenta",
+      "tooSoonError": "Ya se envió una invitación hace poco. Puedes enviar otra desde el {{date}}."
+    },
     "list": {
       "clearFiltersAction": "Limpiar filtros",
       "createAction": "Registrar cliente",

@@ -14,6 +14,7 @@ export interface CustomerNotesScreenPageObject {
   readonly findNotesEmpty: () => Promise<HTMLElement>;
   readonly findNotesSection: () => Promise<HTMLElement>;
   readonly findText: (text: string) => Promise<HTMLElement>;
+  readonly findTextInNotes: (text: string) => Promise<HTMLElement>;
   readonly getNoteField: () => HTMLElement;
   readonly getSaveButton: () => HTMLElement;
   readonly queryText: (text: string) => Nullable<HTMLElement>;
@@ -57,6 +58,10 @@ export const createCustomerNotesScreen = (): CustomerNotesScreenPageObject => {
       screen.findByText(testI18n.t("business:customers.notes.empty")),
     findNotesSection,
     findText: (text: string) => screen.findByText(text),
+    // Inside the notes section: other profile sections (KAN-97) may show the
+    // same read-only notice.
+    findTextInNotes: async (text: string): Promise<HTMLElement> =>
+      within(await findNotesSection()).findByText(text),
     getNoteField,
     getSaveButton: () =>
       screen.getByRole(ARIA_ROLE.BUTTON, {

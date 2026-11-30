@@ -183,7 +183,7 @@ describe("CustomerProfilePage internal notes (KAN-92)", () => {
     const notes = renderProfile();
 
     expect(
-      await notes.findText(testI18n.t("business:errors.readOnly")),
+      await notes.findTextInNotes(testI18n.t("business:errors.readOnly")),
     ).toBeInTheDocument();
     expect(notes.getSaveButton()).toBeDisabled();
     expect(notes.getNoteField()).toBeDisabled();
