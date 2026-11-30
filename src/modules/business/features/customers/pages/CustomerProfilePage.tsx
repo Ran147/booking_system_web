@@ -8,7 +8,11 @@ import {
   Spinner,
 } from "@/components/common";
 import { ERROR_MESSAGE_KEY, I18N_NAMESPACE } from "@/constants";
-import { CustomerBookingHistory, CustomerProfileDetails } from "../components";
+import {
+  CustomerBookingHistory,
+  CustomerNotes,
+  CustomerProfileDetails,
+} from "../components";
 import { useCustomerProfileViewModel } from "../hooks";
 
 export const CustomerProfilePage = (): ReactElement => {
@@ -55,6 +59,7 @@ export const CustomerProfilePage = (): ReactElement => {
         {customer && (
           <>
             <CustomerProfileDetails customer={customer} />
+            <CustomerNotes customerId={customer.id} />
             <CustomerBookingHistory viewModel={viewModel} />
           </>
         )}

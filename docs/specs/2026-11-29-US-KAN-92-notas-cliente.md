@@ -7,7 +7,7 @@
 | Fecha | 2026-11-29 |
 | Estado | Borrador para revisión |
 | SPEC de la feature | `src/modules/business/features/customers/specs/SPEC.md` (AC-KAN-92-01 … AC-KAN-92-05, AS-5, AS-7) |
-| Depende de | #114 (KAN-90: la página del perfil, donde van las notas). El código se escribe cuando esté en `develop`. Ninguna pregunta abierta la bloquea |
+| Depende de | #114 (KAN-90: la página del perfil), ya en `develop`. Ninguna pregunta abierta la bloquea |
 
 ---
 
@@ -45,10 +45,10 @@ El orden `createdAt desc` usa el índice de un solo campo que Firestore crea sol
 
 A diferencia de bloquear (KAN-93), aquí no hay nada que solo el servidor pueda comprobar: es crear un documento nuevo, sin leer otros. Las reglas validan todo, y es el mismo patrón que servicios y perfil del negocio (`addDoc` / `updateDoc` desde `api/`).
 
-Regla nueva, dentro de `match /customers/{customerId}`:
+Regla nueva, junto a `customerPhones` como `match /customers/{customerId}/notes/{noteId}` (así no se cruza con el cambio de `update` de KAN-93):
 
 ```
-match /notes/{noteId} {
+match /customers/{customerId}/notes/{noteId} {
   allow read: if ownsBusiness(businessId)
     || collaboratorCan(businessId, 'manage_customers');
   allow create: if (ownsBusiness(businessId)
@@ -100,8 +100,8 @@ match /notes/{noteId} {
 
 | Archivo | Cubre |
 | --- | --- |
-| `customers/tests/CustomerProfileScreen.test.tsx` + Page Object | AC-KAN-92-01, 03, 04, 05 (con `api/` simulada) |
-| `customers/tests/customerNotesData.test.ts` | Orden, cursor, datos que escribe `addCustomerNote` |
+| `customers/tests/CustomerNotesScreen.test.tsx` + `CustomerNotesScreen.page.ts` | AC-KAN-92-01, 03, 04, 05, vacío y error de carga (con `api/` simulada). Archivo propio para no chocar con las pruebas del perfil que toca KAN-93 |
+| `customers/tests/customerNotesData.test.ts` | Orden, cursor, total, datos que escribe `addCustomerNote`, esquema (vacío y > 1000, que el campo no deja escribir) |
 | `tests/rules/businessCustomerNotes.rules.test.ts` | AC-KAN-92-02 y §3.2: dueño y colaborador con permiso leen y crean; sin permiso, cliente u otro negocio no; texto vacío, largo, campos de más, `createdAt` o `createdBy` falsos → rechazo; negocio inactivo → rechazo; nadie edita ni borra |
 
 ## 5. Decisiones para revisar
@@ -111,7 +111,7 @@ match /notes/{noteId} {
 | D1 | Escribir desde el navegador con reglas, sin función del servidor | Crear una nota no depende de otros documentos; las reglas validan todo y es el patrón de servicios y perfil del negocio |
 | D2 | Error de red: se prueba simulando el rechazo de `addDoc` con `unavailable`, como en servicios | Sin persistencia local, el SDK reintenta mientras la conexión cae un momento; si la escritura se rechaza, el texto se conserva |
 | D3 | `createdBy` en cada nota | Saber quién escribió cada nota; no cambia ningún criterio y la regla lo vuelve confiable |
-| D4 | Lista paginada en el servidor | Un cliente frecuente puede tener muchas notas; igual que el historial de reservas (KAN-90) |
+| D4 | Lista paginada en el servidor, total con `getCountFromServer` | Un cliente frecuente puede tener muchas notas; igual que el historial de reservas (KAN-90). En el plan gratuito (Spark) cada página cuesta 20 lecturas más 1 por el conteo, y guardar una nota es 1 escritura más las lecturas de la regla (negocio, colaborador si aplica y cliente) |
 
 ## 6. División en PRs
 

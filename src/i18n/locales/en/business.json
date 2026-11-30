@@ -237,6 +237,14 @@
       },
       "title": "Customers"
     },
+    "notes": {
+      "description": "Only your team sees them. The customer never will.",
+      "empty": "There are no notes about this customer yet.",
+      "saveAction": "Save note",
+      "saved": "Note saved.",
+      "textLabel": "New note",
+      "title": "Internal notes"
+    },
     "profile": {
       "backAction": "Back to customers",
       "emailLabel": "Email",
