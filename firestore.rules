@@ -189,7 +189,9 @@ service cloud.firestore {
         // unique and the search fields in sync (KAN-91), and blocking needs a
         // reason through changeCustomerStatus (KAN-93, D5).
         allow update: if false;
-        allow delete: if ownsBusiness(businessId) && businessIsWritable(businessId);
+        // Only deleteCustomer deletes a customer: it checks there are no
+        // bookings first (KAN-95).
+        allow delete: if false;
       }
 
       // Phone locks of createCustomer (KAN-88): only the server reads and

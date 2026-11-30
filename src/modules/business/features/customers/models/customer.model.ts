@@ -7,6 +7,7 @@ import type {
   ChangeCustomerStatusErrorReason,
   CreateCustomerErrorReason,
   CustomerSearchField,
+  DeleteCustomerErrorReason,
   UpdateCustomerErrorReason,
 } from "../constants";
 import type { CustomerFormValues } from "./CustomerForm.schema";
@@ -357,6 +358,25 @@ export interface CustomerBlockViewModel {
 }
 
 /**
+ * Borrar un cliente sin reservas (KAN-95). El negocio sale de la sesion.
+ * @typedef {Object} DeleteCustomerPayload
+ * @property {string} businessId - Negocio de la sesion, nunca de la URL.
+ * @property {string} customerId - Cliente del perfil.
+ */
+export interface DeleteCustomerPayload {
+  readonly businessId: string;
+  readonly customerId: string;
+}
+
+/**
+ * @typedef {Object} DeleteCustomerResponse
+ * @property {string} customerId - Cliente borrado.
+ */
+export interface DeleteCustomerResponse {
+  readonly customerId: string;
+}
+
+/**
  * Datos nuevos de un cliente (KAN-91). Se manda el registro completo.
  * @typedef {Object} UpdateCustomerPayload
  * @property {string} businessId - Negocio de la sesion, nunca de la URL.
@@ -379,6 +399,35 @@ export interface UpdateCustomerPayload {
  */
 export interface UpdateCustomerResponse {
   readonly customerId: string;
+}
+
+/**
+ * @typedef {Object} DeleteCustomerMutationError
+ * @property {Nullable<DeleteCustomerErrorReason>} reason - `businessReadOnly` o `hasBookings`.
+ */
+export interface DeleteCustomerMutationError extends MutationError {
+  readonly reason: Nullable<DeleteCustomerErrorReason>;
+}
+
+/**
+ * Accion "Eliminar" del perfil (KAN-95).
+ * @typedef {Object} CustomerDeleteViewModel
+ * @property {() => void} handleClose - Cierra el dialogo sin borrar (AC-KAN-95-06).
+ * @property {() => void} handleConfirm - Borra el cliente.
+ * @property {() => void} handleOpen - Abre el dialogo de confirmacion.
+ * @property {boolean} isDeleting - El borrado esta en curso.
+ * @property {boolean} isOpen - El dialogo esta abierto.
+ * @property {boolean} isReadOnly - El negocio esta en solo lectura (KAN-49).
+ * @property {Nullable<string>} serverErrorKey - Clave completa del error del servidor.
+ */
+export interface CustomerDeleteViewModel {
+  readonly handleClose: () => void;
+  readonly handleConfirm: () => void;
+  readonly handleOpen: () => void;
+  readonly isDeleting: boolean;
+  readonly isOpen: boolean;
+  readonly isReadOnly: boolean;
+  readonly serverErrorKey: Nullable<string>;
 }
 
 /**

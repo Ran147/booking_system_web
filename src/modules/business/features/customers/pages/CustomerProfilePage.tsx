@@ -10,6 +10,7 @@ import {
 import { ERROR_MESSAGE_KEY, I18N_NAMESPACE } from "@/constants";
 import {
   CustomerBookingHistory,
+  CustomerDeleteAction,
   CustomerProfileActions,
   CustomerProfileDetails,
 } from "../components";
@@ -39,6 +40,7 @@ export const CustomerProfilePage = (): ReactElement => {
         </Button>
       )}
       {customer && <CustomerProfileActions customer={customer} />}
+      {customer && <CustomerDeleteAction customer={customer} />}
       <Button
         onClick={handleBackClick}
         type="button"
