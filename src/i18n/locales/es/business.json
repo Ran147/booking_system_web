@@ -218,6 +218,18 @@
       "success": "Cliente registrado.",
       "title": "Registrar cliente"
     },
+    "edit": {
+      "accountNotice": "Este cliente tiene cuenta. Solo cambian los datos que ve tu negocio; su cuenta no se toca.",
+      "action": "Editar",
+      "anonymizedError": "Este cliente fue anonimizado y ya no se puede editar.",
+      "description": "Corrige el nombre o el teléfono, o agrega su correo.",
+      "emailLabel": "Correo (opcional)",
+      "emailPlaceholder": "ana@correo.com",
+      "submitAction": "Guardar cambios",
+      "submittingLabel": "Guardando…",
+      "success": "Cliente actualizado.",
+      "title": "Editar cliente"
+    },
     "list": {
       "clearFiltersAction": "Limpiar filtros",
       "createAction": "Registrar cliente",

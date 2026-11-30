@@ -7,7 +7,7 @@
 | Fecha | 2026-11-29 |
 | Estado | Borrador para revisión |
 | SPEC de la feature | `src/modules/business/features/customers/specs/SPEC.md` (AC-KAN-91-01 … AC-KAN-91-06, AS-1, AS-2, AS-6) |
-| Depende de | #113 (KAN-88: formulario, `createCustomer`, bloqueo `customerPhones`, `assertHasBusinessPermission`) y #114 (KAN-90: la página del perfil, donde va la acción). El código se escribe cuando los dos estén en `develop`. Ninguna pregunta abierta la bloquea |
+| Depende de | #113 (KAN-88) y #114 (KAN-90), ya en `develop`. Ninguna pregunta abierta la bloquea |
 
 ---
 
@@ -92,11 +92,11 @@ Pruebas en `tests/rules/businessCustomers.rules.test.ts`: el dueño ya no puede 
 
 | Archivo | Qué hace |
 | --- | --- |
-| `pages/CustomerFormPage.tsx` (de KAN-88) | Sirve para crear y editar. Con `:customerId` en la ruta, carga el cliente y muestra "Editar cliente" |
-| `hooks/useCustomerFormViewModel.ts` (de KAN-88) | Modo editar: valores iniciales del cliente (`useCustomerDetailQuery`, de KAN-90), envío a `updateCustomer` y vuelta al perfil. Mientras carga, `Spinner`; si no existe, `common:errors.notFound` |
+| `pages/CustomerEditPage.tsx` (nueva) | Carga el cliente y muestra el mismo `CustomerForm` de KAN-88 en modo editar: "Editar cliente", aviso de cuenta, solo lectura, no encontrado y anonimizado (**D5**) |
+| `hooks/useCustomerEditViewModel.ts` (nuevo) | Valores iniciales del cliente (`useCustomerDetailQuery`, de KAN-90, con `values` + `keepDirtyValues`), envío a `updateCustomer` y vuelta al perfil. Mientras carga, `Spinner`; si no existe, `common:errors.notFound`. `useCustomerFormViewModel` de KAN-88 solo suma `isEditing: false` |
 | `components/CustomerFormFields.tsx` (de KAN-88) | Agrega `InputField` de correo, opcional, solo en modo editar |
 | `models/CustomerForm.schema.ts` (de KAN-88) | `customerEditFormSchema` = el de crear + `email` opcional: vacío se guarda como `null`; si tiene texto, `emailFieldSchema` de `@/modules/auth` (`validation:emailInvalid`) |
-| `components/CustomerProfileActions.tsx` | Botón "Editar". No aparece si el cliente está anonimizado (AC-KAN-91-06); deshabilitado en solo lectura. Si KAN-93 o KAN-95 ya crearon este archivo, se le agrega el botón |
+| `pages/CustomerProfilePage.tsx` + `useCustomerProfileViewModel.ts` | Botón "Editar" (`canEdit`, `handleEditClick`, `isReadOnly`). No aparece si el cliente está anonimizado (AC-KAN-91-06); deshabilitado en solo lectura. `CustomerDetail.isAnonymized` sale de `anonymizedAt` y es opcional, así los PRs en revisión que arman `CustomerDetail` en sus pruebas siguen compilando |
 | `api/updateCustomer.ts`, `api/useUpdateCustomerMutation.ts`, `api/mapUpdateCustomerError.ts` | Llamada por `FUNCTION_NAME.UPDATE_CUSTOMER`. Al terminar invalida `customerQueryKeys.all(businessId)` (perfil y listado) |
 
 **Ruta:** `ROUTE_PATH.BUSINESS.CUSTOMER_EDIT` (`customers/:customerId/edit`) en `business.routes.tsx`, con el mismo permiso que el listado.
@@ -120,8 +120,7 @@ Pruebas en `tests/rules/businessCustomers.rules.test.ts`: el dueño ya no puede 
 | Archivo | Cubre |
 | --- | --- |
 | `functions/src/customers/tests/updateCustomer.test.ts` | Dueño y colaborador con permiso editan; sin permiso u otro negocio → `permission-denied`; payload inválido; solo lectura; inexistente → `not-found`; anonimizado → `customerAnonymized`; actualiza `searchName` y `searchPhones`; mismo número con otro formato no cambia el bloqueo; teléfono de otro cliente (bloqueo, registro de reserva sin bloqueo, con y sin código de país) → `duplicatePhone`; mueve el bloqueo y no borra el de otro cliente; **concurrencia** (dos ediciones al mismo número); no toca el `User` ni el `Customer` de otro negocio (AC-KAN-91-02); handler con el Firestore de la raíz (copia del despachador) |
-| `customers/tests/CustomerFormScreen.test.tsx` + Page Object (de KAN-88) | AC-KAN-91-01 … 05 en modo editar |
-| `customers/tests/CustomerProfileScreen.test.tsx` | La acción "Editar" abre el formulario; no aparece si está anonimizado (AC-KAN-91-06) |
+| `customers/tests/CustomerEditScreen.test.tsx` + `CustomerEditScreen.page.ts` (nuevos) | AC-KAN-91-01 … 06: edición, correo vacío → `null`, aviso de cuenta, validación, solo lectura, red, teléfono repetido, anonimizado, acción del perfil y `anonymizedAt` |
 | `tests/rules/businessCustomers.rules.test.ts` | §3.4 |
 
 ## 5. Decisiones para revisar
@@ -132,7 +131,8 @@ Pruebas en `tests/rules/businessCustomers.rules.test.ts`: el dueño ya no puede 
 | D2 | La regla cierra el `update` del dueño | Sin eso, una escritura directa salta el teléfono único. Endurece la regla, no la afloja |
 | D3 | El correo se guarda en minúsculas | El listado busca el correo exacto en minúsculas (AS-3); si no, un correo con mayúsculas no se encontraría |
 | D4 | Se puede editar a un cliente bloqueado | El SPEC no lo impide y corregir un teléfono no cambia el bloqueo |
-| D5 | Se reutiliza la página del formulario de KAN-88 en modo editar | Mismos campos y reglas; evita una segunda página casi igual |
+| D5 | Se reutiliza el formulario de KAN-88 (`CustomerForm`, `CustomerFormFields`, `customerFormSchema`) con una página y un ViewModel de edición propios | Mismos campos y reglas sin mezclar dos flujos en un ViewModel; además #124 cambia `useCustomerFormViewModel` y así no chocan |
+| D6 | `isSamePhone` y `toPhoneDigits` pasan a `functions/src/shared/` | Los usan crear, editar y borrar (KAN-95 movió `toPhoneDigits` igual) |
 
 **Para el equipo (problema del backlog):** la frase de KAN-91 "si el cliente ya tiene una cuenta registrada" está cortada. Este spec sigue AS-6: se puede editar en todos los casos y solo cambia la copia del negocio. Si el equipo quería otra cosa (por ejemplo, no dejar editar a quien tiene cuenta), cambia solo la condición del botón y un caso de la función.
 

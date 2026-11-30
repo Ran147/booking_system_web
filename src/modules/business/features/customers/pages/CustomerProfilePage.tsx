@@ -15,23 +15,33 @@ export const CustomerProfilePage = (): ReactElement => {
   const { t } = useTranslation([I18N_NAMESPACE.BUSINESS]);
   const viewModel = useCustomerProfileViewModel();
   const {
+    canEdit,
     customer,
     detailErrorMessageKey,
     handleBackClick,
+    handleEditClick,
     handleRetryDetail,
     isDetailError,
     isDetailLoading,
     isNotFound,
+    isReadOnly,
   } = viewModel;
 
   const actions = (
-    <Button
-      onClick={handleBackClick}
-      type="button"
-      variant={BUTTON_VARIANT.OUTLINE}
-    >
-      {t("business:customers.profile.backAction")}
-    </Button>
+    <div className="flex flex-wrap gap-2">
+      {canEdit && (
+        <Button disabled={isReadOnly} onClick={handleEditClick} type="button">
+          {t("business:customers.edit.action")}
+        </Button>
+      )}
+      <Button
+        onClick={handleBackClick}
+        type="button"
+        variant={BUTTON_VARIANT.OUTLINE}
+      >
+        {t("business:customers.profile.backAction")}
+      </Button>
+    </div>
   );
 
   return (

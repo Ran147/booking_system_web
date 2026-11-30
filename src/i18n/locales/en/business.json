@@ -218,6 +218,18 @@
       "success": "Customer added.",
       "title": "Add customer"
     },
+    "edit": {
+      "accountNotice": "This customer has an account. Only the data your business sees changes; their account is not touched.",
+      "action": "Edit",
+      "anonymizedError": "This customer was anonymized and can no longer be edited.",
+      "description": "Fix the name or phone, or add their email.",
+      "emailLabel": "Email (optional)",
+      "emailPlaceholder": "ana@mail.com",
+      "submitAction": "Save changes",
+      "submittingLabel": "Saving…",
+      "success": "Customer updated.",
+      "title": "Edit customer"
+    },
     "list": {
       "clearFiltersAction": "Clear filters",
       "createAction": "Add customer",
