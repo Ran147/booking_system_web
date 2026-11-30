@@ -194,6 +194,24 @@ service cloud.firestore {
         allow read, write: if false;
       }
 
+      // Internal notes of a customer (KAN-92): only the business's team
+      // reads and writes them, and nobody edits or deletes one (AS-5).
+      match /customers/{customerId}/notes/{noteId} {
+        allow read: if ownsBusiness(businessId)
+          || collaboratorCan(businessId, 'manage_customers');
+        allow create: if (ownsBusiness(businessId)
+            || collaboratorCan(businessId, 'manage_customers'))
+          && businessIsWritable(businessId)
+          && exists(/databases/$(database)/documents/businesses/$(businessId)/customers/$(customerId))
+          && request.resource.data.keys().hasOnly(['createdAt', 'createdBy', 'text'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.createdBy == request.auth.uid;
+        allow update, delete: if false;
+      }
+
       match /clients/{clientId} {
         allow read, write: if ownsBusiness(businessId) && businessIsWritable(businessId);
         allow read: if collaboratorCan(businessId, 'manage_customers');
