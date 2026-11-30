@@ -201,5 +201,18 @@
       "sendFailed": "Your account was created, but we could not send the verification email. Sign in to request a new one.",
       "sent": "We sent you an email to verify your account. Check your inbox."
     }
+  },
+  "businessHome": {
+    "catalog": {
+      "description": "Choose the service you need.",
+      "currencyUnavailable": "Price unavailable",
+      "duration_one": "{{count}} minute",
+      "duration_other": "{{count}} minutes",
+      "empty": "This business does not have any available services yet.",
+      "label": "Available services",
+      "retryAction": "Try again",
+      "title": "Services",
+      "pageEmpty": "There are no available services on this page."
+    }
   }
 }

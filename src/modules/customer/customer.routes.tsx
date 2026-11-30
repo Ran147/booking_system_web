@@ -17,9 +17,8 @@ export const customerRoutes: RouteObject[] = [
       {
         index: true,
         lazy: async (): Promise<Pick<RouteObject, "Component">> => {
-          const { CustomerPlaceholderPage } =
-            await import("./placeholder/CustomerPlaceholderPage");
-          return { Component: CustomerPlaceholderPage };
+          const { BusinessHomePage } = await import("./features/business-home");
+          return { Component: BusinessHomePage };
         },
       },
       {

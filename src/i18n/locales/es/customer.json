@@ -201,5 +201,18 @@
       "sendFailed": "Tu cuenta se creó, pero no pudimos enviarte el correo de verificación. Inicia sesión para pedir uno nuevo.",
       "sent": "Te enviamos un correo para verificar tu cuenta. Revisa tu bandeja de entrada."
     }
+  },
+  "businessHome": {
+    "catalog": {
+      "description": "Elige el servicio que necesitas.",
+      "currencyUnavailable": "Precio no disponible",
+      "duration_one": "{{count}} minuto",
+      "duration_other": "{{count}} minutos",
+      "empty": "Este negocio todavía no tiene servicios disponibles.",
+      "label": "Servicios disponibles",
+      "retryAction": "Reintentar",
+      "title": "Servicios",
+      "pageEmpty": "No hay servicios disponibles en esta página."
+    }
   }
 }

@@ -19,6 +19,7 @@ export const SocialLinkDocumentSchema = z.object({
 export const BusinessPublicProfileDocumentSchema = z.object({
   contactEmail: nullableStringSchema,
   contactPhone: nullableStringSchema,
+  currency: z.string().nullish().catch(null),
   description: nullableStringSchema,
   logoUrl: nullableStringSchema,
   name: z.string().min(1),

@@ -12,6 +12,8 @@ export interface SocialLink {
 
 /** Public-facing fields loaded from a business document. */
 export interface BusinessPublicProfile {
+  /** Optional configured ISO currency; never inferred. */
+  currency?: Nullable<string>;
   /** Optional email displayed to customers. */
   contactEmail: Nullable<string>;
   /** Optional phone number displayed to customers. */

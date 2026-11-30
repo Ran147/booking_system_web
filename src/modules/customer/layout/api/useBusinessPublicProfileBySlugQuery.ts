@@ -6,9 +6,11 @@ import { fetchBusinessPublicProfileBySlug } from "./fetchBusinessPublicProfileBy
 
 export const useBusinessPublicProfileBySlugQuery = (
   businessSlug: string,
+  options: { readonly refetchOnMount?: boolean } = {},
 ): UseQueryResult<NullableRef<BusinessPublicProfile>, Error> =>
   useQuery({
     enabled: businessSlug.length > 0,
     queryFn: () => fetchBusinessPublicProfileBySlug(businessSlug),
     queryKey: customerBusinessQueryKeys.bySlug(businessSlug),
+    refetchOnMount: options.refetchOnMount,
   });
