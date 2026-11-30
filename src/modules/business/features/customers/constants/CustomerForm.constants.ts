@@ -3,6 +3,7 @@ import { STRING } from "@/constants";
 // Register a customer (KAN-88, spec 2026-11-28-US-KAN-88).
 
 export const DEFAULT_CUSTOMER_FORM_VALUES = Object.freeze({
+  email: STRING.EMPTY,
   fullName: STRING.EMPTY,
   phone: STRING.EMPTY,
 } as const);

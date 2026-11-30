@@ -5,17 +5,13 @@ import type {
 import { z } from "zod";
 import { CUSTOMER_STATUS } from "@/domain";
 import type { CustomerDetail, CustomerListItem } from "../models";
-
-const timestampSchema = z.custom<{ toDate: () => Date }>(
-  (value) =>
-    typeof value === "object" &&
-    value !== null &&
-    typeof Reflect.get(value, "toDate") === "function",
-);
+import { timestampSchema } from "./CustomerNoteDocument.schema";
 
 // Only the fields the list shows. A Customer created by a booking may lack
 // any contact field the account did not have, so they are all optional.
 const customerDocumentSchema = z.object({
+  // Set by KAN-98; only whether it exists matters here.
+  anonymizedAt: z.unknown().optional(),
   email: z.string().nullish(),
   fullName: z.string().nullish(),
   // KAN-97: when the last sign-up invitation was sent.
@@ -54,6 +50,7 @@ export const mapCustomerDetail = (
     hasAccount: Boolean(customerData.userId),
     id: customerDocument.id,
     invitedAt: customerData.invitedAt?.toDate() ?? null,
+    isAnonymized: Boolean(customerData.anonymizedAt),
     phone: customerData.phone ?? null,
     status: customerData.status,
   };

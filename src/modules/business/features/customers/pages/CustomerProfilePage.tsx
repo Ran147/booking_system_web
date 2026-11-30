@@ -8,30 +8,48 @@ import {
   Spinner,
 } from "@/components/common";
 import { ERROR_MESSAGE_KEY, I18N_NAMESPACE } from "@/constants";
-import { CustomerBookingHistory, CustomerProfileDetails } from "../components";
+import {
+  CustomerBookingHistory,
+  CustomerDeleteAction,
+  CustomerNotes,
+  CustomerProfileActions,
+  CustomerProfileDetails,
+} from "../components";
 import { useCustomerProfileViewModel } from "../hooks";
 
 export const CustomerProfilePage = (): ReactElement => {
   const { t } = useTranslation([I18N_NAMESPACE.BUSINESS]);
   const viewModel = useCustomerProfileViewModel();
   const {
+    canEdit,
     customer,
     detailErrorMessageKey,
     handleBackClick,
+    handleEditClick,
     handleRetryDetail,
     isDetailError,
     isDetailLoading,
     isNotFound,
+    isReadOnly,
   } = viewModel;
 
   const actions = (
-    <Button
-      onClick={handleBackClick}
-      type="button"
-      variant={BUTTON_VARIANT.OUTLINE}
-    >
-      {t("business:customers.profile.backAction")}
-    </Button>
+    <div className="flex flex-wrap gap-2">
+      {canEdit && (
+        <Button disabled={isReadOnly} onClick={handleEditClick} type="button">
+          {t("business:customers.edit.action")}
+        </Button>
+      )}
+      {customer && <CustomerProfileActions customer={customer} />}
+      {customer && <CustomerDeleteAction customer={customer} />}
+      <Button
+        onClick={handleBackClick}
+        type="button"
+        variant={BUTTON_VARIANT.OUTLINE}
+      >
+        {t("business:customers.profile.backAction")}
+      </Button>
+    </div>
   );
 
   return (
@@ -55,6 +73,7 @@ export const CustomerProfilePage = (): ReactElement => {
         {customer && (
           <>
             <CustomerProfileDetails customer={customer} />
+            <CustomerNotes customerId={customer.id} />
             <CustomerBookingHistory viewModel={viewModel} />
           </>
         )}

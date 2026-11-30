@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { generatePath, useNavigate } from "react-router";
 import { toast } from "@/components/common";
-import { APP_TIME_ZONE, I18N_NAMESPACE } from "@/constants";
+import { APP_TIME_ZONE, I18N_NAMESPACE, ROUTE_PATH } from "@/constants";
 import { CUSTOMER_STATUS } from "@/domain";
 import { useCurrentBusiness } from "@/modules/auth";
 import { useBusinessGateQuery } from "@/modules/business/layout/api";
@@ -13,6 +14,7 @@ import {
   CUSTOMER_INVITE_MESSAGE_KEY,
   CUSTOMER_INVITE_MILLISECONDS_PER_SECOND,
   CUSTOMER_INVITE_RESEND_COOLDOWN_MS,
+  CUSTOMER_PROFILE_ROUTE_PARAM,
   INVITE_CUSTOMER_ERROR_REASON,
 } from "../constants";
 import type {
@@ -40,9 +42,12 @@ export const useCustomerInviteViewModel = (
   const timeZone =
     useBusinessGateQuery(businessId).data?.timeZone ?? APP_TIME_ZONE.COSTA_RICA;
   const inviteMutation = useInviteCustomerMutation();
+  const navigate = useNavigate();
 
   const [isOpen, setIsOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<Nullable<string>>(null);
+  // AC-KAN-97-03: without an email the error offers to edit the customer.
+  const [isEmailMissing, setIsEmailMissing] = useState(false);
   // Read once per mount: the profile reloads after each invitation.
   const [openedAtMs] = useState(() => Date.now());
 
@@ -85,6 +90,7 @@ export const useCustomerInviteViewModel = (
 
   const confirmInvite = async (): Promise<void> => {
     setErrorMessage(null);
+    setIsEmailMissing(false);
     try {
       await inviteMutation.mutateAsync({
         businessId,
@@ -94,7 +100,11 @@ export const useCustomerInviteViewModel = (
         t("business:customers.invite.sent", { email: customer.email }),
       );
     } catch (error) {
-      setErrorMessage(toErrorMessage(error as InviteCustomerMutationError));
+      const mutationError = error as InviteCustomerMutationError;
+      setIsEmailMissing(
+        mutationError.reason === INVITE_CUSTOMER_ERROR_REASON.EMAIL_REQUIRED,
+      );
+      setErrorMessage(toErrorMessage(mutationError));
     } finally {
       setIsOpen(false);
     }
@@ -110,22 +120,36 @@ export const useCustomerInviteViewModel = (
     handleConfirm: (): void => {
       void confirmInvite();
     },
+    handleEditClick: (): void => {
+      void navigate(
+        generatePath(
+          `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMER_EDIT}`,
+          { [CUSTOMER_PROFILE_ROUTE_PARAM.CUSTOMER_ID]: customer.id },
+        ),
+      );
+    },
     handleOpen: (): void => {
       // AC-KAN-97-03: without an email nothing is sent.
       if (!customer.email) {
+        setIsEmailMissing(true);
         setErrorMessage(t(CUSTOMER_INVITE_MESSAGE_KEY.EMAIL_REQUIRED));
         return;
       }
+      setIsEmailMissing(false);
       setErrorMessage(null);
       setIsOpen(true);
     },
+    isEmailMissing,
     isInviting: inviteMutation.isPending,
     isOpen,
     isReadOnly,
     // AC-KAN-97-04, AC-KAN-97-08: only a customer without an account who is
-    // not blocked can be invited.
+    // not blocked can be invited; an anonymized record has no one to invite
+    // (KAN-98).
     isVisible:
-      !customer.hasAccount && customer.status === CUSTOMER_STATUS.ACTIVE,
+      !customer.hasAccount &&
+      !customer.isAnonymized &&
+      customer.status === CUSTOMER_STATUS.ACTIVE,
     lastInvitedLabel: lastInvitedAt ? formatDate(lastInvitedAt) : null,
   };
 };

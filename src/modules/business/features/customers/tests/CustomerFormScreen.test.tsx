@@ -33,6 +33,12 @@ vi.mock("@/components/common", async (importOriginal) => {
 const LIST_PATH = `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMERS}`;
 const FORM_PATH = `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMER_NEW}`;
 const LIST_MARKER = "customer-list-page";
+const PROFILE_MARKER = "customer-profile-page";
+
+const ProfileLocation = (): ReactElement => {
+  const location = useLocation();
+  return <p data-testid={PROFILE_MARKER}>{location.pathname}</p>;
+};
 
 const ListLocation = (): ReactElement => {
   const location = useLocation();
@@ -42,6 +48,10 @@ const ListLocation = (): ReactElement => {
 const formRoutes: RouteObject[] = [
   { element: <CustomerFormPage />, path: FORM_PATH },
   { element: <ListLocation />, path: LIST_PATH },
+  {
+    element: <ProfileLocation />,
+    path: `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMER_DETAIL}`,
+  },
 ];
 
 const mockBusinessStatus = (status: BusinessStatus): void => {
@@ -168,7 +178,7 @@ describe("CustomerFormPage (KAN-88)", () => {
     expect(screen.queryByTestId(LIST_MARKER)).not.toBeInTheDocument();
   });
 
-  it("AC-KAN-88-06: a phone already used shows the duplicate error and opens the list searching it", async () => {
+  it("AC-KAN-88-06: a phone already used shows the duplicate error and opens that customer's profile", async () => {
     vi.mocked(createCustomer).mockRejectedValue(
       new FunctionsError("already-exists", "duplicate", {
         existingCustomerId: "customer-ana",
@@ -186,6 +196,28 @@ describe("CustomerFormPage (KAN-88)", () => {
         testI18n.t("business:customers.create.duplicatePhoneError"),
       ),
     ).toBeInTheDocument();
+
+    await formScreen.clickOpenExistingCustomer();
+
+    expect(await screen.findByTestId(PROFILE_MARKER)).toHaveTextContent(
+      `${LIST_PATH}/customer-ana`,
+    );
+  });
+
+  it("AC-KAN-88-06: without the existing customer's id, the list opens searching their phone", async () => {
+    vi.mocked(createCustomer).mockRejectedValue(
+      new FunctionsError("already-exists", "duplicate", {
+        existingPhone: "8888-2222",
+        reason: CREATE_CUSTOMER_ERROR_REASON.DUPLICATE_PHONE,
+      }),
+    );
+    const formScreen = renderCustomerForm();
+
+    await formScreen.fillForm("Ana Pérez", "+506 8888 2222");
+    await formScreen.clickSubmit();
+    await formScreen.findText(
+      testI18n.t("business:customers.create.duplicatePhoneError"),
+    );
 
     await formScreen.clickOpenExistingCustomer();
 

@@ -30,7 +30,9 @@ export const CustomerInviteAction = ({
   const {
     blockedUntilLabel,
     errorMessage,
+    handleEditClick,
     handleOpen,
+    isEmailMissing,
     isReadOnly,
     isVisible,
     lastInvitedLabel,
@@ -77,6 +79,18 @@ export const CustomerInviteAction = ({
 
       {errorMessage && (
         <Alert variant={ALERT_VARIANT.DESTRUCTIVE}>{errorMessage}</Alert>
+      )}
+
+      {isEmailMissing && !isReadOnly && (
+        <div>
+          <Button
+            onClick={handleEditClick}
+            type="button"
+            variant={BUTTON_VARIANT.OUTLINE}
+          >
+            {t("business:customers.invite.editAction")}
+          </Button>
+        </div>
       )}
 
       <CustomerInviteDialog customer={customer} viewModel={inviteViewModel} />

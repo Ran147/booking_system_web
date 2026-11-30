@@ -207,6 +207,15 @@
     }
   },
   "customers": {
+    "block": {
+      "action": "Block",
+      "alreadyBlockedError": "This customer was already blocked. We refreshed their profile.",
+      "confirmAction": "Block customer",
+      "description": "The customer will not be able to book with your business. Their upcoming bookings are kept and you can manage them from the schedule. The reason is internal: the customer will never see it.",
+      "noteLabel": "Internal reason",
+      "success": "Customer blocked.",
+      "title": "Block customer"
+    },
     "create": {
       "description": "Add someone who calls or comes in without an account. Only the name and the phone are needed.",
       "duplicatePhoneError": "You already have a customer with this phone.",
@@ -220,12 +229,33 @@
       "success": "Customer added.",
       "title": "Add customer"
     },
+    "delete": {
+      "action": "Delete",
+      "confirmAction": "Delete customer",
+      "description": "Their data and internal notes are removed from your business. This cannot be undone. Their account, if they have one, is not touched.",
+      "hasBookingsError": "This customer cannot be deleted: they have bookings in your business. You can anonymize them to remove their personal data and keep the history.",
+      "success": "Customer deleted.",
+      "title": "Delete customer"
+    },
+    "edit": {
+      "accountNotice": "This customer has an account. Only the data your business sees changes; their account is not touched.",
+      "action": "Edit",
+      "anonymizedError": "This customer was anonymized and can no longer be edited.",
+      "description": "Fix the name or phone, or add their email.",
+      "emailLabel": "Email (optional)",
+      "emailPlaceholder": "ana@mail.com",
+      "submitAction": "Save changes",
+      "submittingLabel": "Saving…",
+      "success": "Customer updated.",
+      "title": "Edit customer"
+    },
     "invite": {
       "action": "Invite to create an account",
       "alreadyRegisteredError": "This customer already has an account. There is no need to invite them.",
       "blockedError": "This customer is blocked and cannot be invited.",
       "confirmAction": "Send invitation",
       "description": "We will send {{email}} a link to create their account at your business. The link expires in 7 days and works only once.",
+      "editAction": "Edit customer",
       "emailRequiredError": "This customer has no email. Edit their details and add an email to invite them.",
       "lastSent": "Last invitation sent: {{date}}",
       "notInvited": "This customer has no account. You can invite them to create one so they can book on their own.",
@@ -252,6 +282,14 @@
         "status": "Status"
       },
       "title": "Customers"
+    },
+    "notes": {
+      "description": "Only your team sees them. The customer never will.",
+      "empty": "There are no notes about this customer yet.",
+      "saveAction": "Save note",
+      "saved": "Note saved.",
+      "textLabel": "New note",
+      "title": "Internal notes"
     },
     "profile": {
       "backAction": "Back to customers",

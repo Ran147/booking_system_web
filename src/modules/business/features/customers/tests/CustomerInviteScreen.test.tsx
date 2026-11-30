@@ -16,6 +16,7 @@ import { createCustomerInviteScreen } from "./CustomerInviteScreen.page";
 import { fetchCustomerBookingsPage } from "../api/fetchCustomerBookingsPage";
 import { fetchCustomerDetail } from "../api/fetchCustomerDetail";
 import { fetchCustomerMetrics } from "../api/fetchCustomerMetrics";
+import { fetchCustomerNotesPage } from "../api/fetchCustomerNotesPage";
 import { inviteCustomer } from "../api/inviteCustomer";
 import { INVITE_CUSTOMER_ERROR_REASON } from "../constants";
 import type { CustomerDetail } from "../models";
@@ -29,6 +30,9 @@ vi.mock("../api/fetchCustomerBookingsPage", () => ({
 vi.mock("../api/fetchCustomerMetrics", () => ({
   fetchCustomerMetrics: vi.fn(),
 }));
+vi.mock("../api/fetchCustomerNotesPage", () => ({
+  fetchCustomerNotesPage: vi.fn(),
+}));
 vi.mock("@/modules/business/layout/api/fetchBusinessGate", () => ({
   fetchBusinessGate: vi.fn(),
 }));
@@ -39,8 +43,13 @@ vi.mock("@/components/common", async (importOriginal) => {
 
 const PROFILE_PATH = `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMER_DETAIL}`;
 const ANA_PATH = `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMERS}/customer-ana`;
+const EDIT_MARKER = "customer-edit-page";
 const inviteRoutes: RouteObject[] = [
   { element: <CustomerProfilePage />, path: PROFILE_PATH },
+  {
+    element: <p data-testid={EDIT_MARKER} />,
+    path: `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMER_EDIT}`,
+  },
 ];
 const ONE_HOUR_MS = 3_600_000;
 const ANA_EMAIL = "ana@example.com";
@@ -113,6 +122,11 @@ describe("CustomerProfilePage invite a customer to create an account (KAN-97)", 
       items: [],
       nextCursor: null,
     });
+    vi.mocked(fetchCustomerNotesPage).mockResolvedValue({
+      items: [],
+      nextCursor: null,
+      totalCount: 0,
+    });
     vi.mocked(fetchCustomerMetrics).mockResolvedValue({
       cancelledCount: 0,
       lastVisitAt: null,
@@ -182,6 +196,31 @@ describe("CustomerProfilePage invite a customer to create an account (KAN-97)", 
     expect(inviteCustomer).not.toHaveBeenCalled();
   });
 
+  it("AC-KAN-97-03: without an email, the error offers to edit the customer", async () => {
+    mockCustomer({ email: null });
+    const profile = renderProfile();
+
+    await profile.openInvite();
+    await profile.clickEditCustomer();
+
+    expect(await profile.findTestId(EDIT_MARKER)).toBeInTheDocument();
+  });
+
+  it("AC-KAN-97-03: if the server says the email is missing, the edit link is offered too", async () => {
+    rejectInviteWith("failed-precondition", {
+      reason: INVITE_CUSTOMER_ERROR_REASON.EMAIL_REQUIRED,
+    });
+    const profile = renderProfile();
+
+    await profile.openInvite();
+    await profile.confirmInvite();
+
+    expect(await profile.findAlert()).toHaveTextContent(
+      testI18n.t("business:customers.invite.emailRequiredError"),
+    );
+    expect(await profile.findEditCustomerAction()).toBeInTheDocument();
+  });
+
   it("AC-KAN-97-04: a customer with an account has no invite action", async () => {
     mockCustomer({ hasAccount: true });
     const profile = renderProfile();
@@ -213,7 +252,7 @@ describe("CustomerProfilePage invite a customer to create an account (KAN-97)", 
     const profile = renderProfile();
 
     expect(
-      await profile.findText(testI18n.t("business:errors.readOnly")),
+      await profile.findTextInInvite(testI18n.t("business:errors.readOnly")),
     ).toBeInTheDocument();
     expect(await profile.findInviteAction()).toBeDisabled();
   });
@@ -296,6 +335,14 @@ describe("CustomerProfilePage invite a customer to create an account (KAN-97)", 
     const profile = renderProfile();
 
     expect(await profile.findInviteAction()).toBeEnabled();
+  });
+
+  it("an anonymized customer has no invite action (KAN-98)", async () => {
+    mockCustomer({ isAnonymized: true });
+    const profile = renderProfile();
+
+    expect(await profile.findText("Ana Perez")).toBeInTheDocument();
+    expect(profile.queryInviteAction()).not.toBeInTheDocument();
   });
 
   it("AC-KAN-97-08: a blocked customer has no invite action", async () => {
