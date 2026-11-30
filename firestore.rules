@@ -185,7 +185,12 @@ service cloud.firestore {
         // A new customer is created only by the server: createCustomer
         // checks the phone is unique (KAN-88) and the first booking creates
         // its own (KAN-148), both with the Admin SDK.
-        allow update, delete: if ownsBusiness(businessId) && businessIsWritable(businessId);
+        // Blocking needs a reason, so status and statusHistory change only
+        // through changeCustomerStatus (KAN-93, D5).
+        allow update: if ownsBusiness(businessId) && businessIsWritable(businessId)
+          && !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['status', 'statusHistory']);
+        allow delete: if ownsBusiness(businessId) && businessIsWritable(businessId);
       }
 
       // Phone locks of createCustomer (KAN-88): only the server reads and
