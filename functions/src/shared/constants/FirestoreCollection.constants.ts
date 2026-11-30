@@ -6,6 +6,7 @@ export const FIRESTORE_COLLECTION = Object.freeze({
   BUSINESSES: "businesses",
   COLLABORATOR_INVITATIONS: "collaboratorInvitations",
   COLLABORATORS: "collaborators",
+  CUSTOMER_INVITATIONS: "customerInvitations",
   CUSTOMER_PHONES: "customerPhones",
   CUSTOMERS: "customers",
   NOTES: "notes",

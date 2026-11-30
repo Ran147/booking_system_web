@@ -1,5 +1,6 @@
 import { LANGUAGE } from "../../shared/constants/Language.constants.js";
 import { escapeHtml } from "../../shared/escapeHtml.js";
+import { fillTemplate } from "../../shared/mail/fillTemplate.js";
 import type { MailMessage, SendMail } from "../../shared/models/Mail.model.js";
 import { COLLABORATOR_RULE_LIMIT } from "../constants/CollaboratorHandler.constants.js";
 import {
@@ -17,16 +18,6 @@ const MILLISECONDS_PER_DAY = 86_400_000;
 const INVITATION_EXPIRY_DAYS = Math.round(
   COLLABORATOR_RULE_LIMIT.INVITATION_EXPIRY_MS / MILLISECONDS_PER_DAY,
 );
-
-const fillTemplate = (
-  template: string,
-  values: Readonly<Record<string, string>>,
-): string =>
-  Object.entries(values).reduce(
-    (filledText, [placeholder, value]) =>
-      filledText.replaceAll(placeholder, value),
-    template,
-  );
 
 const readTemplate = (language: string): CollaboratorInvitationEmailTemplate =>
   COLLABORATOR_INVITATION_EMAIL[language] ??

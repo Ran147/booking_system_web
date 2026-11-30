@@ -11,6 +11,7 @@ export { getAvailability } from "./bookings/getAvailability.js";
 export { changeCustomerStatus } from "./customers/changeCustomerStatus.js";
 export { createCustomer } from "./customers/createCustomer.js";
 export { deleteCustomer } from "./customers/deleteCustomer.js";
+export { inviteCustomer } from "./customers/inviteCustomer.js";
 export { updateCustomer } from "./customers/updateCustomer.js";
 export { deleteService } from "./services/deleteService.js";
 export { updateServiceCollaborators } from "./services/updateServiceCollaborators.js";
