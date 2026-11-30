@@ -1,10 +1,8 @@
-import { FunctionsError } from "firebase/functions";
-import {
-  ERROR_MESSAGE_KEY,
-  FIREBASE_ERROR_CODE,
-  type ErrorMessageKey,
-} from "@/constants";
 import { mapFirebaseError } from "@/services/firebase";
+import {
+  readCustomerCallableDetail,
+  readCustomerCallableMessageKey,
+} from "./readCustomerCallableError";
 import {
   CREATE_CUSTOMER_ERROR_REASON,
   type CreateCustomerErrorReason,
@@ -16,30 +14,6 @@ const DETAIL_FIELD = Object.freeze({
   EXISTING_PHONE: "existingPhone",
   REASON: "reason",
 } as const);
-
-// A request that never reached the server reads as network (see
-// FIREBASE_ERROR_CODE), as in the booking checkout (AC-KAN-88-05).
-const NETWORK_FUNCTIONS_CODES: readonly string[] = [
-  FIREBASE_ERROR_CODE.FUNCTIONS_INTERNAL,
-  FIREBASE_ERROR_CODE.FUNCTIONS_UNAVAILABLE,
-];
-
-const readMessageKey = (error: unknown): ErrorMessageKey =>
-  error instanceof FunctionsError &&
-  NETWORK_FUNCTIONS_CODES.includes(error.code)
-    ? ERROR_MESSAGE_KEY.NETWORK
-    : mapFirebaseError(error).messageKey;
-
-const readDetail = (error: unknown, field: string): unknown => {
-  if (!(error instanceof FunctionsError)) {
-    return null;
-  }
-  const details: unknown = error.details;
-  if (typeof details !== "object" || details === null) {
-    return null;
-  }
-  return Reflect.get(details, field);
-};
 
 const isCreateCustomerErrorReason = (
   reason: unknown,
@@ -55,16 +29,19 @@ const isCreateCustomerErrorReason = (
 export const mapCreateCustomerError = (
   error: unknown,
 ): CreateCustomerMutationError => {
-  const reason = readDetail(error, DETAIL_FIELD.REASON);
-  const existingCustomerId: unknown = readDetail(
+  const reason = readCustomerCallableDetail(error, DETAIL_FIELD.REASON);
+  const existingCustomerId: unknown = readCustomerCallableDetail(
     error,
     DETAIL_FIELD.EXISTING_CUSTOMER_ID,
   );
-  const existingPhone: unknown = readDetail(error, DETAIL_FIELD.EXISTING_PHONE);
+  const existingPhone: unknown = readCustomerCallableDetail(
+    error,
+    DETAIL_FIELD.EXISTING_PHONE,
+  );
   return {
     ...mapFirebaseError(error),
     existingPhone: typeof existingPhone === "string" ? existingPhone : null,
-    messageKey: readMessageKey(error),
+    messageKey: readCustomerCallableMessageKey(error),
     existingCustomerId:
       typeof existingCustomerId === "string" ? existingCustomerId : null,
     reason: isCreateCustomerErrorReason(reason) ? reason : null,

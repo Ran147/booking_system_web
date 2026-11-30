@@ -14,6 +14,7 @@ import { verifyRecaptchaToken } from "../functions/src/auth/verifyRecaptchaToken
 import { handlePayPlanCheckout } from "../functions/src/billing/handlers/handlePayPlanCheckout.js";
 import { handleCreateBooking } from "../functions/src/bookings/handlers/handleCreateBooking.js";
 import { handleGetAvailability } from "../functions/src/bookings/handlers/handleGetAvailability.js";
+import { handleChangeCustomerStatus } from "../functions/src/customers/handlers/handleChangeCustomerStatus.js";
 import { handleCreateCustomer } from "../functions/src/customers/handlers/handleCreateCustomer.js";
 import { CallableFailure } from "../functions/src/shared/CallableFailure.js";
 import type { Nullable } from "../src/types/Nullable";
@@ -43,6 +44,7 @@ const HTTP_STATUS = Object.freeze({
 
 const FUNCTION_NAME = Object.freeze({
   CANCEL_BOOKING: "cancelBooking",
+  CHANGE_CUSTOMER_STATUS: "changeCustomerStatus",
   CHECK_BUSINESS_SLUG: "checkBusinessSlug",
   COMPLETE_CUSTOMER_SIGN_UP: "completeCustomerSignUp",
   COMPLETE_SUBSCRIBER_SIGN_UP: "completeSubscriberSignUp",
@@ -817,7 +819,10 @@ const checkCallerAccess = async (
     return CALLER_ACCESS.PERMISSION_DENIED;
   }
 
-  if (functionName === FUNCTION_NAME.CREATE_CUSTOMER) {
+  if (
+    functionName === FUNCTION_NAME.CREATE_CUSTOMER ||
+    functionName === FUNCTION_NAME.CHANGE_CUSTOMER_STATUS
+  ) {
     const isAllowed = await hasCollaboratorPermission(
       firestore,
       caller,
@@ -1456,6 +1461,22 @@ export default async function handler(
           firestore,
           now: new Date(),
           payload,
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // blocks a customer with the same handler as the callable (KAN-93).
+    if (functionName === FUNCTION_NAME.CHANGE_CUSTOMER_STATUS) {
+      await runSharedHandler(response, () =>
+        handleChangeCustomerStatus({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
         }),
       );
       return;
