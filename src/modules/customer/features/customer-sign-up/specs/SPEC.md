@@ -61,7 +61,7 @@ A person who wants to book and manage bookings creates a customer account with t
 - [ ] **AC-KAN-125-01** · happy · Given a password is typed and hidden, when the visitor uses the show / hide control, then the password is shown in plain text, and using it again hides it; the value does not change. [KAN-125]
 - [ ] **AC-KAN-125-02** · error · Given the password is shown and the submit fails (validation or `common:errors.network`), when the error appears, then the typed password is kept and its visibility does not change. [KAN-125]
 - [ ] **AC-KAN-125-03** · edge · Given the password is shown, when the account is created successfully, then the password is hidden before leaving the form. [KAN-125]
-- [ ] **AC-KAN-125-04** · edge · Given a keyboard or screen-reader user, when they reach the show / hide control, then it is operable by keyboard and its accessible name says whether it will show or hide the password (`customer:signUp.form.showPassword` / `customer:signUp.form.hidePassword`). [KAN-125]
+- [ ] **AC-KAN-125-04** · edge · Given a keyboard or screen-reader user, when they reach the show / hide control, then it is operable by keyboard and its accessible name says whether it will show or hide the password (`common:auth.password.show` / `common:auth.password.hide`, the keys of the shared `PasswordInput`, so the field is not rebuilt). [KAN-125]
 
 ### KAN-126 — Verify my email
 - [ ] **AC-KAN-126-01** · happy · Given an account was just created, when sign-up finishes, then a verification email is sent to the registered address and `customer:signUp.verification.sent` is shown. [KAN-126]

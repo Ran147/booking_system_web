@@ -205,10 +205,24 @@
     }
   },
   "customers": {
+    "create": {
+      "description": "Add someone who calls or comes in without an account. Only the name and the phone are needed.",
+      "duplicatePhoneError": "You already have a customer with this phone.",
+      "fullNameLabel": "Full name",
+      "fullNamePlaceholder": "Ana Pérez",
+      "openExistingAction": "View customer",
+      "phoneLabel": "Phone",
+      "phonePlaceholder": "+506 8888-8888",
+      "submitAction": "Add customer",
+      "submittingLabel": "Adding…",
+      "success": "Customer added.",
+      "title": "Add customer"
+    },
     "list": {
       "clearFiltersAction": "Clear filters",
+      "createAction": "Add customer",
       "description": "The people who book with your business or that you added.",
-      "empty": "You have no customers yet. They will show up here with their first booking.",
+      "empty": "You have no customers yet. They will show up here with their first booking or when you add one.",
       "missingValue": "—",
       "noResults": "No customers match your search or filter.",
       "retryAction": "Retry",
@@ -222,6 +236,29 @@
         "status": "Status"
       },
       "title": "Customers"
+    },
+    "profile": {
+      "backAction": "Back to customers",
+      "emailLabel": "Email",
+      "hasAccount": "Has an account",
+      "historyColumns": {
+        "date": "Date and time",
+        "price": "Price",
+        "service": "Service",
+        "status": "Status"
+      },
+      "historyTitle": "Bookings with your business",
+      "metrics": {
+        "cancelled": "Cancelled",
+        "lastVisit": "Last visit",
+        "noShow": "No-show",
+        "total": "Total bookings"
+      },
+      "noAccount": "No account",
+      "noBookings": "This customer has no bookings with your business yet.",
+      "noVisits": "No visits yet",
+      "phoneLabel": "Phone",
+      "title": "Customer profile"
     }
   },
   "errors": {

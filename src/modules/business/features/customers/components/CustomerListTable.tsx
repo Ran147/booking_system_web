@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  AppLink,
   StatusBadge,
   Table,
   TableBody,
@@ -9,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/common";
-import { I18N_NAMESPACE } from "@/constants";
+import { I18N_NAMESPACE, ROUTE_PATH } from "@/constants";
 import { CUSTOMER_STATUS_TONE } from "@/domain";
 import type { CustomerListItem } from "../models";
 
@@ -48,7 +49,12 @@ export const CustomerListTable = ({
         {items.map((item) => (
           <TableRow key={item.id}>
             <TableCell className="font-medium">
-              {item.fullName ?? missingValue}
+              {/* The name opens the profile (KAN-90, spec D5). */}
+              <AppLink
+                to={`${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMERS}/${item.id}`}
+              >
+                {item.fullName ?? missingValue}
+              </AppLink>
             </TableCell>
             <TableCell>{item.phone ?? missingValue}</TableCell>
             <TableCell>{item.email ?? missingValue}</TableCell>
