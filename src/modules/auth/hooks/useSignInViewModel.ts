@@ -47,6 +47,14 @@ export const useSignInViewModel = (): SignInViewModel => {
     useState<Nullable<SignInErrorKey>>(null);
   // Read once: the sign-up that just finished (AC-KAN-27-01, AC-KAN-127-01).
   const [signUpNotice] = useState(() => readSignUpNotice(location.state));
+  // A collaborator who just accepted the invitation also arrives with its
+  // email (KAN-79): sign-in shows the invitation message, not a sign-up one.
+  const [isInvitationAccepted] = useState(
+    () =>
+      typeof location.state === "object" &&
+      location.state !== null &&
+      Reflect.get(location.state, "invitationAccepted") === true,
+  );
   const form = useForm<SignInFormValues>({
     defaultValues: {
       ...DEFAULT_SIGN_IN_FORM_VALUES,
@@ -128,7 +136,8 @@ export const useSignInViewModel = (): SignInViewModel => {
   const isSubmitDisabled = !recaptchaToken || isSubmitting;
 
   // A sign-up message gives way to a sign-in error (AC-KAN-27-01).
-  const visibleSignUpNotice = serverErrorKey === null ? signUpNotice : null;
+  const visibleSignUpNotice =
+    serverErrorKey === null && !isInvitationAccepted ? signUpNotice : null;
 
   return {
     // Only a business page has a customer sign-up (KAN-127).
@@ -152,6 +161,8 @@ export const useSignInViewModel = (): SignInViewModel => {
     recaptchaSiteKey,
     serverErrorAlertReference,
     serverErrorKey,
+    shouldShowInvitationSuccess:
+      isInvitationAccepted && serverErrorKey === null,
     shouldShowPasswordRecoveryLink:
       serverErrorKey === SIGN_IN_ERROR_KEY.TOO_MANY_ATTEMPTS,
     signUpSuccessMessageKey: visibleSignUpNotice?.successMessageKey ?? null,

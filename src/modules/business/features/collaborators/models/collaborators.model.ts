@@ -137,11 +137,13 @@ export interface CollaboratorLimitDialogState {
 /**
  * @typedef {Object} CollaboratorInvitationLinkDialogState
  * @property {string} collaboratorName - Nombre del colaborador invitado.
+ * @property {boolean} emailSent - El servidor envio la invitacion por correo (Q11); si es false, el enlace es la unica forma de compartirla.
  * @property {string} invitationUrl - URL completa para aceptar la invitacion.
  * @property {boolean} isOpen - Visibilidad del modal con el enlace copiable.
  */
 export interface CollaboratorInvitationLinkDialogState {
   readonly collaboratorName: string;
+  readonly emailSent: boolean;
   readonly invitationUrl: string;
   readonly isOpen: boolean;
 }
