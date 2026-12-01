@@ -34,6 +34,7 @@ export interface CustomerSignUpLocation {
 
 export interface CustomerSignUpPageObject {
   readonly blurField: () => Promise<void>;
+  readonly clickButton: (name: string) => Promise<void>;
   readonly clickSubmit: () => Promise<void>;
   readonly doubleClickSubmit: () => Promise<void>;
   readonly findSignUpSuccess: () => Promise<HTMLElement>;
@@ -90,6 +91,9 @@ export const createCustomerSignUpPage = (
   return {
     blurField: async (): Promise<void> => {
       await user.tab();
+    },
+    clickButton: async (name: string): Promise<void> => {
+      await user.click(await screen.findByRole(ARIA_ROLE.BUTTON, { name }));
     },
     clickSubmit: async (): Promise<void> => {
       await user.click(getSubmitButton());

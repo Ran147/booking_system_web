@@ -195,6 +195,11 @@
       "recaptchaLabel": "Verificación de seguridad",
       "submitAction": "Crear cuenta"
     },
+    "invitation": {
+      "invalid": "El enlace de invitación venció, ya se usó o no es válido. Igual puedes crear tu cuenta.",
+      "notice": "{{businessName}} te invitó a crear tu cuenta. Tu correo ya está puesto y no se puede cambiar.",
+      "retryAction": "Reintentar"
+    },
     "subtitle": "Crea tu cuenta para reservar y gestionar tus citas.",
     "success": "Tu cuenta está lista. Inicia sesión para continuar.",
     "title": "Crear cuenta",

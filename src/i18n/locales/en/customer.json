@@ -195,6 +195,11 @@
       "recaptchaLabel": "Security check",
       "submitAction": "Create account"
     },
+    "invitation": {
+      "invalid": "The invitation link expired, was already used or is not valid. You can still create your account.",
+      "notice": "{{businessName}} invited you to create your account. Your email is already filled in and cannot be changed.",
+      "retryAction": "Retry"
+    },
     "subtitle": "Create your account to book and manage your appointments.",
     "success": "Your account is ready. Sign in to continue.",
     "title": "Create account",

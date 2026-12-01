@@ -32,6 +32,7 @@ export const FUNCTION_NAME = Object.freeze({
   UPDATE_SERVICE: "updateService",
   UPDATE_SERVICE_COLLABORATORS: "updateServiceCollaborators",
   VALIDATE_COLLABORATOR_INVITATION: "validateCollaboratorInvitation",
+  VALIDATE_CUSTOMER_INVITATION: "validateCustomerInvitation",
   VALIDATE_SIGN_UP_LINK: "validateSignUpLink",
   VERIFY_RECAPTCHA: "verifyRecaptcha",
 } as const);

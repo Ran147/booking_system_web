@@ -1,4 +1,13 @@
 import type { Auth } from "firebase-admin/auth";
+import {
+  CUSTOMER_INVITATION_ERROR,
+  CUSTOMER_INVITATION_ERROR_REASON,
+} from "../../customers/constants/CustomerInvitationError.constants.js";
+import {
+  findUsableCustomerInvitation,
+  linkInvitedCustomer,
+} from "../../customers/utils/customerInvitationAccess.js";
+import { CallableFailure } from "../../shared/CallableFailure.js";
 import { FIREBASE_AUTH_ERROR_CODE } from "../../shared/constants/FirebaseAuthErrorCode.constants.js";
 import { FIRESTORE_COLLECTION } from "../../shared/constants/FirestoreCollection.constants.js";
 import { USER_ROLE } from "../../shared/constants/UserRole.constants.js";
@@ -51,10 +60,40 @@ const createAccount = async (
   }
 };
 
+// KAN-97 §3.5: before creating anything, the invitation must still work and
+// its email must be the one of the account (D5).
+const assertInvitationForSignUp = async (
+  input: Pick<CompleteCustomerSignUpInput, "firestore" | "now">,
+  invitationToken: string,
+  email: string,
+): Promise<void> => {
+  const invitation = await findUsableCustomerInvitation(
+    input.firestore,
+    invitationToken,
+    input.now,
+  );
+  if (!invitation) {
+    throw new CallableFailure(
+      "failed-precondition",
+      CUSTOMER_INVITATION_ERROR.INVITATION_INVALID,
+      { reason: CUSTOMER_INVITATION_ERROR_REASON.INVITATION_INVALID },
+    );
+  }
+  if (invitation.email !== email) {
+    throw new CallableFailure(
+      "invalid-argument",
+      CUSTOMER_INVITATION_ERROR.EMAIL_MISMATCH,
+      { reason: CUSTOMER_INVITATION_ERROR_REASON.EMAIL_MISMATCH },
+    );
+  }
+};
+
 // Creates a customer account (KAN-123): the Auth user, the role claim and
-// users/{uid}. No business-scoped Customer is created (AS-2). If the claim or
-// the document fail, the new Auth user is deleted so the visitor can try
-// again with the same email (cloud-functions-standards, Auth rollback).
+// users/{uid}. No business-scoped Customer is created (AS-2), unless the
+// visitor came through a business invitation: then the new account is
+// linked to that customer record (KAN-97). If the claim or the document
+// fail, the new Auth user is deleted so the visitor can try again with the
+// same email (cloud-functions-standards, Auth rollback).
 export const handleCompleteCustomerSignUp = async ({
   auth,
   firestore,
@@ -69,6 +108,14 @@ export const handleCompleteCustomerSignUp = async ({
     CUSTOMER_SIGN_UP_ERROR.INVALID_PAYLOAD,
   );
   await verifyRecaptcha(signUpPayload.recaptchaToken);
+  const { invitationToken } = signUpPayload;
+  if (invitationToken) {
+    await assertInvitationForSignUp(
+      { firestore, now },
+      invitationToken,
+      signUpPayload.email,
+    );
+  }
 
   const userId = await createAccount(
     auth,
@@ -77,6 +124,7 @@ export const handleCompleteCustomerSignUp = async ({
     signUpPayload.fullName,
   );
   // AS-4: the same answer as a new account, and no email to the existing one.
+  // An existing account is never linked to an invitation (KAN-97 D6).
   if (!userId) return { verificationEmail: VERIFICATION_EMAIL_STATUS.SENT };
 
   try {
@@ -96,6 +144,14 @@ export const handleCompleteCustomerSignUp = async ({
   } catch (error) {
     await auth.deleteUser(userId).catch(() => undefined);
     throw error;
+  }
+
+  // KAN-97 D4: if the link cannot be made any more (used by another sign-up,
+  // the record changed or the write failed), the account stays unlinked.
+  if (invitationToken) {
+    await linkInvitedCustomer(firestore, invitationToken, userId, now).catch(
+      () => false,
+    );
   }
 
   const isEmailSent = await sendVerificationEmail(
