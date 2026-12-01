@@ -28,7 +28,7 @@ export interface HandleAcceptCollaboratorInvitationInput {
   readonly firestore: Firestore;
   readonly now: Date;
   readonly payload: unknown;
-  readonly verifyRecaptcha: (recaptchaToken: string) => Promise<void>;
+  
 }
 
 const throwInvitationInvalid: () => never = (): never => {
@@ -40,7 +40,7 @@ const throwInvitationInvalid: () => never = (): never => {
 };
 
 /**
- * Activa la cuenta de un colaborador invitado: verifica token y reCAPTCHA,
+ * Activa la cuenta de un colaborador invitado: verifica token,
  * crea el usuario en Auth con rollback si falla Firestore, asigna claims de
  * `collaborator` y pasa el registro a `active` (KAN-79).
  */
@@ -49,15 +49,14 @@ export const handleAcceptCollaboratorInvitation = async ({
   firestore,
   now,
   payload,
-  verifyRecaptcha,
 }: HandleAcceptCollaboratorInvitationInput): Promise<AcceptCollaboratorInvitationResult> => {
-  const { invitationToken, password, recaptchaToken } = parseCallablePayload(
+  const { invitationToken, password} = parseCallablePayload(
     acceptCollaboratorInvitationPayloadSchema,
     payload,
     COLLABORATOR_HANDLER_ERROR.INVALID_PAYLOAD,
   );
 
-  await verifyRecaptcha(recaptchaToken);
+  
 
   const tokenHash = hashInvitationToken(invitationToken);
   const invitationReference = firestore

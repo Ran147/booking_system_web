@@ -1006,57 +1006,7 @@ const createInvitationEmailSender = (
     : undefined;
 };
 
-const verifyRecaptchaTokenOnServer = async (
-  recaptchaToken: string,
-): Promise<void> => {
-  const secretKey = process.env.RECAPTCHA_SECRET_KEY?.trim();
-  if (!secretKey || process.env.VITEST) {
-    return;
-  }
 
-  if (!recaptchaToken) {
-    throw new CallableFailure(
-      "permission-denied",
-      "The reCAPTCHA token was rejected",
-    );
-  }
-
-  let verificationResponse: Response;
-  try {
-    verificationResponse = await fetch(
-      "https://www.google.com/recaptcha/api/siteverify",
-      {
-        body: new URLSearchParams({
-          response: recaptchaToken,
-          secret: secretKey,
-        }),
-        method: HTTP_METHOD.POST,
-      },
-    );
-  } catch {
-    throw new CallableFailure(
-      "unavailable",
-      "The reCAPTCHA verification service could not be reached",
-    );
-  }
-
-  if (!verificationResponse.ok) {
-    throw new CallableFailure(
-      "unavailable",
-      "The reCAPTCHA verification service could not be reached",
-    );
-  }
-
-  const verificationJson = (await verificationResponse.json()) as {
-    success?: boolean;
-  };
-  if (verificationJson.success !== true) {
-    throw new CallableFailure(
-      "permission-denied",
-      "The reCAPTCHA token was rejected",
-    );
-  }
-};
 
 const sendCollaboratorPasswordResetEmail = async (
   auth: Auth,
@@ -2678,7 +2628,6 @@ export default async function handler(
           firestore,
           now: new Date(),
           payload,
-          verifyRecaptcha: verifyRecaptchaTokenOnServer,
         }),
       );
       return;
