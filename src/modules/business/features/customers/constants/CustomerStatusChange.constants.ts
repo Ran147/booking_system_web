@@ -43,12 +43,6 @@ export const CUSTOMER_STATUS_CHANGE_TEXT = Object.freeze({
 export type CustomerStatusChangeText =
   (typeof CUSTOMER_STATUS_CHANGE_TEXT)[keyof typeof CUSTOMER_STATUS_CHANGE_TEXT];
 
-// The status each status changes to from the profile (glossary §4.5).
-export const CUSTOMER_STATUS_TARGET = Object.freeze({
-  [CUSTOMER_STATUS.ACTIVE]: CUSTOMER_STATUS.BLOCKED,
-  [CUSTOMER_STATUS.BLOCKED]: CUSTOMER_STATUS.ACTIVE,
-} as const);
-
 export const CUSTOMER_STATUS_DIALOG = Object.freeze({
   NOTE_ROWS: 4,
 } as const);
@@ -57,6 +51,12 @@ export const CUSTOMER_STATUS_DIALOG = Object.freeze({
 // keep in sync. The same limit as an internal note (AS-7, spec KAN-93 D3).
 export const CUSTOMER_STATUS_NOTE_RULE = Object.freeze({
   MAX_LENGTH: 1000,
+} as const);
+
+// The status each status changes to from the profile (glossary §4.5).
+export const CUSTOMER_STATUS_TARGET = Object.freeze({
+  [CUSTOMER_STATUS.ACTIVE]: CUSTOMER_STATUS.BLOCKED,
+  [CUSTOMER_STATUS.BLOCKED]: CUSTOMER_STATUS.ACTIVE,
 } as const);
 
 export const DEFAULT_CUSTOMER_STATUS_NOTE_VALUES = Object.freeze({
