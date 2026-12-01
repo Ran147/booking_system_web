@@ -10,7 +10,20 @@ export interface SocialLink {
   url: string;
 }
 
-/** Public-facing fields loaded from a business document. */
+/**
+ * Public-facing fields loaded from a business document.
+ * @typedef {BusinessPublicProfile} BusinessPublicProfile
+ * @property {Nullable<string>} [currency] Optional configured ISO currency.
+ * @property {Nullable<string>} contactEmail Optional public contact email.
+ * @property {Nullable<string>} contactPhone Optional public contact phone.
+ * @property {Nullable<string>} description Optional public description.
+ * @property {string} id Business Firestore identifier.
+ * @property {Nullable<string>} logoUrl Optional public logo URL.
+ * @property {string} name Public business name.
+ * @property {string} slug Immutable public URL segment.
+ * @property {SocialLink[]} socialLinks Configured public social links.
+ * @property {BusinessStatus} status Business lifecycle status.
+ */
 export interface BusinessPublicProfile {
   /** Optional configured ISO currency; never inferred. */
   currency?: Nullable<string>;

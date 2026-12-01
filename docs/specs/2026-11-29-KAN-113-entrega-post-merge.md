@@ -1,13 +1,17 @@
-# KAN-113 - Entrega del catalogo publico sobre develop actual
+# KAN-113 ? Entrega del cat?logo p?blico
 
-Base inicial: fa69a5b85e84f13f6f095263d1f1af548625456e.
-Base de integracion actual: b09939f7208dd10722e090b4a5bc37d5346db7fb.
-Tras validar la base inicial se integro el avance concurrente de develop
-(KAN-88, KAN-124 y KAN-126) sin conflictos y se repitieron los controles. Los candidatos anteriores y sus
-merges pendientes permanecen intactos. Se recupera la implementacion aprobada
-KAN-113-final-preparation-20261125, sin crear otra implementacion ni otra demo.
-La SPEC canonica ya contiene AC-KAN-113-01 a 05 y sigue Draft para code review.
-Los documentos anteriores se conservan como checkpoints historicos.
+Estado: **Ratificada / lista para revisi?n en PR**, 2026-12-01.
+Base vigente: `6f6fbef0c33f084b7bc726f70d42d85420e636e9`.
+Se conservan los commits originales y las integraciones locales hasta `909e9b30`; no se recupera c?digo de demos. Los checkpoints anteriores permanecen en Git y en los reportes fechados.
+
+## Ratificaci?n humana
+
+El responsable de la entrega aprob? expresamente el 2026-12-01:
+
+1. Nueve servicios por p?gina con cursores reales, orden determinista, anterior/siguiente, descarte individual de DTO inv?lidos sin romper el cursor, sin duplicados y con aislamiento entre negocios (AC-KAN-113-04, AS-3).
+2. Moneda real opcional: precio con la moneda configurada, o estado seguro de moneda no disponible, sin asumir USD/CRC ni inventar precios (AC-KAN-113-01, AS-1 solamente para KAN-113).
+
+La SPEC can?nica es `src/modules/customer/features/business-home/specs/SPEC.md`. Su ?pica KAN-111 conserva Draft y las historias hermanas no se aprueban aqu?. Seg?n backlog-to-spec, el estado formal Ready requiere aprobaci?n del equipo en el PR; no quedan decisiones funcionales propias de KAN-113 pendientes para solicitar esa revisi?n.
 
 ## Contratos y alcance
 
@@ -46,23 +50,18 @@ delta de detalle y preservar el mapper safeParse y los cursores actuales.
 
 ## Indices y publicacion
 
-Se preservan los diez indices y fieldOverrides de esta base y se agrega una sola
+Se preservan los quince indices y fieldOverrides de esta base y se agrega una sola
 entrada COLLECTION services(status ASC, name ASC). No se despliega. El responsable
 debe publicar el indice al entorno autorizado y esperar READY antes de usar la
 consulta alli; el emulador no acredita indices desplegados. El riesgo heredado
 de creacion de negocios/slugs sigue fuera de alcance.
 
-## SPEC-first y controles
+## Verificaci?n y publicaci?n autorizada
 
-Ejecutar formato, lint global/focalizado, tipos, build, pruebas focales, suite
-general controlada, Rules, Functions y E2E. Functions del candidato debe ser
-identico a la base; cualquier fallo se registra y compara con develop exacto
-cuando corresponda, sin modificar KAN-144 ni reintentar indefinidamente.
-La SPEC precede a esta recuperacion y su ratificacion queda para code review;
-el flujo actual no exige un PR documental separado. Solo crear commits locales
-documental/funcional si pasan todos los controles exigidos. No push, PR,
-despliegues, semillas destructivas ni operaciones productivas.
+AC-KAN-113-01 a 05 se trazan al cat?logo, ViewModel, adaptador de DTO, pruebas de tarjetas/moneda/cursores y E2E. Evidencia completa sobre `909e9b30`: formato, lint global/focalizado, tipos, build y diff-check PASS; 105/105 focalizadas, 1295/1295 generales, 135/135 Rules, 325/325 Functions observadas, 2/2 E2E y Chromium 9/9/8 (26 servicios ?nicos).
 
-## Avance remoto posterior no integrado
+La ratificaci?n y los JSDoc/export de tipos adicionales no cambian el JavaScript ejecutable; se verificar? esa equivalencia y se repetir?n una vez las cuatro puertas obligatorias antes del commit. Los resultados adicionales conservan su procedencia, sin presentarlos como ejecuciones nuevas.
 
-La comprobacion final encontro origin/develop en 30cfe957531cb9b8598fba63f8f9a07d5463a06e (KAN-90, KAN-125 y KAN-127), posterior a la base probada b09939f7208dd10722e090b4a5bc37d5346db7fb. No se integra otro avance ni se completa el merge propio mientras Functions falle. Esta evidencia NO valida el ultimo HEAD remoto. KAN-90 agrega dos indices bookings y currency opcional a BusinessGate (mismo campo del negocio, sin default); deben preservarse al sincronizar. Conciliar tambien locales y nuevas restricciones Rules del ultimo develop, sin sobrescribirlos con la preparacion. El candidato no esta listo para PR contra ese ultimo HEAD.
+El timeout hist?rico compartido de Functions no est? declarado corregido: AC-KAN-59-07 pas? en 3990 ms y fall? en 5785 ms con l?mite de 5000 ms y advertencias Transaction lock timeout; hubo 250/251 y fallos KAN-144 en checkpoints previos. La autorizaci?n del l?der, transmitida por el usuario el 2026-11-30, permite continuar con el fallo conocido documentado; no modifica pol?ticas, aserciones ni timeouts. El ?ltimo 325/325 no demuestra una correcci?n definitiva.
+
+Autorizaci?n de publicaci?n: usuario, 2026-12-01, push normal de esta rama y un PR hacia develop, solicitando revisi?n humana y respetando dos PR propios abiertos como m?ximo. Sin merge, despliegues, cambios productivos, nuevas historias ni modificaciones a otros worktrees. El ?ndice debe coordinarse con el equipo y alcanzar READY antes del uso en el entorno correspondiente.

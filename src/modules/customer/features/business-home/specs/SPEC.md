@@ -5,8 +5,13 @@
 | Portal | customer |
 | Feature folder | `src/modules/customer/features/business-home/` |
 | Stories | KAN-112, KAN-113, KAN-114, KAN-115, KAN-116 |
-| Status | Draft |
+| Status | Draft (epic; sibling stories remain unapproved) |
+| KAN-113 delivery | Ratified / ready for PR review, 2026-12-01; formal team approval remains pending in the PR |
 | Depends on | Q4 decided 2026-09-28 (business pages under `/:businessSlug`, `Business.slug`); Q6 decided 2026-09-28 (a customer account is mandatory to book); Q2 and Q7 decided 2026-09-28 (the `slug` is set at subscriber sign-up, KAN-25; a `pending` or `rejected` business has no public page); PROP-4 business profile (where the subscriber edits `logoUrl` and `description`); customer sign-up spec (KAN-122) and customer sign-in (KAN-128, `src/modules/auth`) for the visitor path of KAN-116; KAN-30 service management (catalog data, discounts KAN-60); KAN-64 business hours; `service-selection` spec (KAN-134); customer layout spec (KAN-96, KAN-117) |
+
+## KAN-113 human ratification ? 2026-12-01
+
+The delivery owner expressly approved AS-3 pagination and the KAN-113 currency portion of AS-1 in the publication instruction. No other story or assumption is approved by this record. These are the only KAN-113 functional decisions awaiting ratification; the epic stays Draft. Under `backlog-to-spec`, formal Ready requires team approval in the PR; this scoped ratification permits submission for that review. Implementation and evidence: `docs/specs/2026-11-29-KAN-113-entrega-post-merge.md` and `docs/reviews/2026-12-01-KAN-113-entrega-autorizada.md`.
 
 ## Intent
 A person who opens a business's page in the customer portal learns what the business is and what it offers: general information, the catalog of active services with their details and current promotions. A signed-in customer can start a booking directly from the service they want; a visitor who tries to book is asked to sign in or sign up first and then continues at the same service (Q6).
@@ -55,7 +60,7 @@ A person who opens a business's page in the customer portal learns what the busi
 - [ ] **AC-KAN-112-10** · edge · Given a business whose status is `pending` (awaiting approval) or `rejected`, when anyone opens `/<businessSlug>`, then `common:errors.notFound` is shown, exactly as for a slug that does not exist; no name, catalog or booking action is shown. See AS-13. [KAN-112, KAN-176, PROP-1]
 
 ### KAN-113 — Browse the catalog of available services
-- [ ] **AC-KAN-113-01** · happy · Given a business with `active` services, when the customer is on its home page, then the catalog lists only its `active` services, each with name, price (from `priceInCents` in the business currency) and `durationMinutes`. [KAN-113]
+- [ ] **AC-KAN-113-01** · happy · Given a business with `active` services, when the customer is on its home page, then the catalog lists only its `active` services, each with name, price (from `priceInCents` in the real business currency, or `customer:businessHome.catalog.currencyUnavailable` when unavailable) and `durationMinutes`. [KAN-113]
 - [ ] **AC-KAN-113-02** · error · Given the catalog cannot be loaded because of the network, when the page loads, then `common:errors.network` is shown with a retry action and the business information stays visible. [KAN-113]
 - [ ] **AC-KAN-113-03** · edge · Given a business with no `active` services, when the catalog loads, then the empty state `customer:businessHome.catalog.empty` is shown and no booking action is offered. [KAN-113]
 - [ ] **AC-KAN-113-04** · edge · Given a business with more `active` services than one page holds, when the customer reaches the end of the loaded list, then they can load the next page; the whole collection is never loaded at once. See AS-3. [KAN-113]
@@ -94,9 +99,9 @@ A person who opens a business's page in the customer portal learns what the busi
 ## Assumptions (to confirm)
 | Id | Assumption | Affects |
 | --- | --- | --- |
-| AS-1 | `Business` has public fields `currency` (ISO 4217 code), `logoUrl` and `description`; the names are proposals to add to `domain-glossary`. | AC-KAN-112-01, AC-KAN-113-01, AC-KAN-114-01 |
+| AS-1 | For KAN-113 only, optional actual `Business.currency` is ratified on 2026-12-01: use the configured ISO currency or show currency unavailable, never infer USD/CRC. The `logoUrl` / `description` assumptions and sibling-story decisions remain pending. | AC-KAN-112-01, AC-KAN-113-01, AC-KAN-114-01 |
 | AS-2 | A business that is `inactive` or `suspended` keeps its page visible (read-only, KAN-49) but accepts no new bookings from customers; the page shows `customer:businessHome.business.unavailable`. | AC-KAN-112-06, AC-KAN-116-04 |
-| AS-3 | The catalog loads with cursor pagination, `PAGINATION.DEFAULT_PAGE_SIZE` per page, ordered by service name, with a "load more" action. | AC-KAN-113-04 |
+| AS-3 | Ratified for KAN-113 on 2026-12-01: nine source documents per cursor page, deterministic service-name ordering, previous/next navigation, no whole-collection read. Invalid DTOs are individually discarded; the cursor remains the last examined source document, including on fully discarded pages. Render up to nine valid services without filling pages by scanning; prevent duplicates and cross-business data. | AC-KAN-113-04 |
 | AS-4 | Durations under 60 minutes are shown in minutes; 60 or more as hours and minutes. | AC-KAN-114-04 |
 | AS-5 | The service image from KAN-54 is shown in the details when present; it is optional. | AC-KAN-114-05 |
 | AS-6 | A discounted price is floored at zero. | AC-KAN-115-04 |
