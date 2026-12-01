@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { handleChangeCustomerStatus } from "../../customers/handlers/handleChangeCustomerStatus.js";
 import { FIRESTORE_COLLECTION } from "../../shared/constants/FirestoreCollection.constants.js";
 import { SERVICE_STATUS } from "../../shared/constants/ServiceStatus.constants.js";
 import { USER_ROLE } from "../../shared/constants/UserRole.constants.js";
@@ -373,6 +374,30 @@ describe("createBooking", () => {
     expect(error.message).toBe(
       "customer:bookingCheckout.confirm.customerBlockedError",
     );
+  });
+
+  it("AC-KAN-94-01: a customer the business unblocked can book again", async () => {
+    await firestore
+      .collection(FIRESTORE_COLLECTION.BUSINESSES)
+      .doc(TEST_BUSINESS_ID)
+      .collection(FIRESTORE_COLLECTION.CUSTOMERS)
+      .doc(CALLER_AUTH.uid)
+      .set({ status: "blocked", userId: CALLER_AUTH.uid });
+    await handleChangeCustomerStatus({
+      caller: { role: USER_ROLE.SUBSCRIBER, uid: "owner-uid" },
+      firestore,
+      now: new Date(),
+      payload: {
+        businessId: TEST_BUSINESS_ID,
+        customerId: CALLER_AUTH.uid,
+        note: "Ya pagó lo pendiente",
+        status: "active",
+      },
+    });
+
+    const response = await bookFreeSlot();
+
+    expect(response.status).toBe("confirmed");
   });
 
   const REQUEST_ID = "5f0c8a52-3b0e-4c1d-9a51-6f1e2b7c9d10";

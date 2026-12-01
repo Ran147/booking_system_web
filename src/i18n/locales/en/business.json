@@ -298,6 +298,19 @@
       "noVisits": "No visits yet",
       "phoneLabel": "Phone",
       "title": "Customer profile"
+    },
+    "statusHistory": {
+      "empty": "This customer was never blocked.",
+      "title": "Status history"
+    },
+    "unblock": {
+      "action": "Unblock",
+      "alreadyActiveError": "This customer was already unblocked. We refreshed their profile.",
+      "confirmAction": "Unblock customer",
+      "description": "The customer will be able to book with your business again. The note is internal: the customer will never see it.",
+      "noteLabel": "Internal note",
+      "success": "Customer unblocked.",
+      "title": "Unblock customer"
     }
   },
   "errors": {

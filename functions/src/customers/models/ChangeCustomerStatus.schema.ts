@@ -3,7 +3,7 @@ import { CUSTOMER_STATUS } from "../../shared/constants/CustomerStatus.constants
 import { CUSTOMER_STATUS_NOTE_RULE } from "../constants/CustomerStatusNote.constants.js";
 
 // The same rules as the block dialog, checked again on the server
-// (cloud-functions-standards §3). Only `blocked` until KAN-94 (spec KAN-93 D2).
+// (cloud-functions-standards §3). `blocked` (KAN-93) or `active` (KAN-94).
 export const changeCustomerStatusPayloadSchema = z.object({
   businessId: z.string().min(1),
   customerId: z.string().min(1),
@@ -12,5 +12,5 @@ export const changeCustomerStatusPayloadSchema = z.object({
     .trim()
     .min(CUSTOMER_STATUS_NOTE_RULE.MIN_LENGTH)
     .max(CUSTOMER_STATUS_NOTE_RULE.MAX_LENGTH),
-  status: z.literal(CUSTOMER_STATUS.BLOCKED),
+  status: z.enum([CUSTOMER_STATUS.ACTIVE, CUSTOMER_STATUS.BLOCKED]),
 });

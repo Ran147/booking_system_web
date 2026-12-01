@@ -1,4 +1,4 @@
-import { waitFor } from "@testing-library/react";
+import { waitFor, within } from "@testing-library/react";
 import { FirebaseError } from "firebase/app";
 import {
   FunctionsError,
@@ -7,6 +7,7 @@ import {
 import type { RouteObject } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  ARIA_ROLE,
   CURRENCY_CODE,
   ERROR_MESSAGE_KEY,
   FIREBASE_ERROR_CODE,
@@ -455,5 +456,204 @@ describe("CustomerProfilePage block a customer (KAN-93)", () => {
       await profile.findCustomerStatus(CUSTOMER_STATUS.BLOCKED),
     ).toBeInTheDocument();
     expect(profile.queryBlockAction()).toBeNull();
+  });
+});
+
+describe("CustomerProfilePage unblock a customer (KAN-94)", () => {
+  const UNBLOCK_NOTE = "Pagó lo pendiente";
+  const BLOCKED_ANA: CustomerDetail = {
+    ...ANA,
+    status: CUSTOMER_STATUS.BLOCKED,
+    statusHistory: [
+      {
+        changedAt: new Date("2026-11-10T15:00:00.000Z"),
+        note: "No se presentó tres veces",
+        status: CUSTOMER_STATUS.BLOCKED,
+      },
+    ],
+  };
+
+  const mockBusinessStatus = (status: BusinessStatus): void => {
+    vi.mocked(fetchBusinessGate).mockResolvedValue({
+      currency: null,
+      name: "Salon Central",
+      rejectionReason: null,
+      signedUpAt: null,
+      status,
+      timeZone: BUSINESS_TIME_ZONE,
+    });
+  };
+
+  const rejectUnblockWith = (
+    code: FunctionsErrorCodeCore,
+    reason?: string,
+  ): void => {
+    vi.mocked(changeCustomerStatus).mockRejectedValue(
+      new FunctionsError(code, code, reason ? { reason } : undefined),
+    );
+  };
+
+  const fillUnblock = async (
+    profile: ReturnType<typeof createCustomerProfileScreen>,
+    note: string = UNBLOCK_NOTE,
+  ): Promise<void> => {
+    await profile.openUnblockDialog();
+    await profile.typeUnblockNote(note);
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockBusinessStatus(BUSINESS_STATUS.ACTIVE);
+    vi.mocked(fetchCustomerDetail).mockResolvedValue(BLOCKED_ANA);
+    vi.mocked(fetchCustomerBookingsPage).mockResolvedValue({
+      items: [],
+      nextCursor: null,
+    });
+    vi.mocked(fetchCustomerMetrics).mockResolvedValue({
+      cancelledCount: 0,
+      lastVisitAt: null,
+      noShowCount: 0,
+      totalCount: 0,
+    });
+    vi.mocked(changeCustomerStatus).mockResolvedValue({
+      customerId: ANA.id,
+      status: CUSTOMER_STATUS.ACTIVE,
+    });
+  });
+
+  it("AC-KAN-94-01 / AC-KAN-94-05: unblocks with the note, shows active and adds the change to the history", async () => {
+    const profile = renderProfile();
+    await fillUnblock(profile);
+    const unblockedAt = new Date("2026-11-20T16:30:00.000Z");
+    vi.mocked(fetchCustomerDetail).mockResolvedValue({
+      ...BLOCKED_ANA,
+      status: CUSTOMER_STATUS.ACTIVE,
+      statusHistory: [
+        ...(BLOCKED_ANA.statusHistory ?? []),
+        {
+          changedAt: unblockedAt,
+          note: UNBLOCK_NOTE,
+          status: CUSTOMER_STATUS.ACTIVE,
+        },
+      ],
+    });
+
+    await profile.confirmUnblock();
+
+    expect(changeCustomerStatus).toHaveBeenCalledWith({
+      businessId: SUBSCRIBER_SESSION.businessId,
+      customerId: ANA.id,
+      note: UNBLOCK_NOTE,
+      status: CUSTOMER_STATUS.ACTIVE,
+    });
+    await waitFor(() => {
+      expect(profile.queryUnblockDialog()).toBeNull();
+    });
+    expect(await profile.findBlockAction()).toBeInTheDocument();
+    const history = await profile.findStatusHistory();
+    await waitFor(() => {
+      expect(within(history).getAllByRole(ARIA_ROLE.LIST_ITEM)).toHaveLength(2);
+    });
+    const [newest, oldest] = within(history).getAllByRole(ARIA_ROLE.LIST_ITEM);
+    expect(newest).toHaveTextContent(UNBLOCK_NOTE);
+    expect(newest).toHaveTextContent(
+      formatDateTime(unblockedAt, BUSINESS_TIME_ZONE, testI18n.language),
+    );
+    expect(oldest).toHaveTextContent("No se presentó tres veces");
+  });
+
+  it("AC-KAN-94-02: an empty note shows validation:required and unblocks nobody", async () => {
+    const profile = renderProfile();
+    await fillUnblock(profile, "   ");
+
+    await profile.confirmUnblock();
+
+    expect(
+      await profile.findText(testI18n.t("validation:required")),
+    ).toBeInTheDocument();
+    expect(changeCustomerStatus).not.toHaveBeenCalled();
+  });
+
+  it.each([BUSINESS_STATUS.INACTIVE, BUSINESS_STATUS.SUSPENDED])(
+    "AC-KAN-94-03: a %s business sees the unblock action disabled",
+    async (status) => {
+      mockBusinessStatus(status);
+      const profile = renderProfile();
+
+      await waitFor(async () => {
+        expect(await profile.findUnblockAction()).toBeDisabled();
+      });
+    },
+  );
+
+  it("AC-KAN-94-03: a business that became read-only with the dialog open shows business:errors.readOnly", async () => {
+    rejectUnblockWith(
+      "failed-precondition",
+      CHANGE_CUSTOMER_STATUS_ERROR_REASON.BUSINESS_READ_ONLY,
+    );
+    const profile = renderProfile();
+    await fillUnblock(profile);
+
+    await profile.confirmUnblock();
+
+    expect(
+      await profile.findText(testI18n.t("business:errors.readOnly")),
+    ).toBeInTheDocument();
+  });
+
+  it("AC-KAN-94-04: a network failure keeps the dialog open with the note and the customer blocked", async () => {
+    rejectUnblockWith("unavailable");
+    const profile = renderProfile();
+    await fillUnblock(profile);
+
+    await profile.confirmUnblock();
+
+    expect(
+      await profile.findText(testI18n.t(`common:${ERROR_MESSAGE_KEY.NETWORK}`)),
+    ).toBeInTheDocument();
+    expect(profile.queryUnblockDialog()).not.toBeNull();
+    expect(
+      await profile.findAllText(
+        testI18n.t(`common:customerStatus.${CUSTOMER_STATUS.BLOCKED}`),
+      ),
+    ).not.toHaveLength(0);
+  });
+
+  it("a customer someone else already unblocked shows alreadyActiveError", async () => {
+    rejectUnblockWith(
+      "failed-precondition",
+      CHANGE_CUSTOMER_STATUS_ERROR_REASON.INVALID_TRANSITION,
+    );
+    const profile = renderProfile();
+    await fillUnblock(profile);
+
+    await profile.confirmUnblock();
+
+    expect(
+      await profile.findText(
+        testI18n.t("business:customers.unblock.alreadyActiveError"),
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("cancelling the dialog unblocks nobody", async () => {
+    const profile = renderProfile();
+    await fillUnblock(profile);
+
+    await profile.cancelBlock();
+
+    expect(profile.queryUnblockDialog()).toBeNull();
+    expect(changeCustomerStatus).not.toHaveBeenCalled();
+  });
+
+  it("AC-KAN-94-05: a customer that never changed status shows the empty history", async () => {
+    vi.mocked(fetchCustomerDetail).mockResolvedValue(ANA);
+    const profile = renderProfile();
+
+    const history = await profile.findStatusHistory();
+
+    expect(history).toHaveTextContent(
+      testI18n.t("business:customers.statusHistory.empty"),
+    );
   });
 });

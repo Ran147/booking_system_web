@@ -9,6 +9,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BOOKING_STATUS } from "@/domain";
 import type { PageCursor } from "@/types";
+import { mapCustomerDetail } from "../api/CustomerDocument.schema";
 import { fetchCustomerBookingsPage } from "../api/fetchCustomerBookingsPage";
 import { fetchCustomerMetrics } from "../api/fetchCustomerMetrics";
 
@@ -135,5 +136,43 @@ describe("customer profile data (KAN-90)", () => {
       noShowCount: 0,
       totalCount: 0,
     });
+  });
+});
+
+describe("mapCustomerDetail status history (KAN-94)", () => {
+  const buildCustomerDocument = (
+    fields: Record<string, unknown>,
+  ): Parameters<typeof mapCustomerDetail>[0] =>
+    ({
+      ["data"]: () => ({ fullName: "Ana", status: "active", ...fields }),
+      id: CUSTOMER_ID,
+    }) as unknown as Parameters<typeof mapCustomerDetail>[0];
+
+  it("AC-KAN-94-05: reads each change with its date, note and status", () => {
+    const changedAt = new Date("2026-11-10T15:00:00.000Z");
+
+    const customer = mapCustomerDetail(
+      buildCustomerDocument({
+        status: "blocked",
+        statusHistory: [
+          {
+            changedAt: { toDate: (): Date => changedAt },
+            changedBy: "owner-uid",
+            note: "No se presentó",
+            status: "blocked",
+          },
+        ],
+      }),
+    );
+
+    expect(customer.statusHistory).toEqual([
+      { changedAt, note: "No se presentó", status: "blocked" },
+    ]);
+  });
+
+  it("accepts a customer that never changed status", () => {
+    expect(mapCustomerDetail(buildCustomerDocument({})).statusHistory).toEqual(
+      [],
+    );
   });
 });

@@ -5,6 +5,7 @@ import type {
 import { z } from "zod";
 import { CUSTOMER_STATUS } from "@/domain";
 import type { CustomerDetail, CustomerListItem } from "../models";
+import { timestampSchema } from "./CustomerNoteDocument.schema";
 
 // Only the fields the list shows. A Customer created by a booking may lack
 // any contact field the account did not have, so they are all optional.
@@ -15,6 +16,16 @@ const customerDocumentSchema = z.object({
   fullName: z.string().nullish(),
   phone: z.string().nullish(),
   status: z.enum([CUSTOMER_STATUS.ACTIVE, CUSTOMER_STATUS.BLOCKED]),
+  // Each block and unblock (KAN-93, KAN-94); written only by the server.
+  statusHistory: z
+    .array(
+      z.object({
+        changedAt: timestampSchema,
+        note: z.string(),
+        status: z.enum([CUSTOMER_STATUS.ACTIVE, CUSTOMER_STATUS.BLOCKED]),
+      }),
+    )
+    .optional(),
   userId: z.string().nullish(),
 });
 
@@ -49,5 +60,11 @@ export const mapCustomerDetail = (
     isAnonymized: Boolean(customerData.anonymizedAt),
     phone: customerData.phone ?? null,
     status: customerData.status,
+    // Each block and unblock, oldest first (KAN-94).
+    statusHistory: (customerData.statusHistory ?? []).map((change) => ({
+      changedAt: change.changedAt.toDate(),
+      note: change.note,
+      status: change.status,
+    })),
   };
 };

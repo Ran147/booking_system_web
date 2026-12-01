@@ -298,6 +298,19 @@
       "noVisits": "Sin visitas todavía",
       "phoneLabel": "Teléfono",
       "title": "Perfil del cliente"
+    },
+    "statusHistory": {
+      "empty": "Este cliente nunca fue bloqueado.",
+      "title": "Historial de estados"
+    },
+    "unblock": {
+      "action": "Desbloquear",
+      "alreadyActiveError": "Este cliente ya estaba desbloqueado. Actualizamos su perfil.",
+      "confirmAction": "Desbloquear cliente",
+      "description": "El cliente podrá volver a reservar en tu negocio. La nota es interna: el cliente nunca la verá.",
+      "noteLabel": "Nota interna",
+      "success": "Cliente desbloqueado.",
+      "title": "Desbloquear cliente"
     }
   },
   "errors": {

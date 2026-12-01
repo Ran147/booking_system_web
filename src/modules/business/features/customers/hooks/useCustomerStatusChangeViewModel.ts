@@ -4,48 +4,56 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/components/common";
 import { I18N_NAMESPACE } from "@/constants";
-import { CUSTOMER_STATUS } from "@/domain";
 import { useCurrentBusiness } from "@/modules/auth";
 import type { Nullable } from "@/types";
 import { useIsCustomerBusinessReadOnly } from "./useIsCustomerBusinessReadOnly";
 import { useChangeCustomerStatusMutation } from "../api";
 import {
   CHANGE_CUSTOMER_STATUS_ERROR_REASON,
-  CUSTOMER_BLOCK_MESSAGE_KEY,
+  CUSTOMER_STATUS_CHANGE_MESSAGE_KEY,
+  CUSTOMER_STATUS_CHANGE_TEXT,
+  CUSTOMER_STATUS_TARGET,
   DEFAULT_CUSTOMER_STATUS_NOTE_VALUES,
+  type CustomerStatusChangeText,
 } from "../constants";
 import {
   customerStatusNoteSchema,
   type ChangeCustomerStatusMutationError,
-  type CustomerBlockViewModel,
   type CustomerDetail,
+  type CustomerStatusChangeViewModel,
   type CustomerStatusNoteValues,
 } from "../models";
 
-const toServerErrorKey = (error: ChangeCustomerStatusMutationError): string => {
+const toServerErrorKey = (
+  error: ChangeCustomerStatusMutationError,
+  text: CustomerStatusChangeText,
+): string => {
   if (error.reason === CHANGE_CUSTOMER_STATUS_ERROR_REASON.BUSINESS_READ_ONLY) {
-    return CUSTOMER_BLOCK_MESSAGE_KEY.READ_ONLY;
+    return CUSTOMER_STATUS_CHANGE_MESSAGE_KEY.READ_ONLY;
   }
   if (error.reason === CHANGE_CUSTOMER_STATUS_ERROR_REASON.INVALID_TRANSITION) {
-    return CUSTOMER_BLOCK_MESSAGE_KEY.ALREADY_BLOCKED;
+    return text.ALREADY_DONE_ERROR;
   }
   return `${I18N_NAMESPACE.COMMON}:${error.messageKey}`;
 };
 
 /**
- * Bloquear a un cliente del negocio con un motivo interno (KAN-93). El negocio
- * sale siempre de la sesion; si falla, el dialogo sigue abierto con el motivo
- * escrito (AC-KAN-93-05).
+ * Bloquear (KAN-93) o desbloquear (KAN-94) a un cliente del negocio con una
+ * nota interna. El destino sale del estado actual (glosario §4.5) y el negocio
+ * siempre de la sesion; si falla, el dialogo sigue abierto con la nota escrita
+ * (AC-KAN-93-05, AC-KAN-94-04).
  * @param {CustomerDetail} customer - Cliente del perfil.
- * @returns {CustomerBlockViewModel}
+ * @returns {CustomerStatusChangeViewModel}
  */
-export const useCustomerBlockViewModel = (
+export const useCustomerStatusChangeViewModel = (
   customer: CustomerDetail,
-): CustomerBlockViewModel => {
+): CustomerStatusChangeViewModel => {
   const { businessId } = useCurrentBusiness();
   const { t } = useTranslation([I18N_NAMESPACE.BUSINESS]);
   const isReadOnly = useIsCustomerBusinessReadOnly(businessId);
   const changeStatusMutation = useChangeCustomerStatusMutation();
+  const targetStatus = CUSTOMER_STATUS_TARGET[customer.status];
+  const text = CUSTOMER_STATUS_CHANGE_TEXT[targetStatus];
 
   const [isOpen, setIsOpen] = useState(false);
   const [serverErrorKey, setServerErrorKey] = useState<Nullable<string>>(null);
@@ -62,7 +70,7 @@ export const useCustomerBlockViewModel = (
     form.reset({ ...DEFAULT_CUSTOMER_STATUS_NOTE_VALUES });
   };
 
-  const submitBlock = async (
+  const submitStatusChange = async (
     values: CustomerStatusNoteValues,
   ): Promise<void> => {
     setServerErrorKey(null);
@@ -71,19 +79,18 @@ export const useCustomerBlockViewModel = (
         businessId,
         customerId: customer.id,
         note: values.note,
-        status: CUSTOMER_STATUS.BLOCKED,
+        status: targetStatus,
       });
-      toast.success(t("business:customers.block.success"));
+      toast.success(t(text.SUCCESS));
       handleClose();
     } catch (error) {
       setServerErrorKey(
-        toServerErrorKey(error as ChangeCustomerStatusMutationError),
+        toServerErrorKey(error as ChangeCustomerStatusMutationError, text),
       );
     }
   };
 
   return {
-    canBlock: customer.status === CUSTOMER_STATUS.ACTIVE,
     form,
     handleClose,
     // A request that failed after the dialog was closed must not show its
@@ -92,10 +99,12 @@ export const useCustomerBlockViewModel = (
       setServerErrorKey(null);
       setIsOpen(true);
     },
-    handleSubmit: form.handleSubmit(submitBlock),
+    handleSubmit: form.handleSubmit(submitStatusChange),
     isOpen,
     isReadOnly,
     isSubmitting: changeStatusMutation.isPending,
     serverErrorKey,
+    targetStatus,
+    text,
   };
 };
