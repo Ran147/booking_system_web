@@ -126,6 +126,7 @@ describe("CollaboratorPermissionsPage (KAN-86)", () => {
     });
     vi.mocked(fetchBusinessStatus).mockResolvedValue(BUSINESS_STATUS.ACTIVE);
     vi.mocked(businessLayoutApi.fetchBusinessGate).mockResolvedValue({
+      currency: null,
       name: "Salon Central",
       rejectionReason: null,
       signedUpAt: new Date("2026-10-01T00:00:00.000Z"),

@@ -5,9 +5,12 @@ import {
   FIREBASE_ERROR_CODE,
   FUNCTION_NAME,
   ROUTE_PATH,
+  SEARCH_PARAM,
   type ValidationMessageKey,
 } from "@/constants";
+import { PASSWORD_RULE_ID } from "@/domain";
 import { GuestOnly, type Session } from "@/modules/auth";
+import { SignInPage } from "@/modules/auth/SignInPage";
 import { callFunction } from "@/services/firebase/callFunction";
 import { renderRoutesWithProviders } from "@/test-utils/renderRoutesWithProviders";
 import {
@@ -52,17 +55,23 @@ const SIGN_UP_ROUTES: RouteObject[] = [
     path: ROUTE_PATH.CUSTOMER.ROOT,
   },
   { element: <p>{HOME_TEXT}</p>, path: ROUTE_PATH.LANDING.HOME },
+  // The real sign-in page: KAN-127 ends there.
+  { Component: SignInPage, path: ROUTE_PATH.AUTH.SIGN_IN },
 ];
 
 const renderSignUpPage = (
   session: Session = SIGNED_OUT_SESSION,
+  initialPath: string = SIGN_UP_PATH,
 ): CustomerSignUpPageObject => {
-  renderRoutesWithProviders(SIGN_UP_ROUTES, {
-    initialPath: SIGN_UP_PATH,
+  const { router } = renderRoutesWithProviders(SIGN_UP_ROUTES, {
+    initialPath,
     session,
   });
-  return createCustomerSignUpPage();
+  return createCustomerSignUpPage(router);
 };
+
+const signUpPathWithRedirect = (redirectPath: string): string =>
+  `${SIGN_UP_PATH}?${SEARCH_PARAM.REDIRECT_TO}=${encodeURIComponent(redirectPath)}`;
 
 const VALID_VALUES = Object.freeze({
   email: "  Ana.Perez@Demo.test ",
@@ -117,9 +126,7 @@ describe("CustomerSignUpPage (KAN-123)", () => {
     await fillValidForm(signUpPage);
     await signUpPage.clickSubmit();
 
-    expect(
-      await screen.findByText(testI18n.t("customer:signUp.verification.sent")),
-    ).toBeInTheDocument();
+    expect(await signUpPage.findSignUpSuccess()).toBeInTheDocument();
     expect(callFunction).toHaveBeenCalledTimes(1);
     expect(callFunction).toHaveBeenCalledWith(
       FUNCTION_NAME.COMPLETE_CUSTOMER_SIGN_UP,
@@ -187,7 +194,7 @@ describe("CustomerSignUpPage (KAN-123)", () => {
     expect(await findValidationMessage("phoneInvalid")).toBeInTheDocument();
   });
 
-  it("AC-KAN-124-02 (field rule): a weak password shows passwordTooWeak and creates nothing", async () => {
+  it("AC-KAN-124-02: a weak password shows passwordTooWeak and creates nothing", async () => {
     const signUpPage = renderSignUpPage();
     await signUpPage.findTitle();
     await signUpPage.typeInto("fullName", "Ana Pérez");
@@ -253,9 +260,9 @@ describe("CustomerSignUpPage (KAN-123)", () => {
 
     await signUpPage.clickSubmit();
 
-    expect(
-      await screen.findByText(testI18n.t("customer:signUp.verification.sent")),
-    ).toBeInTheDocument();
+    expect(await signUpPage.findSignUpSuccess()).toHaveTextContent(
+      testI18n.t("customer:signUp.verification.sent"),
+    );
   });
 
   it("AC-KAN-126-04 (result): when the email could not be sent the account still exists and sendFailed is shown", async () => {
@@ -266,8 +273,13 @@ describe("CustomerSignUpPage (KAN-123)", () => {
 
     await signUpPage.clickSubmit();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      testI18n.t("customer:signUp.verification.sendFailed"),
+    expect(
+      await screen.findByText(
+        testI18n.t("customer:signUp.verification.sendFailed"),
+      ),
+    ).toBeInTheDocument();
+    expect(signUpPage.getSignUpSuccess()).toHaveTextContent(
+      testI18n.t("customer:signUp.success"),
     );
   });
 
@@ -288,9 +300,7 @@ describe("CustomerSignUpPage (KAN-123)", () => {
       expect(signUpPage.getSubmitButton()).toBeDisabled();
     });
     resolveSignUp({ verificationEmail: VERIFICATION_EMAIL_STATUS.SENT });
-    expect(
-      await screen.findByText(testI18n.t("customer:signUp.verification.sent")),
-    ).toBeInTheDocument();
+    expect(await signUpPage.findSignUpSuccess()).toBeInTheDocument();
     expect(callFunction).toHaveBeenCalledTimes(1);
   });
 
@@ -303,5 +313,252 @@ describe("CustomerSignUpPage (KAN-123)", () => {
         name: testI18n.t("customer:signUp.title"),
       }),
     ).toBeNull();
+  });
+});
+
+describe("CustomerSignUpPage redirect to sign-in (KAN-127)", () => {
+  beforeEach(() => {
+    answerSignUpWith(VERIFICATION_EMAIL_STATUS.SENT);
+  });
+
+  afterEach(() => {
+    vi.mocked(callFunction).mockReset();
+    vi.unstubAllGlobals();
+  });
+
+  it("AC-KAN-127-01 / AC-KAN-127-03 / AC-KAN-127-04: goes to sign-in signed out, with the email filled in and the business as the way back", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await fillValidForm(signUpPage);
+
+    await signUpPage.clickSubmit();
+
+    expect(await signUpPage.findSignUpSuccess()).toHaveTextContent(
+      testI18n.t("customer:signUp.success"),
+    );
+    expect(signUpPage.getLocation()).toEqual({
+      pathname: ROUTE_PATH.AUTH.SIGN_IN,
+      redirectTo: `/${BUSINESS_SLUG}`,
+    });
+    // AS-9: the email, never the password.
+    expect(signUpPage.getSignInEmail()).toHaveValue("Ana.Perez@Demo.test");
+    expect(screen.queryByDisplayValue(STRONG_PASSWORD)).toBeNull();
+  });
+
+  it("AC-KAN-127-02: a failed sign-up stays on the form", async () => {
+    vi.stubGlobal("navigator", { ...navigator, onLine: false });
+    rejectSignUpWith(FIREBASE_ERROR_CODE.FUNCTIONS_INTERNAL);
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await fillValidForm(signUpPage);
+
+    await signUpPage.clickSubmit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      testI18n.t("common:errors.network"),
+    );
+    expect(signUpPage.getLocation().pathname).toBe(SIGN_UP_PATH);
+    expect(signUpPage.getSubmitButton()).toBeInTheDocument();
+  });
+
+  it("AC-KAN-127-05: a visitor who came from a book action goes back to that service after signing in", async () => {
+    const bookPath = `/${BUSINESS_SLUG}/book/service-cut`;
+    const signUpPage = renderSignUpPage(
+      SIGNED_OUT_SESSION,
+      signUpPathWithRedirect(bookPath),
+    );
+    await signUpPage.findTitle();
+    await fillValidForm(signUpPage);
+
+    await signUpPage.clickSubmit();
+
+    await signUpPage.findSignUpSuccess();
+    expect(signUpPage.getLocation()).toEqual({
+      pathname: ROUTE_PATH.AUTH.SIGN_IN,
+      redirectTo: bookPath,
+    });
+  });
+
+  it.each([
+    ["another business", "/estetica-luna/book/service-cut"],
+    ["another site", "https://evil.example/barberia-centro"],
+    ["a portal that is not a business", ROUTE_PATH.BUSINESS.ROOT],
+  ])(
+    "a redirectTo to %s goes back to this business instead",
+    async (_description, redirectPath) => {
+      const signUpPage = renderSignUpPage(
+        SIGNED_OUT_SESSION,
+        signUpPathWithRedirect(redirectPath),
+      );
+      await signUpPage.findTitle();
+      await fillValidForm(signUpPage);
+
+      await signUpPage.clickSubmit();
+
+      await signUpPage.findSignUpSuccess();
+      expect(signUpPage.getLocation().redirectTo).toBe(`/${BUSINESS_SLUG}`);
+    },
+  );
+});
+
+describe("CustomerSignUpPage password strength (KAN-124)", () => {
+  beforeEach(() => {
+    answerSignUpWith(VERIFICATION_EMAIL_STATUS.SENT);
+  });
+
+  afterEach(() => {
+    vi.mocked(callFunction).mockReset();
+  });
+
+  it("AC-KAN-124-04: an empty password shows every rule as not met and no error", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+
+    expect(signUpPage.getStrengthStatus()).toHaveTextContent(
+      testI18n.t("common:auth.password.strengthEmpty"),
+    );
+    for (const ruleId of Object.values(PASSWORD_RULE_ID)) {
+      expect(signUpPage.getPasswordRule(ruleId)).toHaveTextContent(
+        testI18n.t("common:auth.password.ruleMissing"),
+      );
+    }
+    expect(
+      screen.queryByText(testI18n.t("validation:passwordTooWeak")),
+    ).not.toBeInTheDocument();
+  });
+
+  it("AC-KAN-124-01: the meter marks each rule and the level while typing", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+
+    await signUpPage.typeInto("password", "reserva2026");
+
+    expect(signUpPage.getStrengthStatus()).toHaveTextContent(
+      testI18n.t("common:auth.password.strength.medium"),
+    );
+    expect(
+      signUpPage.getPasswordRule(PASSWORD_RULE_ID.LOWERCASE),
+    ).toHaveTextContent(testI18n.t("common:auth.password.ruleMet"));
+    expect(
+      signUpPage.getPasswordRule(PASSWORD_RULE_ID.DIGIT),
+    ).toHaveTextContent(testI18n.t("common:auth.password.ruleMet"));
+    expect(
+      signUpPage.getPasswordRule(PASSWORD_RULE_ID.UPPERCASE),
+    ).toHaveTextContent(testI18n.t("common:auth.password.ruleMissing"));
+    expect(
+      signUpPage.getPasswordRule(PASSWORD_RULE_ID.SYMBOL),
+    ).toHaveTextContent(testI18n.t("common:auth.password.ruleMissing"));
+  });
+
+  it("AC-KAN-124-03: a password that meets every rule of the meter is accepted", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await fillValidForm(signUpPage);
+
+    for (const ruleId of Object.values(PASSWORD_RULE_ID)) {
+      expect(signUpPage.getPasswordRule(ruleId)).toHaveTextContent(
+        testI18n.t("common:auth.password.ruleMet"),
+      );
+    }
+
+    await signUpPage.clickSubmit();
+
+    expect(callFunction).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByText(testI18n.t("validation:passwordTooWeak")),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe("CustomerSignUpPage show / hide password (KAN-125)", () => {
+  beforeEach(() => {
+    answerSignUpWith(VERIFICATION_EMAIL_STATUS.SENT);
+  });
+
+  afterEach(() => {
+    vi.mocked(callFunction).mockReset();
+    vi.unstubAllGlobals();
+  });
+
+  it("AC-KAN-125-01: the control shows and hides the password without changing it", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await signUpPage.typeInto("password", STRONG_PASSWORD);
+    expect(signUpPage.getField("password")).toHaveAttribute("type", "password");
+
+    await signUpPage.togglePasswordVisibility(false);
+
+    expect(signUpPage.getField("password")).toHaveAttribute("type", "text");
+    expect(signUpPage.getField("password")).toHaveValue(STRONG_PASSWORD);
+
+    await signUpPage.togglePasswordVisibility(true);
+
+    expect(signUpPage.getField("password")).toHaveAttribute("type", "password");
+    expect(signUpPage.getField("password")).toHaveValue(STRONG_PASSWORD);
+  });
+
+  it("AC-KAN-125-02: a validation error keeps the shown password and its value", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await fillValidForm(signUpPage, "fullName");
+    await signUpPage.togglePasswordVisibility(false);
+
+    await signUpPage.clickSubmit();
+
+    expect(await findValidationMessage("required")).toBeInTheDocument();
+    expect(signUpPage.getField("password")).toHaveAttribute("type", "text");
+    expect(signUpPage.getField("password")).toHaveValue(STRONG_PASSWORD);
+    expect(callFunction).not.toHaveBeenCalled();
+  });
+
+  it("AC-KAN-125-02: a network error keeps the shown password and its value", async () => {
+    vi.stubGlobal("navigator", { ...navigator, onLine: false });
+    rejectSignUpWith(FIREBASE_ERROR_CODE.FUNCTIONS_INTERNAL);
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await fillValidForm(signUpPage);
+    await signUpPage.togglePasswordVisibility(false);
+
+    await signUpPage.clickSubmit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      testI18n.t("common:errors.network"),
+    );
+    expect(signUpPage.getField("password")).toHaveAttribute("type", "text");
+    expect(signUpPage.getField("password")).toHaveValue(STRONG_PASSWORD);
+  });
+
+  it("AC-KAN-125-03: after a successful sign-up the password is no longer on screen", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await fillValidForm(signUpPage);
+    await signUpPage.togglePasswordVisibility(false);
+
+    await signUpPage.clickSubmit();
+
+    // The sign-up goes to sign-in (KAN-127): the shown password is gone.
+    expect(await signUpPage.findSignUpSuccess()).toHaveTextContent(
+      testI18n.t("customer:signUp.success"),
+    );
+    expect(screen.queryByDisplayValue(STRONG_PASSWORD)).toBeNull();
+  });
+
+  it("AC-KAN-125-04: the control works with the keyboard and its name says what it will do", async () => {
+    const signUpPage = renderSignUpPage();
+    await signUpPage.findTitle();
+    await signUpPage.typeInto("password", STRONG_PASSWORD);
+
+    await signUpPage.focusPasswordToggle();
+
+    expect(signUpPage.getPasswordToggle(false)).toHaveFocus();
+
+    await signUpPage.pressFocusedControl();
+
+    expect(signUpPage.getField("password")).toHaveAttribute("type", "text");
+    expect(signUpPage.getPasswordToggle(true)).toHaveFocus();
+    expect(signUpPage.getPasswordToggle(true)).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 });

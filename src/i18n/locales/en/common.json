@@ -82,6 +82,7 @@
     "signIn": {
       "accountDisabled": "Your account is disabled. If you think this is a mistake, contact whoever gave you access.",
       "backToHome": "Back to home",
+      "createCustomerAccountAction": "Create your customer account",
       "emailLabel": "Email",
       "explorePlansAction": "Explore our plans and sign up",
       "forgotPassword": "Forgot your password?",

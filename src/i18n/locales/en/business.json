@@ -98,9 +98,11 @@
       "copiedSuccess": "Invitation link copied to clipboard.",
       "copyAction": "Copy link",
       "copyError": "Could not copy automatically. Please copy the link manually.",
-      "description": "Share this link with {{name}} so they can set their password and activate their account. It expires in 7 days.",
+      "description": "The invitation email could not be sent. Share this link with {{name}} so they can set their password and activate their account. It expires in 7 days.",
+      "descriptionEmailSent": "We emailed the invitation to {{name}}. If it does not arrive, you can also share this link. It expires in 7 days.",
       "linkLabel": "Invitation link",
-      "title": "Activation link"
+      "title": "Activation link",
+      "titleEmailSent": "Invitation sent"
     },
     "limit": {
       "closeAction": "Close",
@@ -205,10 +207,53 @@
     }
   },
   "customers": {
+    "block": {
+      "action": "Block",
+      "alreadyBlockedError": "This customer was already blocked. We refreshed their profile.",
+      "confirmAction": "Block customer",
+      "description": "The customer will not be able to book with your business. Their upcoming bookings are kept and you can manage them from the schedule. The reason is internal: the customer will never see it.",
+      "noteLabel": "Internal reason",
+      "success": "Customer blocked.",
+      "title": "Block customer"
+    },
+    "create": {
+      "description": "Add someone who calls or comes in without an account. Only the name and the phone are needed.",
+      "duplicatePhoneError": "You already have a customer with this phone.",
+      "fullNameLabel": "Full name",
+      "fullNamePlaceholder": "Ana Pérez",
+      "openExistingAction": "View customer",
+      "phoneLabel": "Phone",
+      "phonePlaceholder": "+506 8888-8888",
+      "submitAction": "Add customer",
+      "submittingLabel": "Adding…",
+      "success": "Customer added.",
+      "title": "Add customer"
+    },
+    "delete": {
+      "action": "Delete",
+      "confirmAction": "Delete customer",
+      "description": "Their data and internal notes are removed from your business. This cannot be undone. Their account, if they have one, is not touched.",
+      "hasBookingsError": "This customer cannot be deleted: they have bookings in your business. You can anonymize them to remove their personal data and keep the history.",
+      "success": "Customer deleted.",
+      "title": "Delete customer"
+    },
+    "edit": {
+      "accountNotice": "This customer has an account. Only the data your business sees changes; their account is not touched.",
+      "action": "Edit",
+      "anonymizedError": "This customer was anonymized and can no longer be edited.",
+      "description": "Fix the name or phone, or add their email.",
+      "emailLabel": "Email (optional)",
+      "emailPlaceholder": "ana@mail.com",
+      "submitAction": "Save changes",
+      "submittingLabel": "Saving…",
+      "success": "Customer updated.",
+      "title": "Edit customer"
+    },
     "list": {
       "clearFiltersAction": "Clear filters",
+      "createAction": "Add customer",
       "description": "The people who book with your business or that you added.",
-      "empty": "You have no customers yet. They will show up here with their first booking.",
+      "empty": "You have no customers yet. They will show up here with their first booking or when you add one.",
       "missingValue": "—",
       "noResults": "No customers match your search or filter.",
       "retryAction": "Retry",
@@ -222,6 +267,37 @@
         "status": "Status"
       },
       "title": "Customers"
+    },
+    "notes": {
+      "description": "Only your team sees them. The customer never will.",
+      "empty": "There are no notes about this customer yet.",
+      "saveAction": "Save note",
+      "saved": "Note saved.",
+      "textLabel": "New note",
+      "title": "Internal notes"
+    },
+    "profile": {
+      "backAction": "Back to customers",
+      "emailLabel": "Email",
+      "hasAccount": "Has an account",
+      "historyColumns": {
+        "date": "Date and time",
+        "price": "Price",
+        "service": "Service",
+        "status": "Status"
+      },
+      "historyTitle": "Bookings with your business",
+      "metrics": {
+        "cancelled": "Cancelled",
+        "lastVisit": "Last visit",
+        "noShow": "No-show",
+        "total": "Total bookings"
+      },
+      "noAccount": "No account",
+      "noBookings": "This customer has no bookings with your business yet.",
+      "noVisits": "No visits yet",
+      "phoneLabel": "Phone",
+      "title": "Customer profile"
     }
   },
   "errors": {

@@ -98,9 +98,11 @@
       "copiedSuccess": "Enlace de invitación copiado al portapapeles.",
       "copyAction": "Copiar enlace",
       "copyError": "No se pudo copiar automáticamente. Copia el enlace manualmente.",
-      "description": "Comparte este enlace con {{name}} para que defina su contraseña y active su cuenta. Expira en 7 días.",
+      "description": "No se pudo enviar el correo de invitación. Comparte este enlace con {{name}} para que defina su contraseña y active su cuenta. Expira en 7 días.",
+      "descriptionEmailSent": "Le enviamos la invitación por correo a {{name}}. Si no le llega, también puedes compartirle este enlace. Expira en 7 días.",
       "linkLabel": "Enlace de invitación",
-      "title": "Enlace de activación"
+      "title": "Enlace de activación",
+      "titleEmailSent": "Invitación enviada"
     },
     "limit": {
       "closeAction": "Cerrar",
@@ -205,10 +207,53 @@
     }
   },
   "customers": {
+    "block": {
+      "action": "Bloquear",
+      "alreadyBlockedError": "Este cliente ya estaba bloqueado. Actualizamos su perfil.",
+      "confirmAction": "Bloquear cliente",
+      "description": "El cliente no podrá reservar en tu negocio. Sus reservas futuras se mantienen y puedes manejarlas desde la agenda. El motivo es interno: el cliente nunca lo verá.",
+      "noteLabel": "Motivo interno",
+      "success": "Cliente bloqueado.",
+      "title": "Bloquear cliente"
+    },
+    "create": {
+      "description": "Anota a quien llama o llega sin cuenta. Solo hacen falta el nombre y el teléfono.",
+      "duplicatePhoneError": "Ya tienes un cliente con este teléfono.",
+      "fullNameLabel": "Nombre completo",
+      "fullNamePlaceholder": "Ana Pérez",
+      "openExistingAction": "Ver cliente",
+      "phoneLabel": "Teléfono",
+      "phonePlaceholder": "+506 8888-8888",
+      "submitAction": "Registrar cliente",
+      "submittingLabel": "Registrando…",
+      "success": "Cliente registrado.",
+      "title": "Registrar cliente"
+    },
+    "delete": {
+      "action": "Eliminar",
+      "confirmAction": "Eliminar cliente",
+      "description": "Se borran sus datos y sus notas internas de tu negocio. No se puede deshacer. Su cuenta, si la tiene, no se toca.",
+      "hasBookingsError": "No se puede eliminar: este cliente tiene reservas en tu negocio. Puedes anonimizarlo para borrar sus datos personales y conservar el historial.",
+      "success": "Cliente eliminado.",
+      "title": "Eliminar cliente"
+    },
+    "edit": {
+      "accountNotice": "Este cliente tiene cuenta. Solo cambian los datos que ve tu negocio; su cuenta no se toca.",
+      "action": "Editar",
+      "anonymizedError": "Este cliente fue anonimizado y ya no se puede editar.",
+      "description": "Corrige el nombre o el teléfono, o agrega su correo.",
+      "emailLabel": "Correo (opcional)",
+      "emailPlaceholder": "ana@correo.com",
+      "submitAction": "Guardar cambios",
+      "submittingLabel": "Guardando…",
+      "success": "Cliente actualizado.",
+      "title": "Editar cliente"
+    },
     "list": {
       "clearFiltersAction": "Limpiar filtros",
+      "createAction": "Registrar cliente",
       "description": "Las personas que reservan en tu negocio o que registraste tú.",
-      "empty": "Todavía no tienes clientes. Aparecerán aquí con su primera reserva.",
+      "empty": "Todavía no tienes clientes. Aparecerán aquí con su primera reserva o cuando registres uno.",
       "missingValue": "—",
       "noResults": "No encontramos clientes que coincidan con tu búsqueda o filtro.",
       "retryAction": "Reintentar",
@@ -222,6 +267,37 @@
         "status": "Estado"
       },
       "title": "Clientes"
+    },
+    "notes": {
+      "description": "Solo tu equipo las ve. El cliente nunca las verá.",
+      "empty": "Todavía no hay notas sobre este cliente.",
+      "saveAction": "Guardar nota",
+      "saved": "Nota guardada.",
+      "textLabel": "Nota nueva",
+      "title": "Notas internas"
+    },
+    "profile": {
+      "backAction": "Volver a clientes",
+      "emailLabel": "Correo",
+      "hasAccount": "Tiene cuenta",
+      "historyColumns": {
+        "date": "Fecha y hora",
+        "price": "Precio",
+        "service": "Servicio",
+        "status": "Estado"
+      },
+      "historyTitle": "Reservas en tu negocio",
+      "metrics": {
+        "cancelled": "Canceladas",
+        "lastVisit": "Última visita",
+        "noShow": "No asistió",
+        "total": "Reservas en total"
+      },
+      "noAccount": "Sin cuenta",
+      "noBookings": "Este cliente todavía no tiene reservas en tu negocio.",
+      "noVisits": "Sin visitas todavía",
+      "phoneLabel": "Teléfono",
+      "title": "Perfil del cliente"
     }
   },
   "errors": {

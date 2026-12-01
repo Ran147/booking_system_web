@@ -1,16 +1,13 @@
-import { useSearchParams } from "react-router";
-import { PAGINATION, SEARCH_PARAM, STRING } from "@/constants";
+import { useNavigate, useSearchParams } from "react-router";
+import { PAGINATION, ROUTE_PATH, SEARCH_PARAM, STRING } from "@/constants";
 import { CUSTOMER_STATUS, type CustomerStatus } from "@/domain";
 import { useCursorPagination } from "@/hooks";
 import { useCurrentBusiness } from "@/modules/auth";
-import { useBusinessGateQuery } from "@/modules/business/layout/api";
 import { mapFirebaseError } from "@/services/firebase";
 import { resolveViewState } from "@/utils";
+import { useIsCustomerBusinessReadOnly } from "./useIsCustomerBusinessReadOnly";
 import { useCustomerListQuery } from "../api";
-import {
-  CUSTOMER_ALL_STATUS_FILTER,
-  CUSTOMER_READ_ONLY_BUSINESS_STATUSES,
-} from "../constants";
+import { CUSTOMER_ALL_STATUS_FILTER } from "../constants";
 import type { CustomerListFilters, CustomerListViewModel } from "../models";
 
 const parseStatusFilter = (rawValue: string): CustomerStatus | "" =>
@@ -24,6 +21,7 @@ const parseStatusFilter = (rawValue: string): CustomerStatus | "" =>
  * @returns {CustomerListViewModel}
  */
 export const useCustomerListViewModel = (): CustomerListViewModel => {
+  const navigate = useNavigate();
   const [searchParameters, setSearchParameters] = useSearchParams();
   const { businessId } = useCurrentBusiness();
 
@@ -46,12 +44,7 @@ export const useCustomerListViewModel = (): CustomerListViewModel => {
     pageCursor: pagination.currentCursor,
     pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
   });
-  const businessQuery = useBusinessGateQuery(businessId);
-
-  const businessStatus = businessQuery.data?.status;
-  const isReadOnly = CUSTOMER_READ_ONLY_BUSINESS_STATUSES.some(
-    (readOnlyStatus) => readOnlyStatus === businessStatus,
-  );
+  const isReadOnly = useIsCustomerBusinessReadOnly(businessId);
 
   const updateUrlParams = (nextSearch: string, nextStatus: string): void => {
     const nextParams = new URLSearchParams(searchParameters);
@@ -75,6 +68,11 @@ export const useCustomerListViewModel = (): CustomerListViewModel => {
     filters,
     handleClearFilters: (): void => {
       updateUrlParams(STRING.EMPTY, CUSTOMER_ALL_STATUS_FILTER);
+    },
+    handleCreateClick: (): void => {
+      void navigate(
+        `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMER_NEW}`,
+      );
     },
     handleNextPageClick: (): void => {
       if (listQuery.data?.nextCursor) {

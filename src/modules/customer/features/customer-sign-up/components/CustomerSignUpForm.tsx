@@ -5,6 +5,7 @@ import {
   Button,
   InputField,
   PasswordInput,
+  PasswordStrengthMeter,
   RecaptchaField,
 } from "@/components/common";
 import { I18N_NAMESPACE } from "@/constants";
@@ -25,6 +26,7 @@ export const CustomerSignUpForm = ({
     isRecaptchaMissing,
     isSubmitting,
     language,
+    password,
     recaptchaResetSignal,
     recaptchaSiteKey,
     submitError,
@@ -62,6 +64,7 @@ export const CustomerSignUpForm = ({
         label={t("signUp.form.passwordLabel")}
         required
       />
+      <PasswordStrengthMeter password={password} />
       <RecaptchaField
         label={t("signUp.form.recaptchaLabel")}
         language={language}
