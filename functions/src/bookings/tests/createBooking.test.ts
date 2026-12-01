@@ -359,7 +359,7 @@ describe("createBooking", () => {
     expect(response.status).toBe("confirmed");
   });
 
-  it("KAN-148: a customer the business blocked cannot book there", async () => {
+  it("KAN-148 / AC-KAN-93-02 / AC-KAN-93-06: a customer the business blocked cannot book there, and is not told the reason", async () => {
     await firestore
       .collection(FIRESTORE_COLLECTION.BUSINESSES)
       .doc(TEST_BUSINESS_ID)

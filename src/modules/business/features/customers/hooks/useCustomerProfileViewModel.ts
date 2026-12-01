@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router";
+import { generatePath, useNavigate, useParams } from "react-router";
 import { APP_TIME_ZONE, PAGINATION, ROUTE_PATH, STRING } from "@/constants";
 import { useCursorPagination } from "@/hooks";
 import { useCurrentBusiness } from "@/modules/auth";
@@ -16,6 +16,7 @@ import {
   CUSTOMER_PROFILE_ROUTE_PARAM,
 } from "../constants";
 import type { CustomerProfileViewModel } from "../models";
+import { useIsCustomerBusinessReadOnly } from "./useIsCustomerBusinessReadOnly";
 
 /**
  * ViewModel del perfil del cliente (KAN-90). El cliente sale de la ruta y el
@@ -34,6 +35,8 @@ export const useCustomerProfileViewModel = (): CustomerProfileViewModel => {
   const detailQuery = useCustomerDetailQuery(businessId, customerId);
   const customer = detailQuery.data ?? null;
   const isCustomerFound = customer !== null;
+  const isReadOnly = useIsCustomerBusinessReadOnly(businessId);
+  const customersPath = `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMERS}`;
 
   const pagination = useCursorPagination([businessId, customerId]);
   const bookingsQuery = useCustomerBookingsQuery(
@@ -79,11 +82,19 @@ export const useCustomerProfileViewModel = (): CustomerProfileViewModel => {
       },
       bookingItems.length,
     ),
+    // An anonymized customer cannot be edited (AC-KAN-91-06).
+    canEdit: isCustomerFound && !customer.isAnonymized,
     customer,
     detailErrorMessageKey: mapFirebaseError(detailQuery.error).messageKey,
     handleBackClick: (): void => {
+      void navigate(customersPath);
+    },
+    handleEditClick: (): void => {
       void navigate(
-        `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMERS}`,
+        generatePath(
+          `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMER_EDIT}`,
+          { [CUSTOMER_PROFILE_ROUTE_PARAM.CUSTOMER_ID]: customerId },
+        ),
       );
     },
     handleNextBookingsPage: (): void => {
@@ -104,6 +115,7 @@ export const useCustomerProfileViewModel = (): CustomerProfileViewModel => {
     isDetailError: detailQuery.isError,
     isDetailLoading: detailQuery.isPending,
     isNotFound: detailQuery.isSuccess && !isCustomerFound,
+    isReadOnly,
     lastVisitLabel: lastVisitAt
       ? formatDateTime(lastVisitAt, timeZone, language)
       : null,

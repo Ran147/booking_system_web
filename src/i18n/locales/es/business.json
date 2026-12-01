@@ -207,6 +207,15 @@
     }
   },
   "customers": {
+    "block": {
+      "action": "Bloquear",
+      "alreadyBlockedError": "Este cliente ya estaba bloqueado. Actualizamos su perfil.",
+      "confirmAction": "Bloquear cliente",
+      "description": "El cliente no podrá reservar en tu negocio. Sus reservas futuras se mantienen y puedes manejarlas desde la agenda. El motivo es interno: el cliente nunca lo verá.",
+      "noteLabel": "Motivo interno",
+      "success": "Cliente bloqueado.",
+      "title": "Bloquear cliente"
+    },
     "create": {
       "description": "Anota a quien llama o llega sin cuenta. Solo hacen falta el nombre y el teléfono.",
       "duplicatePhoneError": "Ya tienes un cliente con este teléfono.",
@@ -219,6 +228,26 @@
       "submittingLabel": "Registrando…",
       "success": "Cliente registrado.",
       "title": "Registrar cliente"
+    },
+    "delete": {
+      "action": "Eliminar",
+      "confirmAction": "Eliminar cliente",
+      "description": "Se borran sus datos y sus notas internas de tu negocio. No se puede deshacer. Su cuenta, si la tiene, no se toca.",
+      "hasBookingsError": "No se puede eliminar: este cliente tiene reservas en tu negocio. Puedes anonimizarlo para borrar sus datos personales y conservar el historial.",
+      "success": "Cliente eliminado.",
+      "title": "Eliminar cliente"
+    },
+    "edit": {
+      "accountNotice": "Este cliente tiene cuenta. Solo cambian los datos que ve tu negocio; su cuenta no se toca.",
+      "action": "Editar",
+      "anonymizedError": "Este cliente fue anonimizado y ya no se puede editar.",
+      "description": "Corrige el nombre o el teléfono, o agrega su correo.",
+      "emailLabel": "Correo (opcional)",
+      "emailPlaceholder": "ana@correo.com",
+      "submitAction": "Guardar cambios",
+      "submittingLabel": "Guardando…",
+      "success": "Cliente actualizado.",
+      "title": "Editar cliente"
     },
     "list": {
       "clearFiltersAction": "Limpiar filtros",
@@ -238,6 +267,14 @@
         "status": "Estado"
       },
       "title": "Clientes"
+    },
+    "notes": {
+      "description": "Solo tu equipo las ve. El cliente nunca las verá.",
+      "empty": "Todavía no hay notas sobre este cliente.",
+      "saveAction": "Guardar nota",
+      "saved": "Nota guardada.",
+      "textLabel": "Nota nueva",
+      "title": "Notas internas"
     },
     "profile": {
       "backAction": "Volver a clientes",
