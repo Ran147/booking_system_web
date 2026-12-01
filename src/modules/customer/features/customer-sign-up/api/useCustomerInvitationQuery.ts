@@ -1,6 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { STRING } from "@/constants";
 import type { Nullable } from "@/types";
+import { customerSignUpQueryKeys } from "./customerSignUpQueryKeys";
 import { mapCustomerSignUpError } from "./mapCustomerSignUpError";
 import { validateCustomerInvitation } from "./validateCustomerInvitation";
 import type {
@@ -27,6 +28,6 @@ export const useCustomerInvitationQuery = (
         throw mapCustomerSignUpError(error);
       }
     },
-    queryKey: ["customer", "sign-up-invitation", invitationToken],
+    queryKey: customerSignUpQueryKeys.invitation(invitationToken),
     retry: false,
   });

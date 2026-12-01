@@ -23,15 +23,15 @@ export const CUSTOMER_INVITATION_STATE = Object.freeze({
 export type CustomerInvitationState =
   (typeof CUSTOMER_INVITATION_STATE)[keyof typeof CUSTOMER_INVITATION_STATE];
 
+// Fields of the callable error details the sign-up reads.
+export const CUSTOMER_SIGN_UP_ERROR_DETAIL = Object.freeze({
+  REASON: "reason",
+} as const);
+
 // The query of the invitation link. Mirror of CUSTOMER_INVITATION.LINK
 // .TOKEN_PARAM in functions/src/customers — keep in sync.
 export const CUSTOMER_SIGN_UP_SEARCH_PARAM = Object.freeze({
   INVITATION: "invitation",
-} as const);
-
-// Fields of the callable error details the sign-up reads.
-export const CUSTOMER_SIGN_UP_ERROR_DETAIL = Object.freeze({
-  REASON: "reason",
 } as const);
 
 // Mirror of VERIFICATION_EMAIL_STATUS in
