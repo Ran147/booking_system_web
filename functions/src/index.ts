@@ -17,3 +17,4 @@ export { updateServiceCollaborators } from "./services/updateServiceCollaborator
 export { payPlanCheckout } from "./billing/payPlanCheckout.js";
 export { sendContactMessage } from "./notifications/sendContactMessage.js";
 export { validateSignUpLink } from "./billing/validateSignUpLink.js";
+export { validateCustomerInvitation } from "./customers/validateCustomerInvitation.js";

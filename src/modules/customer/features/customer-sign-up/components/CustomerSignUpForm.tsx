@@ -9,6 +9,7 @@ import {
   RecaptchaField,
 } from "@/components/common";
 import { I18N_NAMESPACE } from "@/constants";
+import { CustomerSignUpInvitationNotice } from "./CustomerSignUpInvitationNotice";
 import type { CustomerSignUpFormProps } from "../models/customerSignUp.model";
 
 export const CustomerSignUpForm = ({
@@ -23,6 +24,7 @@ export const CustomerSignUpForm = ({
     fields,
     handleRecaptchaTokenChange,
     handleSubmit,
+    isEmailLocked,
     isRecaptchaMissing,
     isSubmitting,
     language,
@@ -34,6 +36,9 @@ export const CustomerSignUpForm = ({
 
   return (
     <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
+      <CustomerSignUpInvitationNotice
+        customerSignUpViewModel={customerSignUpViewModel}
+      />
       <InputField
         {...fields.fullName}
         autoComplete="name"
@@ -54,6 +59,7 @@ export const CustomerSignUpForm = ({
         autoComplete="email"
         error={fieldErrors.email}
         label={t("signUp.form.emailLabel")}
+        readOnly={isEmailLocked}
         required
         type="email"
       />

@@ -26,6 +26,9 @@ export const completeCustomerSignUpPayloadSchema = z.object({
     .trim()
     .min(FULL_NAME_RULE.MIN_LENGTH)
     .max(FULL_NAME_RULE.MAX_LENGTH),
+  // KAN-97: the token of a business invitation; the new account is linked
+  // to that business's customer record.
+  invitationToken: z.string().trim().min(1).optional(),
   language: z.enum([LANGUAGE.EN, LANGUAGE.ES]),
   password: passwordSchema,
   phone: phoneFieldSchema,

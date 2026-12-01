@@ -305,6 +305,12 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // KAN-97: the customer invitations are read and written only by the
+    // server (inviteCustomer and the sign-up through the invitation).
+    match /customerInvitations/{tokenHash} {
+      allow read, write: if false;
+    }
+
     // Deny by default.
     match /{document=**} {
       allow read, write: if false;

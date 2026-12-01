@@ -27,6 +27,7 @@ import { handleChangeCustomerStatus } from "../functions/src/customers/handlers/
 import { handleCreateCustomer } from "../functions/src/customers/handlers/handleCreateCustomer.js";
 import { handleDeleteCustomer } from "../functions/src/customers/handlers/handleDeleteCustomer.js";
 import { handleUpdateCustomer } from "../functions/src/customers/handlers/handleUpdateCustomer.js";
+import { handleValidateCustomerInvitation } from "../functions/src/customers/handlers/handleValidateCustomerInvitation.js";
 import { CallableFailure } from "../functions/src/shared/CallableFailure.js";
 import {
   createGmailSendMail,
@@ -93,6 +94,7 @@ const FUNCTION_NAME = Object.freeze({
   UPDATE_SERVICE: "updateService",
   UPDATE_SERVICE_COLLABORATORS: "updateServiceCollaborators",
   VALIDATE_COLLABORATOR_INVITATION: "validateCollaboratorInvitation",
+  VALIDATE_CUSTOMER_INVITATION: "validateCustomerInvitation",
   VALIDATE_SIGN_UP_LINK: "validateSignUpLink",
   VERIFY_RECAPTCHA: "verifyRecaptcha",
 } as const);
@@ -223,6 +225,7 @@ const PUBLIC_FUNCTION_NAMES: readonly string[] = Object.freeze([
   FUNCTION_NAME.REQUEST_PASSWORD_RESET,
   FUNCTION_NAME.SEND_CONTACT_MESSAGE,
   FUNCTION_NAME.VALIDATE_COLLABORATOR_INVITATION,
+  FUNCTION_NAME.VALIDATE_CUSTOMER_INVITATION,
   FUNCTION_NAME.VALIDATE_SIGN_UP_LINK,
   FUNCTION_NAME.VERIFY_RECAPTCHA,
 ]);
@@ -2771,6 +2774,20 @@ export default async function handler(
     if (functionName === FUNCTION_NAME.VALIDATE_COLLABORATOR_INVITATION) {
       await runSharedHandler(response, () =>
         handleValidateCollaboratorInvitation({
+          firestore,
+          now: new Date(),
+          payload,
+        }),
+      );
+      return;
+    }
+
+    // KAN-97: public, like validateCollaboratorInvitation; the token cannot
+    // be guessed (32 bytes).
+    if (functionName === FUNCTION_NAME.VALIDATE_CUSTOMER_INVITATION) {
+      await runSharedHandler(response, () =>
+        handleValidateCustomerInvitation({
+          caller: null,
           firestore,
           now: new Date(),
           payload,
