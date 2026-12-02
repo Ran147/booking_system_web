@@ -4,6 +4,13 @@ import { ROUTE_PATH } from "@/shared/constants";
 import { USER_ROLE } from "@/shared/domain";
 import { AdminLayout } from "./layout/AdminLayout";
 
+const loadAdminDashboardPage = async (): Promise<
+  Pick<RouteObject, "Component">
+> => {
+  const { AdminDashboardPage } = await import("./features/dashboard");
+  return { Component: AdminDashboardPage };
+};
+
 export const adminRoutes: RouteObject[] = [
   {
     children: [
@@ -11,11 +18,11 @@ export const adminRoutes: RouteObject[] = [
         children: [
           {
             index: true,
-            lazy: async (): Promise<Pick<RouteObject, "Component">> => {
-              const { AdminPlaceholderPage } =
-                await import("./placeholder/AdminPlaceholderPage");
-              return { Component: AdminPlaceholderPage };
-            },
+            lazy: loadAdminDashboardPage,
+          },
+          {
+            lazy: loadAdminDashboardPage,
+            path: ROUTE_PATH.ADMIN.DASHBOARD,
           },
           {
             lazy: async (): Promise<Pick<RouteObject, "Component">> => {

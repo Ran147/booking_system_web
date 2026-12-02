@@ -1,4 +1,143 @@
 {
+  "dashboard": {
+    "charts": {
+      "bookingFunnel": {
+        "empty": "There are no bookings recorded yet to build the funnel.",
+        "statuses": {
+          "cancelled": "Cancelled",
+          "completed": "Completed",
+          "confirmed": "Confirmed",
+          "noShow": "No-shows",
+          "pending": "Pending"
+        },
+        "subtitle": "Cumulative booking status breakdown across all businesses.",
+        "title": "Global booking funnel"
+      },
+      "businessHealth": {
+        "ariaLabel": "Donut chart of business status distribution: {{total}} registered businesses",
+        "centerLabel": "Businesses",
+        "empty": "No businesses are registered on the platform yet.",
+        "statuses": {
+          "active": "Active",
+          "inactive": "Inactive",
+          "pending": "Pending",
+          "rejected": "Rejected",
+          "suspended": "Suspended"
+        },
+        "subtitle": "Share of live accounts, pending approvals, and paused businesses.",
+        "title": "Business portfolio health"
+      },
+      "planPerformance": {
+        "activeCount": "{{count}} active",
+        "bookingsCount": "{{count}} bookings",
+        "empty": "No subscription plans have assigned businesses or revenue yet.",
+        "shareLabel": "{{percent}}% of revenue",
+        "subtitle": "Commercial revenue share across subscription tiers.",
+        "title": "Performance by plan"
+      },
+      "trend": {
+        "ariaLabel": "Monthly trend chart of {{metric}} over the last {{count}} months",
+        "bookingsSeriesLabel": "Bookings",
+        "empty": "No historical activity within the selected window.",
+        "inspectHint": "Click or focus a month to inspect its breakdown",
+        "inspectedSummary": "{{month}}: {{revenue}} in subscriptions · {{bookings}} bookings",
+        "newBusinessesLabel": "{{count}} new businesses",
+        "revenueSeriesLabel": "Simulated revenue",
+        "subtitle": "Monthly evolution of simulated subscription revenue and booking demand.",
+        "tabsAriaLabel": "Trend chart metric selector",
+        "title": "SaaS growth trend"
+      }
+    },
+    "computedAt": "Updated {{timestamp}}",
+    "filters": {
+      "allPlans": "All plans",
+      "planLabel": "Filter by plan",
+      "refresh": "Refresh data",
+      "refreshing": "Refreshing...",
+      "reset": "Reset filters",
+      "timeframeLabel": "Analysis window",
+      "timeframes": {
+        "30d": "Last month",
+        "90d": "Last 3 months",
+        "180d": "Last 6 months",
+        "all": "All time"
+      }
+    },
+    "metrics": {
+      "activeBusinesses": {
+        "helper": "{{activeRate}}% of {{total}} registered businesses",
+        "label": "Active businesses"
+      },
+      "arpu": {
+        "helper": "{{avgBookings}} avg. bookings per active business",
+        "label": "Avg. revenue per business"
+      },
+      "loadingLabel": "Loading global platform metrics",
+      "retry": "Retry",
+      "sectionAriaLabel": "Key SaaS platform performance metrics",
+      "totalBookings": {
+        "helper": "{{completionRate}}% completed or confirmed",
+        "label": "Global bookings"
+      },
+      "totalRevenue": {
+        "helper": "Successful simulated payments excluding refunds",
+        "label": "Total simulated revenue"
+      }
+    },
+    "storytelling": {
+      "eyebrow": "Executive intelligence · Data Storytelling",
+      "headlines": {
+        "attention": "Growth underway with operational focus areas",
+        "critical": "Retention alert: priority intervention recommended",
+        "emerging": "Platform ready for launch: first businesses incoming",
+        "healthy": "Healthy SaaS ecosystem with steady traction"
+      },
+      "highlights": {
+        "bookingsMomentum": {
+          "description": "Each active business averages {{avgBookings}} bookings; cancellation/no-show rate is {{cancellationRate}}%.",
+          "title": "Booking adoption"
+        },
+        "pendingBacklog": {
+          "description": "{{pendingCount}} businesses are awaiting approval review to activate bookings.",
+          "noPendingDescription": "There are no business applications waiting for approval right now.",
+          "title": "Approval queue"
+        },
+        "planLeader": {
+          "description": "{{planName}} accounts for {{sharePercent}}% of total simulated revenue ({{revenue}}).",
+          "noRevenueDescription": "No simulated plan revenue has been recorded yet for concentration analysis.",
+          "title": "Top revenue plan"
+        }
+      },
+      "narratives": {
+        "attention": "{{activeCount}} active businesses ({{activeRate}}% of portfolio) are currently generating {{revenue}} and {{bookings}} global bookings. Reviewing the {{pendingCount}} pending businesses or paused accounts can accelerate conversion.",
+        "critical": "Only {{activeRate}}% of the portfolio ({{activeCount}} of {{totalCount}}) remains active across {{bookings}} global bookings. Prioritize reactivations and proactive outreach to protect recurring revenue.",
+        "emerging": "There are no active businesses operating on the platform yet. Once the first subscribers are approved and simulated payments succeed, this briefing will highlight growth trends, ARPU, and plan concentration.",
+        "healthy": "The platform sustains {{activeCount}} active businesses ({{activeRate}}% of total) with {{revenue}} in cumulative simulated revenue and {{bookings}} global bookings. Average revenue per active business sits at {{arpu}}."
+      },
+      "pulses": {
+        "attention": "Needs follow-up",
+        "critical": "Priority attention",
+        "emerging": "Early stage",
+        "healthy": "Healthy pulse"
+      }
+    },
+    "subtitle": "Executive monitoring of growth, simulated subscription revenue, booking demand, and SaaS operational health.",
+    "title": "Global SaaS dashboard",
+    "topBusinesses": {
+      "columns": {
+        "action": "Profile",
+        "bookings": "Bookings",
+        "business": "Business",
+        "plan": "Plan",
+        "revenue": "Simulated revenue",
+        "status": "Status"
+      },
+      "empty": "No businesses match the active filter.",
+      "subtitle": "Businesses ranked by cumulative simulated revenue and booking volume.",
+      "title": "Top performing businesses",
+      "viewProfile": "View business"
+    }
+  },
   "auditLog": {
     "actionType": {
       "business_approved": "Business approved",
