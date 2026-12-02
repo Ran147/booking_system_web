@@ -165,10 +165,21 @@
       "targetType": "Item type",
       "title": "Audit Event Details"
     },
+    "filters": {
+      "actionType": "Action type",
+      "allActionTypes": "All actions",
+      "clear": "Clear filters",
+      "from": "From",
+      "invalidActionType": "The action type specified in the link is invalid.",
+      "invalidDateRange": "The start date cannot be after the end date.",
+      "title": "Audit filters",
+      "to": "To"
+    },
     "list": {
       "description": "Immutable log of critical actions performed by super administrators.",
       "empty": "No audit events recorded.",
       "emptyDescription": "When critical actions are performed on businesses, plans, or settings, they will appear here.",
+      "emptyFiltered": "No audit events found for the applied filters.",
       "retryAction": "Retry",
       "title": "Audit Log",
       "unknownAction": "Unknown action ({{action}})"
@@ -217,7 +228,27 @@
       "title": "Support Tickets"
     },
     "reply": {
-      "emailFailed": "The reply was saved but the email notification could not be delivered."
+      "bodyLabel": "Reply",
+      "bodyPlaceholder": "Write a reply for the business owner...",
+      "bodyRequired": "Reply is required.",
+      "bodyTooLong": "Reply cannot exceed 5000 characters.",
+      "emailFailed": "The reply was saved but the email notification could not be delivered.",
+      "errorToast": "Could not send the reply.",
+      "resolvedNotice": "This ticket is already resolved and cannot receive more replies.",
+      "submitButton": "Send reply",
+      "submitting": "Sending reply...",
+      "successToast": "Reply successfully sent to the business owner.",
+      "title": "Reply to ticket"
+    },
+    "resolve": {
+      "actionButton": "Mark as resolved",
+      "cancelAction": "Cancel",
+      "confirmAction": "Confirm resolution",
+      "confirmMessage": "Are you sure you want to mark this ticket as resolved? This indicates that the inquiry has been completely addressed.",
+      "confirmTitle": "Mark ticket as resolved",
+      "errorToast": "Could not mark the ticket as resolved.",
+      "resolving": "Resolving ticket...",
+      "successToast": "Ticket successfully marked as resolved."
     },
     "status": {
       "in_progress": "In progress",

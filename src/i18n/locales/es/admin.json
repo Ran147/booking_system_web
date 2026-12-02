@@ -165,10 +165,21 @@
       "targetType": "Tipo de elemento",
       "title": "Detalle del evento de auditoría"
     },
+    "filters": {
+      "actionType": "Tipo de acción",
+      "allActionTypes": "Todas las acciones",
+      "clear": "Limpiar filtros",
+      "from": "Desde",
+      "invalidActionType": "El tipo de acción especificado en el enlace no es válido.",
+      "invalidDateRange": "La fecha inicial no puede ser posterior a la fecha final.",
+      "title": "Filtros de auditoría",
+      "to": "Hasta"
+    },
     "list": {
       "description": "Historial inmutable de acciones críticas ejecutadas por los super administradores.",
       "empty": "No hay eventos de auditoría registrados.",
       "emptyDescription": "Cuando se realicen acciones críticas sobre negocios, planes o configuración, aparecerán aquí.",
+      "emptyFiltered": "No se encontraron eventos de auditoría para los filtros aplicados.",
       "retryAction": "Reintentar",
       "title": "Registro de Auditoría",
       "unknownAction": "Acción desconocida ({{action}})"
@@ -217,7 +228,27 @@
       "title": "Tickets de Soporte"
     },
     "reply": {
-      "emailFailed": "La respuesta se guardó pero falló el envío del correo electrónico."
+      "bodyLabel": "Respuesta",
+      "bodyPlaceholder": "Escribe una respuesta para el dueño del negocio...",
+      "bodyRequired": "La respuesta es requerida.",
+      "bodyTooLong": "La respuesta no puede exceder los 5000 caracteres.",
+      "emailFailed": "La respuesta se guardó pero falló el envío del correo electrónico.",
+      "errorToast": "No se pudo enviar la respuesta.",
+      "resolvedNotice": "Este ticket ya se encuentra resuelto y no admite más respuestas.",
+      "submitButton": "Enviar respuesta",
+      "submitting": "Enviando respuesta...",
+      "successToast": "Respuesta enviada con éxito al dueño del negocio.",
+      "title": "Responder al ticket"
+    },
+    "resolve": {
+      "actionButton": "Marcar como resuelto",
+      "cancelAction": "Cancelar",
+      "confirmAction": "Confirmar resolución",
+      "confirmMessage": "¿Estás seguro de que deseas marcar este ticket como resuelto? Esta acción indicará que la consulta fue atendida por completo.",
+      "confirmTitle": "Marcar ticket como resuelto",
+      "errorToast": "No se pudo marcar el ticket como resuelto.",
+      "resolving": "Resolviendo ticket...",
+      "successToast": "Ticket marcado como resuelto con éxito."
     },
     "status": {
       "in_progress": "En proceso",
