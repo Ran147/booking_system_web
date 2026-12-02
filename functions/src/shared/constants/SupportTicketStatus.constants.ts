@@ -1,3 +1,4 @@
+// Mirror of src/domain/support-ticket/SupportTicketStatus.constants.ts — keep in sync.
 export const SUPPORT_TICKET_STATUS = Object.freeze({
   IN_PROGRESS: "in_progress",
   OPEN: "open",

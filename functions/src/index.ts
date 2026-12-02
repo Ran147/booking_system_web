@@ -17,4 +17,6 @@ export { deleteService } from "./services/deleteService.js";
 export { updateServiceCollaborators } from "./services/updateServiceCollaborators.js";
 export { payPlanCheckout } from "./billing/payPlanCheckout.js";
 export { sendContactMessage } from "./notifications/sendContactMessage.js";
+export { replyToSupportTicket } from "./supportTickets/replyToSupportTicket.js";
+export { resolveSupportTicket } from "./supportTickets/resolveSupportTicket.js";
 export { validateSignUpLink } from "./billing/validateSignUpLink.js";
