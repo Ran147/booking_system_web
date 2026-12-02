@@ -39,23 +39,23 @@ The super admin lands on a dashboard that shows how the SaaS is doing (active bu
 ## Acceptance criteria
 
 ### KAN-187 — See a dashboard with platform metrics (active businesses, total simulated subscription revenue, total bookings)
-- [ ] **AC-KAN-187-01** · happy · Given a signed-in super admin, when they open the admin portal home, then they see three tiles: number of businesses with status `active`, total simulated revenue from successful subscription payments formatted from minor units in the platform currency (AS-1), and total number of bookings across all businesses (AS-3). [KAN-187]
-- [ ] **AC-KAN-187-02** · happy · Given a new business becomes `active` or a new payment succeeds, when the super admin reloads the dashboard, then the matching tile includes it (AS-4). [KAN-187]
-- [ ] **AC-KAN-187-03** · edge · Given a platform with no businesses, payments or bookings, when the dashboard loads, then every tile shows 0 (and 0 in the currency format for revenue), not an empty or error state. [KAN-187]
-- [ ] **AC-KAN-187-04** · edge · Given businesses with status `inactive` or `suspended`, when the dashboard loads, then they are not counted as active, but their past payments and bookings still count in revenue and bookings. [KAN-187]
-- [ ] **AC-KAN-187-05** · edge · Given the metrics are loading, when the dashboard is shown, then each tile shows a loading placeholder with an accessible label instead of a number. [KAN-187]
-- [ ] **AC-KAN-187-06** · error · Given the metrics request fails, when the dashboard loads, then the tiles show an error state with `common:errors.network` and a retry action, and no stale or partial numbers are presented as current. [KAN-187]
-- [ ] **AC-KAN-187-07** · error · Given a caller without the `super_admin` role, when they request the platform metrics directly, then the server rejects it with `common:errors.permissionDenied` and returns no numbers. [KAN-187]
-- [ ] **AC-KAN-187-08** · edge · Given businesses that are `pending` (awaiting approval) or `rejected`, when the dashboard loads, then they are not counted as active; the checkout payment of a `pending` business counts in revenue, and a payment with `refundedAt` set does not. See AS-9. [KAN-187, PROP-1]
+- [x] **AC-KAN-187-01** · happy · Given a signed-in super admin, when they open the admin portal home, then they see three tiles: number of businesses with status `active`, total simulated revenue from successful subscription payments formatted from minor units in the platform currency (AS-1), and total number of bookings across all businesses (AS-3). [KAN-187]
+- [x] **AC-KAN-187-02** · happy · Given a new business becomes `active` or a new payment succeeds, when the super admin reloads the dashboard, then the matching tile includes it (AS-4). [KAN-187]
+- [x] **AC-KAN-187-03** · edge · Given a platform with no businesses, payments or bookings, when the dashboard loads, then every tile shows 0 (and 0 in the currency format for revenue), not an empty or error state. [KAN-187]
+- [x] **AC-KAN-187-04** · edge · Given businesses with status `inactive` or `suspended`, when the dashboard loads, then they are not counted as active, but their past payments and bookings still count in revenue and bookings. [KAN-187]
+- [x] **AC-KAN-187-05** · edge · Given the metrics are loading, when the dashboard is shown, then each tile shows a loading placeholder with an accessible label instead of a number. [KAN-187]
+- [x] **AC-KAN-187-06** · error · Given the metrics request fails, when the dashboard loads, then the tiles show an error state with `common:errors.network` and a retry action, and no stale or partial numbers are presented as current. [KAN-187]
+- [x] **AC-KAN-187-07** · error · Given a caller without the `super_admin` role, when they request the platform metrics directly, then the server rejects it with `common:errors.permissionDenied` and returns no numbers. [KAN-187]
+- [x] **AC-KAN-187-08** · edge · Given businesses that are `pending` (awaiting approval) or `rejected`, when the dashboard loads, then they are not counted as active; the checkout payment of a `pending` business counts in revenue, and a payment with `refundedAt` set does not. See AS-9. [KAN-187, PROP-1]
 
 ### KAN-188 — See alerts for businesses whose subscriptions are about to expire
-- [ ] **AC-KAN-188-01** · happy · Given subscriptions with status `active` and `cancelAtPeriodEnd: true` whose `currentPeriodEndsAt` is within the next 7 days (AS-5), when the super admin opens the dashboard, then each appears in the alerts list with business name, plan, end date in the business `timeZone` and days left, soonest first. [KAN-188]
-- [ ] **AC-KAN-188-02** · happy · Given subscriptions with status `past_due`, when the dashboard loads, then they appear in the alerts list with the label `admin:dashboard.alerts.pastDue`, before the upcoming ones. See AS-6. [KAN-188]
-- [ ] **AC-KAN-188-03** · happy · Given an alert, when the super admin selects it, then they go to that business's profile in the admin portal (KAN-178). [KAN-188]
-- [ ] **AC-KAN-188-04** · edge · Given an `active` subscription with `cancelAtPeriodEnd: false` ending within the window, when the dashboard loads, then it is not listed, because it will renew (AS-7). [KAN-188]
-- [ ] **AC-KAN-188-05** · edge · Given no subscription matches, when the dashboard loads, then the alerts area shows `admin:dashboard.alerts.empty`. [KAN-188]
-- [ ] **AC-KAN-188-06** · edge · Given more alerts than fit (AS-8), when the dashboard loads, then the first ones are shown with the total count and a way to see the rest page by page. [KAN-188]
-- [ ] **AC-KAN-188-07** · error · Given the alerts request fails, when the dashboard loads, then the alerts area shows `common:errors.network` with a retry action while the metric tiles still show their own result. [KAN-188]
+- [x] **AC-KAN-188-01** · happy · Given subscriptions with status `active` and `cancelAtPeriodEnd: true` whose `currentPeriodEndsAt` is within the next 7 days (AS-5), when the super admin opens the dashboard, then each appears in the alerts list with business name, plan, end date in the business `timeZone` and days left, soonest first. [KAN-188]
+- [x] **AC-KAN-188-02** · happy · Given subscriptions with status `past_due`, when the dashboard loads, then they appear in the alerts list with the label `admin:dashboard.alerts.pastDue`, before the upcoming ones. See AS-6. [KAN-188]
+- [x] **AC-KAN-188-03** · happy · Given an alert, when the super admin selects it, then they go to that business's profile in the admin portal (KAN-178). [KAN-188]
+- [x] **AC-KAN-188-04** · edge · Given an `active` subscription with `cancelAtPeriodEnd: false` ending within the window, when the dashboard loads, then it is not listed, because it will renew (AS-7). [KAN-188]
+- [x] **AC-KAN-188-05** · edge · Given no subscription matches, when the dashboard loads, then the alerts area shows `admin:dashboard.alerts.empty`. [KAN-188]
+- [x] **AC-KAN-188-06** · edge · Given more alerts than fit (AS-8), when the dashboard loads, then the first ones are shown with the total count and a way to see the rest page by page. [KAN-188]
+- [x] **AC-KAN-188-07** · error · Given the alerts request fails, when the dashboard loads, then the alerts area shows `common:errors.network` with a retry action while the metric tiles still show their own result. [KAN-188]
 
 ## BLOCKED
 None. KAN-187 and KAN-188 do not depend on an open question. Q5 (2026-09-28) deferred renewal retries, so a `past_due` subscription becomes `expired` only after the grace days; the date is still not shown here (AS-6).

@@ -31,7 +31,7 @@
       "customerBlockedError": "You cannot book at this business. Contact the business for more information.",
       "serviceChangedError": "The price or duration of this service changed. Review the summary and confirm again.",
       "slotTakenError": "That time was just taken. Pick another time.",
-      "submitting": "Confirming…",
+      "submitting": "Confirmingâ€¦",
       "unavailableError": "This business or service is not taking bookings right now."
     },
     "policies": {
@@ -97,7 +97,15 @@
     },
     "navbar": {
       "businessHomeLabel": "Go to {{businessName}} home",
-      "landmarkLabel": "Business navigation"
+      "landmarkLabel": "Business navigation",
+      "mobileMenuAction": "Open or close the navigation menu",
+      "myBookingsAction": "My bookings",
+      "signInAction": "Sign in",
+      "signOutAction": "Sign out",
+      "menuTitle": "Menu",
+      "closeMenuAction": "Close navigation menu",
+      "businessAction": "Business and services",
+      "bookAction": "Book an appointment"
     },
     "retryAction": "Try again",
     "title": "Customer portal"
@@ -176,15 +184,28 @@
   "serviceSelection": {
     "continueAction": "Continue",
     "errors": {
-      "serviceRequired": "Choose a service to continue."
+      "serviceRequired": "Select a service to continue.",
+      "businessUnavailable": "This business is not accepting new bookings right now.",
+      "network": "We could not validate the service. Check your connection and try again.",
+      "required": "Select a service to continue.",
+      "unavailable": "The selected service is no longer available. Choose another service.",
+      "serviceUnavailable": "The selected service is no longer available. Choose another service."
     },
     "groupLabel": "Services",
     "list": {
-      "empty": "This business has no services to book yet."
+      "empty": "This business has no available services.",
+      "label": "Available services"
     },
-    "serviceDetail": "{{minutes}} min · {{price}}",
+    "serviceDetail": "{{minutes}} min Â· {{price}}",
     "subtitle": "Choose the service you want to book.",
-    "title": "Book an appointment"
+    "title": "Select a service",
+    "description": "Choose the service you want to book.",
+    "optionDescription": "{{price}} Â· {{duration}}",
+    "retryAction": "Try again",
+    "priceUnavailable": "Price unavailable",
+    "duration_one": "{{count}} minute",
+    "duration_other": "{{count}} minutes",
+    "selectedService": "Selected service: {{name}}"
   },
   "signUp": {
     "form": {
@@ -199,8 +220,50 @@
     "success": "Your account is ready. Sign in to continue.",
     "title": "Create account",
     "verification": {
+      "pending": "Your email is not verified yet. Check your inbox or request another email.",
+      "resendAction": "Resend email",
       "sendFailed": "Your account was created, but we could not send the verification email. Sign in to request a new one.",
-      "sent": "We sent you an email to verify your account. Check your inbox."
+      "sent": "We sent you an email to verify your account. Check your inbox.",
+      "tooManyRequests": "You requested several emails in a row. Wait a few minutes before trying again."
+    }
+  },
+  "businessHome": {
+    "catalog": {
+      "description": "Choose the service you need.",
+      "currencyUnavailable": "Price unavailable",
+      "duration_one": "{{count}} minute",
+      "duration_other": "{{count}} minutes",
+      "empty": "This business does not have any available services yet.",
+      "label": "Available services",
+      "retryAction": "Try again",
+      "title": "Services",
+      "pageEmpty": "There are no available services on this page."
+    },
+    "business": {
+      "logoAlt": "{{businessName}} logo",
+      "retryAction": "Try again",
+      "unavailable": "This business is not available for new bookings right now.",
+      "informationTitle": "Business information"
+    },
+    "hours": {
+      "closed": "Closed",
+      "range": "{{opensAt}} - {{closesAt}}",
+      "timeZone": "Time zone: {{timeZone}}",
+      "title": "Opening hours",
+      "unavailable": "Opening hours are not available yet."
+    },
+    "details": {
+      "closeAction": "Close service details",
+      "durationHoursAndMinutes": "{{hours}} {{minutes}}",
+      "durationHours_one": "{{count}} hour",
+      "durationHours_other": "{{count}} hours",
+      "durationLabel": "Duration",
+      "imageAlt": "Image of {{serviceName}}",
+      "notFound": "This service is no longer available.",
+      "price": "Price",
+      "retryAction": "Try again",
+      "title": "Service details",
+      "selectAction": "Select this service"
     }
   }
 }

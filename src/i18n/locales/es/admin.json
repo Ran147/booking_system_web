@@ -1,9 +1,299 @@
 {
+  "dashboard": {
+    "alerts": {
+      "collapsePreview": "Ver resumen",
+      "daysRemaining": "Faltan {{count}} días",
+      "daysRemaining_one": "Falta 1 día",
+      "empty": "No hay negocios con suscripciones vencidas ni próximas a vencer en los próximos 7 días.",
+      "endsOn": "Vence el {{date}}",
+      "expiresToday": "Vence hoy",
+      "expiringSoon": "Por vencer",
+      "filters": {
+        "all": "Todas ({{count}})",
+        "expiringSoon": "Por vencer ({{count}})",
+        "pastDue": "Pago vencido ({{count}})"
+      },
+      "filtersAriaLabel": "Filtro de alertas de suscripción por urgencia",
+      "loadingLabel": "Cargando alertas de suscripciones en riesgo",
+      "nextPage": "Siguiente",
+      "openBusinessProfile": "Ver negocio",
+      "pageIndicator": "Página {{current}} de {{total}}",
+      "pastDue": "Pago vencido",
+      "pastDueHint": "Suscripción en mora: requiere seguimiento proactivo con el negocio.",
+      "previousPage": "Anterior",
+      "retry": "Reintentar",
+      "revenueAtRisk": "{{amount}} / mes en riesgo",
+      "showingSummary": "Mostrando {{shown}} de {{total}} alertas",
+      "subtitle": "Negocios en mora y suscripciones canceladas que finalizan en los próximos 7 días.",
+      "title": "Alertas de suscripciones en riesgo",
+      "totalCountBadge": "{{count}} en seguimiento",
+      "viewAll": "Ver todas ({{total}})"
+    },
+    "charts": {
+      "bookingFunnel": {
+        "empty": "Aún no existen reservas registradas para graficar el embudo.",
+        "statuses": {
+          "cancelled": "Canceladas",
+          "completed": "Completadas",
+          "confirmed": "Confirmadas",
+          "noShow": "Inasistencias",
+          "pending": "Pendientes"
+        },
+        "subtitle": "Distribución acumulada de estados en el ecosistema de citas.",
+        "title": "Embudo global de reservas"
+      },
+      "businessHealth": {
+        "ariaLabel": "Gráfico circular de distribución de estados de negocios: {{total}} negocios registrados",
+        "centerLabel": "Negocios",
+        "empty": "Todavía no hay negocios registrados en la plataforma.",
+        "statuses": {
+          "active": "Activos",
+          "inactive": "Inactivos",
+          "pending": "Pendientes",
+          "rejected": "Rechazados",
+          "suspended": "Suspendidos"
+        },
+        "subtitle": "Proporción de cuentas operativas, pendientes de aprobación y en pausa.",
+        "title": "Salud del portafolio de negocios"
+      },
+      "planPerformance": {
+        "activeCount": "{{count}} activos",
+        "bookingsCount": "{{count}} reservas",
+        "empty": "No hay planes con ingresos o negocios asignados todavía.",
+        "shareLabel": "{{percent}}% de los ingresos",
+        "subtitle": "Participación comercial por nivel de suscripción.",
+        "title": "Rendimiento por plan"
+      },
+      "trend": {
+        "ariaLabel": "Gráfico de evolución mensual de {{metric}} durante los últimos {{count}} meses",
+        "bookingsSeriesLabel": "Reservas",
+        "empty": "Sin actividad histórica en la ventana seleccionada.",
+        "inspectHint": "Haz clic o enfoca un mes para inspeccionar el detalle",
+        "inspectedSummary": "{{month}}: {{revenue}} en suscripciones · {{bookings}} reservas",
+        "newBusinessesLabel": "{{count}} negocios nuevos",
+        "revenueSeriesLabel": "Ingresos simulados",
+        "subtitle": "Evolución mensual de facturación simulada y demanda de citas.",
+        "tabsAriaLabel": "Selector de métrica del gráfico de tendencia",
+        "title": "Tendencia de crecimiento SaaS"
+      }
+    },
+    "computedAt": "Actualizado {{timestamp}}",
+    "filters": {
+      "allPlans": "Todos los planes",
+      "planLabel": "Filtrar por plan",
+      "refresh": "Actualizar datos",
+      "refreshing": "Actualizando...",
+      "reset": "Restablecer filtros",
+      "timeframeLabel": "Ventana de análisis",
+      "timeframes": {
+        "30d": "Último mes",
+        "90d": "Últimos 3 meses",
+        "180d": "Últimos 6 meses",
+        "all": "Histórico completo"
+      }
+    },
+    "metrics": {
+      "activeBusinesses": {
+        "helper": "{{activeRate}}% de {{total}} negocios registrados",
+        "label": "Negocios activos"
+      },
+      "arpu": {
+        "helper": "{{avgBookings}} reservas promedio por negocio activo",
+        "label": "Ingreso medio por negocio"
+      },
+      "loadingLabel": "Cargando métricas globales de la plataforma",
+      "retry": "Reintentar",
+      "sectionAriaLabel": "Indicadores clave de rendimiento de la plataforma",
+      "totalBookings": {
+        "helper": "{{completionRate}}% completadas o confirmadas",
+        "label": "Reservas globales"
+      },
+      "totalRevenue": {
+        "helper": "Pagos simulados exitosos sin reembolsos",
+        "label": "Ingresos simulados totales"
+      }
+    },
+    "storytelling": {
+      "eyebrow": "Inteligencia ejecutiva · Data Storytelling",
+      "headlines": {
+        "attention": "Crecimiento en marcha con focos de atención operativos",
+        "critical": "Alerta de retención: se requiere intervención prioritaria",
+        "emerging": "Plataforma lista para despegar: primeros negocios en camino",
+        "healthy": "Ecosistema SaaS saludable y con tracción constante"
+      },
+      "highlights": {
+        "bookingsMomentum": {
+          "description": "Cada negocio activo genera en promedio {{avgBookings}} citas; tasa de cancelación/inasistencia del {{cancellationRate}}%.",
+          "title": "Adopción de reservas"
+        },
+        "pendingBacklog": {
+          "description": "Hay {{pendingCount}} negocios esperando revisión de aprobación para activar sus reservas.",
+          "noPendingDescription": "No existen solicitudes de negocio pendientes de aprobación en este momento.",
+          "title": "Cola de aprobaciones"
+        },
+        "planLeader": {
+          "description": "{{planName}} concentra el {{sharePercent}}% de los ingresos simulados totales ({{revenue}}).",
+          "noRevenueDescription": "Aún no se registran ingresos simulados por plan para comparar concentración.",
+          "title": "Plan líder en ingresos"
+        }
+      },
+      "narratives": {
+        "attention": "Actualmente operan {{activeCount}} negocios activos ({{activeRate}}% del portafolio) generando {{revenue}} y {{bookings}} reservas globales. Conviene atender los {{pendingCount}} negocios pendientes o el índice de cuentas pausadas para acelerar la conversión.",
+        "critical": "Solo el {{activeRate}}% del portafolio ({{activeCount}} de {{totalCount}}) permanece activo mientras se acumulan {{bookings}} reservas globales. Prioriza reactivaciones y seguimiento comercial para proteger los ingresos recurrentes.",
+        "emerging": "Aún no hay negocios activos operando en la plataforma. En cuanto se aprueben los primeros suscriptores y se procesen pagos simulados, esta narrativa mostrará tendencias, ARPU y concentración por plan.",
+        "healthy": "La plataforma mantiene {{activeCount}} negocios activos ({{activeRate}}% del total) con {{revenue}} en ingresos simulados acumulados y {{bookings}} reservas globales. El ingreso medio por negocio activo alcanza {{arpu}}."
+      },
+      "pulses": {
+        "attention": "Requiere seguimiento",
+        "critical": "Atención prioritaria",
+        "emerging": "Etapa inicial",
+        "healthy": "Pulso saludable"
+      }
+    },
+    "subtitle": "Monitoreo ejecutivo de crecimiento, ingresos simulados, demanda de reservas y salud operativa del SaaS.",
+    "title": "Dashboard global del SaaS",
+    "topBusinesses": {
+      "columns": {
+        "action": "Perfil",
+        "bookings": "Reservas",
+        "business": "Negocio",
+        "plan": "Plan",
+        "revenue": "Ingresos simulados",
+        "status": "Estado"
+      },
+      "empty": "Ningún negocio coincide con el filtro actual.",
+      "subtitle": "Negocios ordenados por contribución acumulada en ingresos y volumen de citas.",
+      "title": "Negocios con mayor rendimiento",
+      "viewProfile": "Ver negocio"
+    }
+  },
+  "auditLog": {
+    "actionType": {
+      "business_approved": "Negocio aprobado",
+      "business_reactivated": "Negocio reactivado",
+      "business_rejected": "Negocio rechazado",
+      "business_suspended": "Negocio suspendido",
+      "plan_activated": "Plan activado",
+      "plan_created": "Plan creado",
+      "plan_deactivated": "Plan desactivado",
+      "plan_price_changed": "Precio de plan modificado",
+      "plan_updated": "Plan actualizado",
+      "platform_settings_updated": "Parámetros globales actualizados"
+    },
+    "detail": {
+      "action": "Acción realizada",
+      "actor": "Super administrador",
+      "after": "Valores posteriores",
+      "before": "Valores anteriores",
+      "close": "Cerrar",
+      "dateTime": "Fecha y hora",
+      "noChanges": "Sin cambios registrados",
+      "reason": "Motivo",
+      "target": "Elemento afectado",
+      "targetId": "Identificador",
+      "targetType": "Tipo de elemento",
+      "title": "Detalle del evento de auditoría"
+    },
+    "filters": {
+      "actionType": "Tipo de acción",
+      "allActionTypes": "Todas las acciones",
+      "clear": "Limpiar filtros",
+      "from": "Desde",
+      "invalidActionType": "El tipo de acción especificado en el enlace no es válido.",
+      "invalidDateRange": "La fecha inicial no puede ser posterior a la fecha final.",
+      "title": "Filtros de auditoría",
+      "to": "Hasta"
+    },
+    "list": {
+      "description": "Historial inmutable de acciones críticas ejecutadas por los super administradores.",
+      "empty": "No hay eventos de auditoría registrados.",
+      "emptyDescription": "Cuando se realicen acciones críticas sobre negocios, planes o configuración, aparecerán aquí.",
+      "emptyFiltered": "No se encontraron eventos de auditoría para los filtros aplicados.",
+      "retryAction": "Reintentar",
+      "title": "Registro de Auditoría",
+      "unknownAction": "Acción desconocida ({{action}})"
+    },
+    "table": {
+      "action": "Acción",
+      "actions": "Detalle",
+      "actor": "Administrador",
+      "caption": "Historial cronológico de eventos de auditoría administrativa",
+      "dateTime": "Fecha y hora",
+      "target": "Elemento afectado",
+      "viewDetail": "Ver detalle"
+    }
+  },
   "layout": {
     "title": "Administración"
   },
   "placeholder": {
     "description": "Aquí se gestionarán los negocios, los planes y los tickets de soporte.",
     "title": "Panel de administración"
+  },
+  "supportTickets": {
+    "detail": {
+      "business": "Negocio",
+      "close": "Cerrar",
+      "createdAt": "Fecha de creación",
+      "noReplies": "No hay respuestas registradas aún.",
+      "originalMessage": "Mensaje original",
+      "ownerEmail": "Correo del dueño",
+      "ownerUnavailable": "Correo no disponible",
+      "repliesTitle": "Historial de respuestas",
+      "resolvedAt": "Fecha de resolución",
+      "status": "Estado",
+      "title": "Detalle del ticket de soporte",
+      "updatedAt": "Última actualización"
+    },
+    "filters": {
+      "allStatuses": "Todos los estados",
+      "clear": "Limpiar filtro",
+      "statusLabel": "Filtrar por estado"
+    },
+    "list": {
+      "description": "Listado completo de incidencias y consultas creadas por los dueños de negocios.",
+      "empty": "No hay tickets de soporte para mostrar.",
+      "retryAction": "Reintentar",
+      "title": "Tickets de Soporte"
+    },
+    "reply": {
+      "bodyLabel": "Respuesta",
+      "bodyPlaceholder": "Escribe una respuesta para el dueño del negocio...",
+      "bodyRequired": "La respuesta es requerida.",
+      "bodyTooLong": "La respuesta no puede exceder los 5000 caracteres.",
+      "emailFailed": "La respuesta se guardó pero falló el envío del correo electrónico.",
+      "errorToast": "No se pudo enviar la respuesta.",
+      "resolvedNotice": "Este ticket ya se encuentra resuelto y no admite más respuestas.",
+      "submitButton": "Enviar respuesta",
+      "submitting": "Enviando respuesta...",
+      "successToast": "Respuesta enviada con éxito al dueño del negocio.",
+      "title": "Responder al ticket"
+    },
+    "resolve": {
+      "actionButton": "Marcar como resuelto",
+      "cancelAction": "Cancelar",
+      "confirmAction": "Confirmar resolución",
+      "confirmMessage": "¿Estás seguro de que deseas marcar este ticket como resuelto? Esta acción indicará que la consulta fue atendida por completo.",
+      "confirmTitle": "Marcar ticket como resuelto",
+      "errorToast": "No se pudo marcar el ticket como resuelto.",
+      "resolving": "Resolviendo ticket...",
+      "successToast": "Ticket marcado como resuelto con éxito."
+    },
+    "status": {
+      "in_progress": "En proceso",
+      "open": "Abierto",
+      "resolved": "Resuelto"
+    },
+    "table": {
+      "actions": "Acciones",
+      "business": "Negocio",
+      "caption": "Listado de tickets de soporte técnico",
+      "createdAt": "Creado el",
+      "status": "Estado",
+      "subject": "Asunto",
+      "unnamedBusiness": "Negocio sin nombre",
+      "updatedAt": "Actualizado el",
+      "viewDetail": "Ver detalle"
+    }
   }
 }

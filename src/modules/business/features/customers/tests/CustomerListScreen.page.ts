@@ -10,11 +10,13 @@ export interface CustomerListScreenPageObject {
   readonly clickNextPage: () => Promise<void>;
   readonly clickPreviousPage: () => Promise<void>;
   readonly clickRetry: () => Promise<void>;
+  readonly findCreateButton: () => Promise<HTMLElement>;
   readonly findEmptyState: () => Promise<HTMLElement>;
   readonly findErrorMessage: (
     messageKey: ErrorMessageKey,
   ) => Promise<HTMLElement>;
   readonly findNoResultsState: () => Promise<HTMLElement>;
+  readonly findProfileLink: (customerName: string) => Promise<HTMLElement>;
   readonly findPaginationSummary: (
     count: number,
     pageNumber: number,
@@ -45,12 +47,18 @@ export const createCustomerListScreen = (): CustomerListScreenPageObject => {
       clickButton(testI18n.t("common:pagination.previousAction")),
     clickRetry: () =>
       clickButton(testI18n.t("business:customers.list.retryAction")),
+    findCreateButton: () =>
+      screen.findByRole("button", {
+        name: testI18n.t("business:customers.list.createAction"),
+      }),
     findEmptyState: () =>
       screen.findByText(testI18n.t("business:customers.list.empty")),
     findErrorMessage: (messageKey: ErrorMessageKey) =>
       screen.findByText(testI18n.t(messageKey)),
     findNoResultsState: () =>
       screen.findByText(testI18n.t("business:customers.list.noResults")),
+    findProfileLink: (customerName: string) =>
+      screen.findByRole("link", { name: customerName }),
     findPaginationSummary: (count: number, pageNumber: number) =>
       screen.findByText(
         testI18n.t("common:pagination.summary", { count, pageNumber }),

@@ -40,6 +40,14 @@ export const businessRoutes: RouteObject[] = [
                   },
                   {
                     lazy: async (): Promise<Pick<RouteObject, "Component">> => {
+                      const { SupportPage } =
+                        await import("./features/support");
+                      return { Component: SupportPage };
+                    },
+                    path: ROUTE_PATH.BUSINESS.SUPPORT,
+                  },
+                  {
+                    lazy: async (): Promise<Pick<RouteObject, "Component">> => {
                       const { CollaboratorListPage } =
                         await import("./features/collaborators");
                       return { Component: CollaboratorListPage };
@@ -141,6 +149,30 @@ export const businessRoutes: RouteObject[] = [
                       return { Component: CustomerListPage };
                     },
                     path: ROUTE_PATH.BUSINESS.CUSTOMERS,
+                  },
+                  {
+                    lazy: async (): Promise<Pick<RouteObject, "Component">> => {
+                      const { CustomerFormPage } =
+                        await import("./features/customers");
+                      return { Component: CustomerFormPage };
+                    },
+                    path: ROUTE_PATH.BUSINESS.CUSTOMER_NEW,
+                  },
+                  {
+                    lazy: async (): Promise<Pick<RouteObject, "Component">> => {
+                      const { CustomerProfilePage } =
+                        await import("./features/customers");
+                      return { Component: CustomerProfilePage };
+                    },
+                    path: ROUTE_PATH.BUSINESS.CUSTOMER_DETAIL,
+                  },
+                  {
+                    lazy: async (): Promise<Pick<RouteObject, "Component">> => {
+                      const { CustomerEditPage } =
+                        await import("./features/customers");
+                      return { Component: CustomerEditPage };
+                    },
+                    path: ROUTE_PATH.BUSINESS.CUSTOMER_EDIT,
                   },
                 ],
                 element: (

@@ -10,3 +10,5 @@ export type {
   WeekDay,
 } from "./models/availability.model";
 export { toDisplayDate } from "./utils/calendarDate";
+
+export { AVAILABILITY_SEARCH_PARAM } from "./constants/Availability.constants";
