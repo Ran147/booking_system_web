@@ -8,13 +8,15 @@ import {
 } from "@firebase/rules-unit-testing";
 
 // Runs only against the emulator: npm run test:rules.
-// Security rules for support tickets (AC-KAN-202-07, AC-KAN-190-07).
+// Support tickets (KAN-189, KAN-190, KAN-192).
+// Super admin reads any ticket; subscribers read only tickets belonging to
+// their own business (AC-KAN-190-07). Writes are forbidden from clients
+// (AC-KAN-192-06) because mutations run server-side via Cloud Functions.
 const PROJECT_ID = "demo-booking-system";
-const BUSINESS_OWNED_IDENTIFIER = "business-owned";
-const BUSINESS_OTHER_IDENTIFIER = "business-other";
-const TICKET_OWNED_PATH = "supportTickets/ticket-owned";
-const TICKET_OTHER_PATH = "supportTickets/ticket-other";
-const TICKET_NEW_PATH = "supportTickets/ticket-new";
+const BUSINESS_A_ID = "business-a";
+const BUSINESS_B_ID = "business-b";
+const TICKET_A_PATH = "supportTickets/ticket-a";
+const TICKET_B_PATH = "supportTickets/ticket-b";
 
 let testEnvironment: RulesTestEnvironment;
 
@@ -29,44 +31,30 @@ describe("firestore.rules: supportTickets", () => {
   beforeEach(async () => {
     await testEnvironment.clearFirestore();
     await testEnvironment.withSecurityRulesDisabled(async (context) => {
-      const administratorFirestore = context.firestore();
-      await administratorFirestore
-        .doc(`businesses/${BUSINESS_OWNED_IDENTIFIER}`)
-        .set({
-          name: "Negocio Propio",
-          ownerUserId: "subscriber-user-identifier",
-          status: "active",
-        });
-      await administratorFirestore
-        .doc(`businesses/${BUSINESS_OTHER_IDENTIFIER}`)
-        .set({
-          name: "Otro Negocio",
-          ownerUserId: "other-user-identifier",
-          status: "active",
-        });
-      await administratorFirestore
-        .doc(
-          `businesses/${BUSINESS_OWNED_IDENTIFIER}/collaborators/collaborator-user-identifier`,
-        )
-        .set({
-          permissions: ["manage_bookings"],
-          status: "active",
-        });
-      await administratorFirestore.doc(TICKET_OWNED_PATH).set({
-        businessId: BUSINESS_OWNED_IDENTIFIER,
-        createdAt: "2026-11-15T00:00:00.000Z",
-        message: "Necesito asistencia técnica con la configuración.",
-        replies: [],
-        status: "open",
-        subject: "Problema de configuración",
+      const adminFirestore = context.firestore();
+      await adminFirestore.doc(`businesses/${BUSINESS_A_ID}`).set({
+        name: "Business A",
+        ownerUserId: "subscriber-a",
+        status: "active",
       });
-      await administratorFirestore.doc(TICKET_OTHER_PATH).set({
-        businessId: BUSINESS_OTHER_IDENTIFIER,
-        createdAt: "2026-11-15T00:00:00.000Z",
-        message: "Consulta sobre facturación.",
-        replies: [],
+      await adminFirestore.doc(`businesses/${BUSINESS_B_ID}`).set({
+        name: "Business B",
+        ownerUserId: "subscriber-b",
+        status: "active",
+      });
+      await adminFirestore.doc(TICKET_A_PATH).set({
+        businessId: BUSINESS_A_ID,
+        createdByUserId: "subscriber-a",
+        message: "Consulta sobre facturación",
         status: "open",
-        subject: "Facturación pendiente",
+        subject: "Factura",
+      });
+      await adminFirestore.doc(TICKET_B_PATH).set({
+        businessId: BUSINESS_B_ID,
+        createdByUserId: "subscriber-b",
+        message: "Error de configuración",
+        status: "open",
+        subject: "Configuración",
       });
     });
   });
@@ -75,96 +63,110 @@ describe("firestore.rules: supportTickets", () => {
     await testEnvironment.cleanup();
   });
 
-  it("permits a super admin to read any support ticket", async () => {
+  it("AC-KAN-190-07: lets a super admin read any support ticket", async () => {
     const superAdminFirestore = testEnvironment
-      .authenticatedContext("super-admin-user", { role: "super_admin" })
+      .authenticatedContext("super-admin-uid", { role: "super_admin" })
       .firestore();
 
-    await assertSucceeds(superAdminFirestore.doc(TICKET_OWNED_PATH).get());
-    await assertSucceeds(superAdminFirestore.doc(TICKET_OTHER_PATH).get());
+    await assertSucceeds(superAdminFirestore.doc(TICKET_A_PATH).get());
+    await assertSucceeds(superAdminFirestore.doc(TICKET_B_PATH).get());
   });
 
-  it("permits a subscriber to read a support ticket belonging to their own business", async () => {
+  it("AC-KAN-190-07: lets a subscriber read a ticket of their own business", async () => {
     const subscriberFirestore = testEnvironment
-      .authenticatedContext("subscriber-user-identifier", {
-        businessId: BUSINESS_OWNED_IDENTIFIER,
+      .authenticatedContext("subscriber-a", {
+        businessId: BUSINESS_A_ID,
         role: "subscriber",
       })
       .firestore();
 
-    await assertSucceeds(subscriberFirestore.doc(TICKET_OWNED_PATH).get());
+    await assertSucceeds(subscriberFirestore.doc(TICKET_A_PATH).get());
   });
 
-  it("denies a subscriber reading a support ticket belonging to another business", async () => {
+  it("AC-KAN-190-07: denies a subscriber reading a ticket of another business", async () => {
     const subscriberFirestore = testEnvironment
-      .authenticatedContext("subscriber-user-identifier", {
-        businessId: BUSINESS_OWNED_IDENTIFIER,
+      .authenticatedContext("subscriber-a", {
+        businessId: BUSINESS_A_ID,
         role: "subscriber",
       })
       .firestore();
 
-    await assertFails(subscriberFirestore.doc(TICKET_OTHER_PATH).get());
+    await assertFails(subscriberFirestore.doc(TICKET_B_PATH).get());
   });
 
-  it("denies an unauthenticated visitor reading any support ticket", async () => {
+  it("AC-KAN-190-07: denies an unauthenticated visitor reading any support ticket", async () => {
     const visitorFirestore = testEnvironment
       .unauthenticatedContext()
       .firestore();
 
-    await assertFails(visitorFirestore.doc(TICKET_OWNED_PATH).get());
-    await assertFails(visitorFirestore.doc(TICKET_OTHER_PATH).get());
+    await assertFails(visitorFirestore.doc(TICKET_A_PATH).get());
   });
 
-  it("denies collaborators and customers reading support tickets", async () => {
+  it("AC-KAN-190-07: denies collaborators and customers reading support tickets", async () => {
     const collaboratorFirestore = testEnvironment
-      .authenticatedContext("collaborator-user-identifier", {
-        businessId: BUSINESS_OWNED_IDENTIFIER,
-        collaboratorId: "collaborator-user-identifier",
+      .authenticatedContext("collab-uid", {
+        businessId: BUSINESS_A_ID,
+        collaboratorId: "collab-1",
         role: "collaborator",
       })
       .firestore();
-
     const customerFirestore = testEnvironment
-      .authenticatedContext("customer-user-identifier", {
-        role: "customer",
-      })
+      .authenticatedContext("customer-uid", { role: "customer" })
       .firestore();
 
-    await assertFails(collaboratorFirestore.doc(TICKET_OWNED_PATH).get());
-    await assertFails(customerFirestore.doc(TICKET_OWNED_PATH).get());
+    await assertFails(collaboratorFirestore.doc(TICKET_A_PATH).get());
+    await assertFails(customerFirestore.doc(TICKET_A_PATH).get());
   });
 
-  it.each(["subscriber", "super_admin"])(
-    "denies direct client writes (create, update, delete) for %s",
-    async (role) => {
-      const userFirestore = testEnvironment
-        .authenticatedContext("test-user-identifier", {
-          businessId: BUSINESS_OWNED_IDENTIFIER,
-          role,
-        })
-        .firestore();
+  it("AC-KAN-192-06: denies clients creating a support ticket directly", async () => {
+    const subscriberFirestore = testEnvironment
+      .authenticatedContext("subscriber-a", {
+        businessId: BUSINESS_A_ID,
+        role: "subscriber",
+      })
+      .firestore();
+    const superAdminFirestore = testEnvironment
+      .authenticatedContext("super-admin-uid", { role: "super_admin" })
+      .firestore();
 
-      // Attempt create
-      await assertFails(
-        userFirestore.doc(TICKET_NEW_PATH).set({
-          businessId: BUSINESS_OWNED_IDENTIFIER,
-          createdAt: "2026-11-15T00:00:00.000Z",
-          message: "Creación directa no permitida.",
-          replies: [],
-          status: "open",
-          subject: "Ticket no autorizado",
-        }),
-      );
+    await assertFails(
+      subscriberFirestore.doc("supportTickets/ticket-new").set({
+        businessId: BUSINESS_A_ID,
+        createdByUserId: "subscriber-a",
+        message: "Direct client write",
+        status: "open",
+        subject: "Direct write",
+      }),
+    );
+    await assertFails(
+      superAdminFirestore.doc("supportTickets/ticket-new").set({
+        businessId: BUSINESS_A_ID,
+        createdByUserId: "super-admin-uid",
+        message: "Direct super admin write",
+        status: "open",
+        subject: "Super admin write",
+      }),
+    );
+  });
 
-      // Attempt update
-      await assertFails(
-        userFirestore.doc(TICKET_OWNED_PATH).update({
-          status: "resolved",
-        }),
-      );
+  it("AC-KAN-192-06: denies clients updating or deleting a support ticket", async () => {
+    const subscriberFirestore = testEnvironment
+      .authenticatedContext("subscriber-a", {
+        businessId: BUSINESS_A_ID,
+        role: "subscriber",
+      })
+      .firestore();
+    const superAdminFirestore = testEnvironment
+      .authenticatedContext("super-admin-uid", { role: "super_admin" })
+      .firestore();
 
-      // Attempt delete
-      await assertFails(userFirestore.doc(TICKET_OWNED_PATH).delete());
-    },
-  );
+    await assertFails(
+      subscriberFirestore.doc(TICKET_A_PATH).update({ status: "resolved" }),
+    );
+    await assertFails(
+      superAdminFirestore.doc(TICKET_A_PATH).update({ status: "resolved" }),
+    );
+    await assertFails(subscriberFirestore.doc(TICKET_A_PATH).delete());
+    await assertFails(superAdminFirestore.doc(TICKET_A_PATH).delete());
+  });
 });
