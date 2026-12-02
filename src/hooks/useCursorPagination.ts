@@ -4,9 +4,12 @@ import type { UseCursorPaginationReturn } from "./UseCursorPaginationReturn.inte
 
 export const useCursorPagination = (
   resetKeys: readonly unknown[],
+  initialCursors: readonly PageCursor[] = [],
 ): UseCursorPaginationReturn => {
   const resetSignature = JSON.stringify(resetKeys);
-  const [cursorStack, setCursorStack] = useState<PageCursor[]>([]);
+  const [cursorStack, setCursorStack] = useState<PageCursor[]>(() => [
+    ...initialCursors,
+  ]);
   const [previousResetSignature, setPreviousResetSignature] =
     useState(resetSignature);
 
@@ -16,6 +19,7 @@ export const useCursorPagination = (
   }
 
   return {
+    cursorStack,
     currentCursor: cursorStack.at(-1) ?? null,
     goToNextPage: (nextCursor: PageCursor): void => {
       setCursorStack((currentStack) => [...currentStack, nextCursor]);

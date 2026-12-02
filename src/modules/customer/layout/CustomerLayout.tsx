@@ -30,11 +30,20 @@ export const CustomerLayout = (): ReactElement => {
         viewState={viewState}
       >
         {isBusinessUnavailable ? (
-          <p className="mb-6 rounded-lg border border-border bg-muted p-4 text-muted-foreground">
+          <p
+            role="status"
+            className="mb-6 rounded-lg border border-border bg-muted p-4 text-muted-foreground"
+          >
             {t("layout.business.unavailable")}
           </p>
         ) : null}
-        <Outlet />
+        <Outlet
+          context={{
+            businessProfile,
+            hasBusinessIdentityInHeader: true,
+            hasUnavailableNoticeInLayout: true,
+          }}
+        />
       </ViewStateSwitch>
     </PortalShell>
   );

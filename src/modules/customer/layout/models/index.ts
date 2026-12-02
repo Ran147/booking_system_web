@@ -9,8 +9,10 @@ export type {
 } from "./CustomerFooter.model";
 export type {
   CustomerLayoutViewModel,
+  CustomerNavbarActionsProps,
   CustomerNavbarProps,
   CustomerNavbarViewModel,
+  CustomerOutletContext,
 } from "./CustomerLayout.model";
 export type {
   EmailVerificationPendingBannerViewModel,
