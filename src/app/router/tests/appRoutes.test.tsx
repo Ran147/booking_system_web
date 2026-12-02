@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BUSINESS_STATUS } from "@/domain";
+import { fetchPublicServicePage } from "@/modules/customer/features/business-home";
 import { fetchBusinessPublicProfileBySlug } from "@/modules/customer/layout/api/fetchBusinessPublicProfileBySlug";
 import { ROUTE_PATH } from "@/shared/constants";
 import { RESERVED_BUSINESS_SLUG } from "@/shared/domain";
@@ -77,8 +78,14 @@ vi.mock("@/modules/admin/features/dashboard/api/fetchPlatformMetrics", () => ({
     totalRevenueInCents: 0,
   }),
 }));
+vi.mock("@/modules/customer/features/business-home/api/fetchPublicServicePage");
 
 beforeEach(() => {
+  vi.mocked(fetchPublicServicePage).mockResolvedValue({
+    items: [],
+    nextCursor: null,
+    totalCount: 0,
+  });
   vi.mocked(fetchBusinessPublicProfileBySlug).mockResolvedValue({
     contactEmail: null,
     contactPhone: null,
@@ -107,7 +114,7 @@ describe("app routes", () => {
     ).toBeInTheDocument();
   });
 
-  it("KAN-112: shows the customer portal of a business slug without signing in", async () => {
+  it("KAN-113: shows the public catalog of a business slug without signing in", async () => {
     renderRoutesWithProviders(appRoutes, {
       initialPath: BUSINESS_PAGE_PATH,
       session: SIGNED_OUT_SESSION,
@@ -116,7 +123,7 @@ describe("app routes", () => {
 
     expect(
       await appRoutesPage.findPageHeading(
-        testI18n.t("customer:placeholder.title"),
+        testI18n.t("customer:businessHome.business.informationTitle"),
       ),
     ).toBeInTheDocument();
   });

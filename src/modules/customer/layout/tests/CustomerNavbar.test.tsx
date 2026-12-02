@@ -19,7 +19,7 @@ const BUSINESS_PROFILE = {
 
 const renderNavbar = (business: Nullable<BusinessPublicProfile>): void => {
   renderWithProviders(<CustomerNavbar business={business} />, {
-    initialPath: `/${BUSINESS_PROFILE.slug}`,
+    initialPath: `/${BUSINESS_PROFILE.slug}/book`,
     session: SIGNED_OUT_SESSION,
   });
 };

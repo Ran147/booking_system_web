@@ -83,7 +83,10 @@ export const AvailabilityPage = (): ReactElement => {
               timeZone={viewModel.timeZone}
             />
           ) : null}
-          <div className="flex justify-end">
+          <div className="flex flex-wrap justify-between gap-3">
+            <Button onClick={viewModel.handleBackToServices} variant="outline">
+              {t("availability.backToServices")}
+            </Button>
             <Button
               disabled={!viewModel.canContinue}
               onClick={viewModel.handleContinue}

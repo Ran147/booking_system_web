@@ -2,14 +2,22 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FirebaseError } from "firebase/app";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { BUSINESS_STATUS } from "@/domain";
+import { fetchBusinessPublicProfileBySlug } from "@/modules/customer/layout/api/fetchBusinessPublicProfileBySlug";
 import { CUSTOMER_SESSION, renderRoutesWithProviders } from "@/test-utils";
 import { testI18n } from "@/test-utils/testI18n";
 import * as fetchBookableCatalogModule from "../api/fetchBookableCatalog";
+import { fetchBookableService } from "../api/fetchBookableService";
+import { fetchIsBusinessBookable } from "../api/fetchIsBusinessBookable";
 import { ServiceSelectionPage } from "../components/ServiceSelectionPage/ServiceSelectionPage";
 
+vi.mock("@/modules/customer/layout/api/fetchBusinessPublicProfileBySlug");
+vi.mock("../api/fetchBookableService");
+vi.mock("../api/fetchIsBusinessBookable");
 const CATALOG = {
-  currency: "CRC",
-  services: [
+  nextCursor: null,
+  totalCount: 2,
+  items: [
     {
       durationMinutes: 45,
       id: "service-1",
@@ -43,6 +51,23 @@ const continueButtonName = (): string =>
 describe("ServiceSelectionPage (KAN-135, minimal)", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.mocked(fetchBusinessPublicProfileBySlug).mockResolvedValue({
+      id: "business-one",
+      slug: "barberia-centro",
+      name: "Business",
+      status: BUSINESS_STATUS.ACTIVE,
+      currency: "CRC",
+      contactEmail: null,
+      contactPhone: null,
+      description: null,
+      logoUrl: null,
+      socialLinks: [],
+    });
+    vi.mocked(fetchIsBusinessBookable).mockResolvedValue(true);
+    vi.mocked(fetchBookableService).mockImplementation(
+      async (_businessId, serviceId) =>
+        CATALOG.items.find((service) => service.id === serviceId) ?? null,
+    );
   });
 
   it("AC-KAN-135-01: lists the active services and continues with the chosen one", async () => {
@@ -110,8 +135,9 @@ describe("ServiceSelectionPage (KAN-135, minimal)", () => {
       fetchBookableCatalogModule,
       "fetchBookableCatalog",
     ).mockResolvedValue({
-      currency: "CRC",
-      services: [],
+      nextCursor: null,
+      totalCount: 0,
+      items: [],
     });
 
     renderPage();

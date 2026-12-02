@@ -97,7 +97,15 @@
     },
     "navbar": {
       "businessHomeLabel": "Ir al inicio de {{businessName}}",
-      "landmarkLabel": "Navegación del negocio"
+      "landmarkLabel": "Navegación del negocio",
+      "mobileMenuAction": "Abrir o cerrar el menú de navegación",
+      "myBookingsAction": "Mis reservaciones",
+      "signInAction": "Iniciar sesión",
+      "signOutAction": "Cerrar sesión",
+      "menuTitle": "Menú",
+      "closeMenuAction": "Cerrar menú de navegación",
+      "businessAction": "Negocio y servicios",
+      "bookAction": "Reservar una cita"
     },
     "retryAction": "Reintentar",
     "title": "Portal del cliente"
@@ -176,15 +184,28 @@
   "serviceSelection": {
     "continueAction": "Continuar",
     "errors": {
-      "serviceRequired": "Elige un servicio para continuar."
+      "serviceRequired": "Selecciona un servicio para continuar.",
+      "businessUnavailable": "Este negocio no acepta nuevas reservaciones en este momento.",
+      "network": "No pudimos validar el servicio. Revisa tu conexión e inténtalo de nuevo.",
+      "required": "Selecciona un servicio para continuar.",
+      "unavailable": "El servicio seleccionado ya no está disponible. Elige otro servicio.",
+      "serviceUnavailable": "El servicio seleccionado ya no está disponible. Elige otro servicio."
     },
     "groupLabel": "Servicios",
     "list": {
-      "empty": "Este negocio todavía no tiene servicios para reservar."
+      "empty": "Este negocio no tiene servicios disponibles.",
+      "label": "Servicios disponibles"
     },
     "serviceDetail": "{{minutes}} min · {{price}}",
     "subtitle": "Elige el servicio que quieres reservar.",
-    "title": "Reservar una cita"
+    "title": "Selecciona un servicio",
+    "description": "Elige el servicio que deseas reservar.",
+    "optionDescription": "{{price}} · {{duration}}",
+    "retryAction": "Reintentar",
+    "priceUnavailable": "Precio no disponible",
+    "duration_one": "{{count}} minuto",
+    "duration_other": "{{count}} minutos",
+    "selectedService": "Servicio seleccionado: {{name}}"
   },
   "signUp": {
     "form": {
@@ -204,6 +225,45 @@
       "sendFailed": "Tu cuenta se creó, pero no pudimos enviarte el correo de verificación. Inicia sesión para pedir uno nuevo.",
       "sent": "Te enviamos un correo para verificar tu cuenta. Revisa tu bandeja de entrada.",
       "tooManyRequests": "Pediste varios correos seguidos. Espera unos minutos antes de intentarlo de nuevo."
+    }
+  },
+  "businessHome": {
+    "catalog": {
+      "description": "Elige el servicio que necesitas.",
+      "currencyUnavailable": "Precio no disponible",
+      "duration_one": "{{count}} minuto",
+      "duration_other": "{{count}} minutos",
+      "empty": "Este negocio todavía no tiene servicios disponibles.",
+      "label": "Servicios disponibles",
+      "retryAction": "Reintentar",
+      "title": "Servicios",
+      "pageEmpty": "No hay servicios disponibles en esta página."
+    },
+    "business": {
+      "logoAlt": "Logo de {{businessName}}",
+      "retryAction": "Reintentar",
+      "unavailable": "Este negocio no está disponible para nuevas reservaciones en este momento.",
+      "informationTitle": "Información del negocio"
+    },
+    "hours": {
+      "closed": "Cerrado",
+      "range": "{{opensAt}} - {{closesAt}}",
+      "timeZone": "Zona horaria: {{timeZone}}",
+      "title": "Horario de atención",
+      "unavailable": "El horario de atención aún no está disponible."
+    },
+    "details": {
+      "closeAction": "Cerrar detalles del servicio",
+      "durationHoursAndMinutes": "{{hours}} y {{minutes}}",
+      "durationHours_one": "{{count}} hora",
+      "durationHours_other": "{{count}} horas",
+      "durationLabel": "Duración",
+      "imageAlt": "Imagen de {{serviceName}}",
+      "notFound": "Este servicio ya no está disponible.",
+      "price": "Precio",
+      "retryAction": "Reintentar",
+      "title": "Detalle del servicio",
+      "selectAction": "Seleccionar este servicio"
     }
   }
 }

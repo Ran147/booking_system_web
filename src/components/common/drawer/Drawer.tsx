@@ -8,6 +8,7 @@ import {
 import type { DrawerProps } from "./models/drawer.model";
 
 export const Drawer = ({
+  ariaLabel,
   backdropTestId = "drawer-backdrop",
   children,
   className,
@@ -52,6 +53,7 @@ export const Drawer = ({
 
   return (
     <div
+      aria-label={ariaLabel}
       aria-modal="true"
       className={cn(
         "fixed inset-0 z-50 flex",

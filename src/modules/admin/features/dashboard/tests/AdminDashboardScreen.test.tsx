@@ -5,12 +5,12 @@ import { BUSINESS_STATUS, SUBSCRIPTION_STATUS } from "@/domain";
 import { renderRoutesWithProviders } from "@/test-utils/renderRoutesWithProviders";
 import { SUPER_ADMIN_SESSION } from "@/test-utils/sessionFixtures";
 import { testI18n } from "@/test-utils/testI18n";
+import { createAdminDashboardScreenPage } from "./AdminDashboardScreen.page";
 import { fetchPlatformMetrics } from "../api/fetchPlatformMetrics";
 import { fetchSubscriptionAlerts } from "../api/fetchSubscriptionAlerts";
 import { AdminDashboardPage } from "../components/AdminDashboardPage";
 import { SUBSCRIPTION_ALERT_KIND } from "../constants/SubscriptionAlerts.constants";
 import type { PlatformMetrics, SubscriptionAlertsPage } from "../models";
-import { createAdminDashboardScreenPage } from "./AdminDashboardScreen.page";
 
 vi.mock("../api/fetchPlatformMetrics");
 vi.mock("../api/fetchSubscriptionAlerts");
