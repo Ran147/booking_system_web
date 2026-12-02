@@ -34,6 +34,7 @@ import {
 } from "../functions/src/shared/mail/gmailSendMail.js";
 import { resolveAppBaseUrl } from "../functions/src/shared/resolveAppBaseUrl.js";
 import { handleReplyToSupportTicket } from "../functions/src/supportTickets/handlers/handleReplyToSupportTicket.js";
+import { handleResolveSupportTicket } from "../functions/src/supportTickets/handlers/handleResolveSupportTicket.js";
 import type { Nullable, NullableUndefined } from "../src/types/Nullable";
 
 const HTTP_METHOD = Object.freeze({
@@ -84,6 +85,7 @@ const FUNCTION_NAME = Object.freeze({
   REQUEST_PASSWORD_RESET: "requestPasswordReset",
   RESCHEDULE_BOOKING: "rescheduleBooking",
   RESEND_COLLABORATOR_EMAIL: "resendCollaboratorEmail",
+  RESOLVE_SUPPORT_TICKET: "resolveSupportTicket",
   SEND_CONTACT_MESSAGE: "sendContactMessage",
   UPDATE_BOOKING_STATUS: "updateBookingStatus",
   UPDATE_BUSINESS_HOURS: "updateBusinessHours",
@@ -812,7 +814,10 @@ const checkCallerAccess = async (
     return CALLER_ACCESS.UNAUTHENTICATED;
   }
 
-  if (functionName === FUNCTION_NAME.REPLY_TO_SUPPORT_TICKET) {
+  if (
+    functionName === FUNCTION_NAME.REPLY_TO_SUPPORT_TICKET ||
+    functionName === FUNCTION_NAME.RESOLVE_SUPPORT_TICKET
+  ) {
     return caller.claims.role === USER_ROLE.SUPER_ADMIN
       ? CALLER_ACCESS.ALLOWED
       : CALLER_ACCESS.PERMISSION_DENIED;
@@ -1769,6 +1774,21 @@ export default async function handler(
           now: new Date(),
           payload,
           sendMail,
+        }),
+      );
+      return;
+    }
+
+    // Super admin resolves a support ticket via shared Q8 handler (KAN-192).
+    if (functionName === FUNCTION_NAME.RESOLVE_SUPPORT_TICKET) {
+      await runSharedHandler(response, () =>
+        handleResolveSupportTicket({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          firestore,
+          now: new Date(),
+          payload,
         }),
       );
       return;
