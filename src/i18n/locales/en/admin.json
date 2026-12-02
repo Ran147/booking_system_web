@@ -1,5 +1,34 @@
 {
   "dashboard": {
+    "alerts": {
+      "collapsePreview": "Show summary",
+      "daysRemaining": "{{count}} days left",
+      "daysRemaining_one": "1 day left",
+      "empty": "No businesses have past-due subscriptions or cancellations ending in the next 7 days.",
+      "endsOn": "Ends on {{date}}",
+      "expiresToday": "Expires today",
+      "expiringSoon": "Expiring soon",
+      "filters": {
+        "all": "All ({{count}})",
+        "expiringSoon": "Expiring soon ({{count}})",
+        "pastDue": "Past due ({{count}})"
+      },
+      "filtersAriaLabel": "Filter subscription alerts by urgency",
+      "loadingLabel": "Loading at-risk subscription alerts",
+      "nextPage": "Next",
+      "openBusinessProfile": "View business",
+      "pageIndicator": "Page {{current}} of {{total}}",
+      "pastDue": "Past due",
+      "pastDueHint": "Subscription is past due: proactive business follow-up recommended.",
+      "previousPage": "Previous",
+      "retry": "Retry",
+      "revenueAtRisk": "{{amount}} / mo at risk",
+      "showingSummary": "Showing {{shown}} of {{total}} alerts",
+      "subtitle": "Past-due accounts and cancelling subscriptions ending within the next 7 days.",
+      "title": "At-risk subscription alerts",
+      "totalCountBadge": "{{count}} active alerts",
+      "viewAll": "View all ({{total}})"
+    },
     "charts": {
       "bookingFunnel": {
         "empty": "There are no bookings recorded yet to build the funnel.",

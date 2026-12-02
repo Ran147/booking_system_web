@@ -35,6 +35,21 @@ vi.mock("@/modules/business/layout/api/fetchBusinessGate", async () => {
 });
 
 vi.mock("@/modules/customer/layout/api/fetchBusinessPublicProfileBySlug");
+vi.mock(
+  "@/modules/admin/features/dashboard/api/fetchSubscriptionAlerts",
+  () => ({
+    fetchSubscriptionAlerts: vi.fn().mockResolvedValue({
+      currency: "USD",
+      expiringSoonCount: 0,
+      hasMore: false,
+      items: [],
+      nextOffset: null,
+      pastDueCount: 0,
+      revenueAtRiskInCents: 0,
+      totalCount: 0,
+    }),
+  }),
+);
 vi.mock("@/modules/admin/features/dashboard/api/fetchPlatformMetrics", () => ({
   fetchPlatformMetrics: vi.fn().mockResolvedValue({
     activeBusinessesCount: 0,
