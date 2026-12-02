@@ -23,12 +23,21 @@ import { handleUpdateCollaboratorStatus } from "../functions/src/collaborators/h
 import { handleValidateCollaboratorInvitation } from "../functions/src/collaborators/handlers/handleValidateCollaboratorInvitation.js";
 import type { SendCollaboratorInvitationEmail } from "../functions/src/collaborators/models/CollaboratorHandlers.model.js";
 import { createCollaboratorInvitationSender } from "../functions/src/collaborators/utils/collaboratorInvitationEmail.js";
+import { handleChangeCustomerStatus } from "../functions/src/customers/handlers/handleChangeCustomerStatus.js";
+import { handleCreateCustomer } from "../functions/src/customers/handlers/handleCreateCustomer.js";
+import { handleDeleteCustomer } from "../functions/src/customers/handlers/handleDeleteCustomer.js";
+import { handleUpdateCustomer } from "../functions/src/customers/handlers/handleUpdateCustomer.js";
+import { handleGetPlatformMetrics } from "../functions/src/dashboard/handlers/handleGetPlatformMetrics.js";
+import { handleGetSubscriptionAlerts } from "../functions/src/dashboard/handlers/handleGetSubscriptionAlerts.js";
 import { CallableFailure } from "../functions/src/shared/CallableFailure.js";
 import {
   createGmailSendMail,
   readGmailCredentials,
 } from "../functions/src/shared/mail/gmailSendMail.js";
 import { resolveAppBaseUrl } from "../functions/src/shared/resolveAppBaseUrl.js";
+import { handleCreateSupportTicket } from "../functions/src/supportTickets/handlers/handleCreateSupportTicket.js";
+import { handleReplyToSupportTicket } from "../functions/src/supportTickets/handlers/handleReplyToSupportTicket.js";
+import { handleResolveSupportTicket } from "../functions/src/supportTickets/handlers/handleResolveSupportTicket.js";
 import type { Nullable, NullableUndefined } from "../src/types/Nullable";
 
 const HTTP_METHOD = Object.freeze({
@@ -58,23 +67,31 @@ const HTTP_STATUS = Object.freeze({
 const FUNCTION_NAME = Object.freeze({
   ACCEPT_COLLABORATOR_INVITATION: "acceptCollaboratorInvitation",
   CANCEL_BOOKING: "cancelBooking",
+  CHANGE_CUSTOMER_STATUS: "changeCustomerStatus",
   CHECK_BUSINESS_SLUG: "checkBusinessSlug",
   COMPLETE_CUSTOMER_SIGN_UP: "completeCustomerSignUp",
   COMPLETE_SUBSCRIBER_SIGN_UP: "completeSubscriberSignUp",
   CREATE_BOOKING: "createBooking",
+  CREATE_CUSTOMER: "createCustomer",
   CREATE_SCHEDULE_BLOCK: "createScheduleBlock",
   CREATE_SERVICE: "createService",
+  CREATE_SUPPORT_TICKET: "createSupportTicket",
+  DELETE_CUSTOMER: "deleteCustomer",
   DELETE_SCHEDULE_BLOCK: "deleteScheduleBlock",
   DELETE_SERVICE: "deleteService",
   EXPORT_COLLECTION: "exportCollection",
   FETCH_BOOKING_HISTORY: "fetchBookingHistory",
   FETCH_SCHEDULE_BLOCKS: "fetchScheduleBlocks",
   GET_AVAILABILITY: "getAvailability",
+  GET_PLATFORM_METRICS: "getPlatformMetrics",
+  GET_SUBSCRIPTION_ALERTS: "getSubscriptionAlerts",
   PAY_PLAN_CHECKOUT: "payPlanCheckout",
   REGISTER_COLLABORATOR: "registerCollaborator",
+  REPLY_TO_SUPPORT_TICKET: "replyToSupportTicket",
   REQUEST_PASSWORD_RESET: "requestPasswordReset",
   RESCHEDULE_BOOKING: "rescheduleBooking",
   RESEND_COLLABORATOR_EMAIL: "resendCollaboratorEmail",
+  RESOLVE_SUPPORT_TICKET: "resolveSupportTicket",
   SEND_CONTACT_MESSAGE: "sendContactMessage",
   UPDATE_BOOKING_STATUS: "updateBookingStatus",
   UPDATE_BUSINESS_HOURS: "updateBusinessHours",
@@ -82,6 +99,7 @@ const FUNCTION_NAME = Object.freeze({
   UPDATE_COLLABORATOR_PERMISSIONS: "updateCollaboratorPermissions",
   UPDATE_COLLABORATOR_STATUS: "updateCollaboratorStatus",
   UPDATE_CONFIRMATION_MODE: "updateConfirmationMode",
+  UPDATE_CUSTOMER: "updateCustomer",
   UPDATE_SERVICE: "updateService",
   UPDATE_SERVICE_COLLABORATORS: "updateServiceCollaborators",
   VALIDATE_COLLABORATOR_INVITATION: "validateCollaboratorInvitation",
@@ -184,6 +202,7 @@ const USER_ROLE = Object.freeze({
   COLLABORATOR: "collaborator",
   CUSTOMER: "customer",
   SUBSCRIBER: "subscriber",
+  SUPER_ADMIN: "super_admin",
 } as const);
 
 const COLLABORATOR_PERMISSION = Object.freeze({
@@ -801,9 +820,21 @@ const checkCallerAccess = async (
     return CALLER_ACCESS.UNAUTHENTICATED;
   }
 
+  if (
+    functionName === FUNCTION_NAME.GET_PLATFORM_METRICS ||
+    functionName === FUNCTION_NAME.GET_SUBSCRIPTION_ALERTS ||
+    functionName === FUNCTION_NAME.REPLY_TO_SUPPORT_TICKET ||
+    functionName === FUNCTION_NAME.RESOLVE_SUPPORT_TICKET
+  ) {
+    return caller.claims.role === USER_ROLE.SUPER_ADMIN
+      ? CALLER_ACCESS.ALLOWED
+      : CALLER_ACCESS.PERMISSION_DENIED;
+  }
+
   const businessId = String(payload.businessId || "");
 
   if (
+    functionName === FUNCTION_NAME.CREATE_SUPPORT_TICKET ||
     functionName === FUNCTION_NAME.UPDATE_BUSINESS_HOURS ||
     functionName === FUNCTION_NAME.UPDATE_CONFIRMATION_MODE ||
     functionName === FUNCTION_NAME.DELETE_SERVICE ||
@@ -884,6 +915,41 @@ const checkCallerAccess = async (
   }
   if (functionName === FUNCTION_NAME.GET_AVAILABILITY) {
     return CALLER_ACCESS.PERMISSION_DENIED;
+  }
+
+  if (
+    functionName === FUNCTION_NAME.CREATE_CUSTOMER ||
+    functionName === FUNCTION_NAME.CHANGE_CUSTOMER_STATUS
+  ) {
+    const isAllowed = await hasCollaboratorPermission(
+      firestore,
+      caller,
+      businessId,
+      COLLABORATOR_PERMISSION.MANAGE_CUSTOMERS,
+    );
+    return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
+  }
+
+  // Deleting a customer needs the same permission as creating one (KAN-95).
+  if (functionName === FUNCTION_NAME.DELETE_CUSTOMER) {
+    const isAllowed = await hasCollaboratorPermission(
+      firestore,
+      caller,
+      businessId,
+      COLLABORATOR_PERMISSION.MANAGE_CUSTOMERS,
+    );
+    return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
+  }
+
+  // Editing a customer needs the same permission as creating one (KAN-91).
+  if (functionName === FUNCTION_NAME.UPDATE_CUSTOMER) {
+    const isAllowed = await hasCollaboratorPermission(
+      firestore,
+      caller,
+      businessId,
+      COLLABORATOR_PERMISSION.MANAGE_CUSTOMERS,
+    );
+    return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
   }
 
   if (functionName === FUNCTION_NAME.CREATE_BOOKING) {
@@ -1622,6 +1688,167 @@ export default async function handler(
         handlePayPlanCheckout({
           assertRecaptcha: assertRecaptchaInVercel,
           caller: null,
+          firestore,
+          now: new Date(),
+          payload,
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // blocks a customer with the same handler as the callable (KAN-93).
+    if (functionName === FUNCTION_NAME.CHANGE_CUSTOMER_STATUS) {
+      await runSharedHandler(response, () =>
+        handleChangeCustomerStatus({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // registers a customer with the same handler as the callable (KAN-88).
+    if (functionName === FUNCTION_NAME.CREATE_CUSTOMER) {
+      await runSharedHandler(response, () =>
+        handleCreateCustomer({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // deletes a customer without bookings, same handler as the callable
+    // (KAN-95).
+    if (functionName === FUNCTION_NAME.DELETE_CUSTOMER) {
+      await runSharedHandler(response, () =>
+        handleDeleteCustomer({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // edits a customer with the same handler as the callable (KAN-91).
+    if (functionName === FUNCTION_NAME.UPDATE_CUSTOMER) {
+      await runSharedHandler(response, () =>
+        handleUpdateCustomer({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // Global SaaS platform metrics for super admin dashboard (KAN-187).
+    if (functionName === FUNCTION_NAME.GET_PLATFORM_METRICS) {
+      await runSharedHandler(response, () =>
+        handleGetPlatformMetrics({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          firestore,
+          now: new Date(),
+          payload,
+        }),
+      );
+      return;
+    }
+
+    // Expiring and past-due subscription alerts for super admin (KAN-188).
+    if (functionName === FUNCTION_NAME.GET_SUBSCRIPTION_ALERTS) {
+      await runSharedHandler(response, () =>
+        handleGetSubscriptionAlerts({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          firestore,
+          now: new Date(),
+          payload,
+        }),
+      );
+      return;
+    }
+
+    // Subscriber creates a support ticket via shared Q8 handler (US-202).
+    if (functionName === FUNCTION_NAME.CREATE_SUPPORT_TICKET) {
+      const claimBusinessId = caller ? readClaimBusinessId(caller) : null;
+      await runSharedHandler(response, () =>
+        handleCreateSupportTicket({
+          caller: caller
+            ? {
+                businessId:
+                  typeof claimBusinessId === "string" ? claimBusinessId : null,
+                email:
+                  typeof caller.claims.email === "string"
+                    ? caller.claims.email
+                    : null,
+                role: caller.claims.role,
+                uid: caller.userId,
+              }
+            : null,
+          firestore,
+          payload,
+        }),
+      );
+      return;
+    }
+
+    // Super admin replies to a support ticket via shared Q8 handler + Q11 mail (KAN-191).
+    if (functionName === FUNCTION_NAME.REPLY_TO_SUPPORT_TICKET) {
+      const gmailCredentials = readGmailCredentials(process.env);
+      const sendMail = gmailCredentials
+        ? createGmailSendMail(gmailCredentials)
+        : null;
+      await runSharedHandler(response, () =>
+        handleReplyToSupportTicket({
+          caller: caller
+            ? {
+                email:
+                  typeof caller.claims.email === "string"
+                    ? caller.claims.email
+                    : null,
+                role: caller.claims.role,
+                uid: caller.userId,
+              }
+            : null,
+          firestore,
+          now: new Date(),
+          payload,
+          sendMail,
+        }),
+      );
+      return;
+    }
+
+    // Super admin resolves a support ticket via shared Q8 handler (KAN-192).
+    if (functionName === FUNCTION_NAME.RESOLVE_SUPPORT_TICKET) {
+      await runSharedHandler(response, () =>
+        handleResolveSupportTicket({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
           firestore,
           now: new Date(),
           payload,

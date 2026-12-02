@@ -165,7 +165,9 @@ service cloud.firestore {
           || ((hasRole('customer') || hasRole('client')) && resource.data.customerUserId == request.auth.uid)
           || (isCollaboratorOf(businessId)
               && resource.data.collaboratorId == request.auth.token.collaboratorId)
-          || collaboratorCan(businessId, 'manage_bookings');
+          || collaboratorCan(businessId, 'manage_bookings')
+          // The customer profile shows the customer's bookings (KAN-90, D1).
+          || collaboratorCan(businessId, 'manage_customers');
         allow write: if false; // only via booking functions
 
         match /internalNotes/{noteId} {
@@ -180,7 +182,40 @@ service cloud.firestore {
       match /customers/{customerId} {
         allow read: if ownsBusiness(businessId)
           || collaboratorCan(businessId, 'manage_customers');
-        allow write: if ownsBusiness(businessId) && businessIsWritable(businessId);
+        // A new customer is created only by the server: createCustomer
+        // checks the phone is unique (KAN-88) and the first booking creates
+        // its own (KAN-148), both with the Admin SDK.
+        // Only the server edits a customer: updateCustomer keeps the phone
+        // unique and the search fields in sync (KAN-91), and blocking needs a
+        // reason through changeCustomerStatus (KAN-93, D5).
+        allow update: if false;
+        // Only deleteCustomer deletes a customer: it checks there are no
+        // bookings first (KAN-95).
+        allow delete: if false;
+      }
+
+      // Phone locks of createCustomer (KAN-88): only the server reads and
+      // writes them.
+      match /customerPhones/{phoneDigits} {
+        allow read, write: if false;
+      }
+
+      // Internal notes of a customer (KAN-92): only the business's team
+      // reads and writes them, and nobody edits or deletes one (AS-5).
+      match /customers/{customerId}/notes/{noteId} {
+        allow read: if ownsBusiness(businessId)
+          || collaboratorCan(businessId, 'manage_customers');
+        allow create: if (ownsBusiness(businessId)
+            || collaboratorCan(businessId, 'manage_customers'))
+          && businessIsWritable(businessId)
+          && exists(/databases/$(database)/documents/businesses/$(businessId)/customers/$(customerId))
+          && request.resource.data.keys().hasOnly(['createdAt', 'createdBy', 'text'])
+          && request.resource.data.text is string
+          && request.resource.data.text.trim().size() >= 1
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.createdBy == request.auth.uid;
+        allow update, delete: if false;
       }
 
       match /clients/{clientId} {
@@ -268,6 +303,18 @@ service cloud.firestore {
     // Invitation tokens are hashed and handled exclusively by server handlers.
     match /collaboratorInvitations/{tokenHash} {
       allow read, write: if false;
+    }
+
+    // Support tickets (KAN-189, KAN-190, PROP-3):
+    // Read: super admins can read any ticket; subscribers can read their own
+    // business's tickets (AC-KAN-190-07).
+    // Write: client writes are strictly disallowed; tickets, replies and
+    // status transitions (KAN-191, KAN-192) are handled by Cloud Functions
+    // (AC-KAN-190-07, AC-KAN-192-06).
+    match /supportTickets/{supportTicketId} {
+      allow read: if isSuperAdmin()
+        || (isSignedIn() && ownsBusiness(resource.data.businessId));
+      allow write: if false;
     }
 
     // Deny by default.

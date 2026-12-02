@@ -1,0 +1,9 @@
+export const PLATFORM_METRICS = Object.freeze({
+  DEFAULT_CURRENCY: "USD",
+  DEFAULT_PLAN_NAME: "Plan",
+  MONTHLY_SERIES_LENGTH: 6,
+  PAYMENT_SUCCEEDED_VALUE: "succeeded",
+  SUBSCRIPTION_DOCUMENT_ID: "current",
+  TOP_BUSINESSES_LIMIT: 5,
+  UNASSIGNED_PLAN_ID: "unassigned",
+} as const);

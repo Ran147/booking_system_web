@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BUSINESS_STATUS } from "@/domain";
+import { fetchPublicServicePage } from "@/modules/customer/features/business-home";
 import { fetchBusinessPublicProfileBySlug } from "@/modules/customer/layout/api/fetchBusinessPublicProfileBySlug";
 import { ROUTE_PATH } from "@/shared/constants";
 import { RESERVED_BUSINESS_SLUG } from "@/shared/domain";
@@ -35,8 +36,56 @@ vi.mock("@/modules/business/layout/api/fetchBusinessGate", async () => {
 });
 
 vi.mock("@/modules/customer/layout/api/fetchBusinessPublicProfileBySlug");
+vi.mock(
+  "@/modules/admin/features/dashboard/api/fetchSubscriptionAlerts",
+  () => ({
+    fetchSubscriptionAlerts: vi.fn().mockResolvedValue({
+      currency: "USD",
+      expiringSoonCount: 0,
+      hasMore: false,
+      items: [],
+      nextOffset: null,
+      pastDueCount: 0,
+      revenueAtRiskInCents: 0,
+      totalCount: 0,
+    }),
+  }),
+);
+vi.mock("@/modules/admin/features/dashboard/api/fetchPlatformMetrics", () => ({
+  fetchPlatformMetrics: vi.fn().mockResolvedValue({
+    activeBusinessesCount: 0,
+    bookingStatusBreakdown: {
+      cancelled: 0,
+      completed: 0,
+      confirmed: 0,
+      noShow: 0,
+      pending: 0,
+    },
+    businessStatusBreakdown: {
+      active: 0,
+      inactive: 0,
+      pending: 0,
+      rejected: 0,
+      suspended: 0,
+      total: 0,
+    },
+    computedAt: "2026-12-02T00:00:00.000Z",
+    currency: "USD",
+    monthlySeries: [],
+    planPerformance: [],
+    topBusinesses: [],
+    totalBookingsCount: 0,
+    totalRevenueInCents: 0,
+  }),
+}));
+vi.mock("@/modules/customer/features/business-home/api/fetchPublicServicePage");
 
 beforeEach(() => {
+  vi.mocked(fetchPublicServicePage).mockResolvedValue({
+    items: [],
+    nextCursor: null,
+    totalCount: 0,
+  });
   vi.mocked(fetchBusinessPublicProfileBySlug).mockResolvedValue({
     contactEmail: null,
     contactPhone: null,
@@ -65,7 +114,7 @@ describe("app routes", () => {
     ).toBeInTheDocument();
   });
 
-  it("KAN-112: shows the customer portal of a business slug without signing in", async () => {
+  it("KAN-113: shows the public catalog of a business slug without signing in", async () => {
     renderRoutesWithProviders(appRoutes, {
       initialPath: BUSINESS_PAGE_PATH,
       session: SIGNED_OUT_SESSION,
@@ -74,7 +123,7 @@ describe("app routes", () => {
 
     expect(
       await appRoutesPage.findPageHeading(
-        testI18n.t("customer:placeholder.title"),
+        testI18n.t("customer:businessHome.business.informationTitle"),
       ),
     ).toBeInTheDocument();
   });
@@ -252,9 +301,7 @@ describe("app routes", () => {
     const appRoutesPage = createAppRoutesPage();
 
     expect(
-      await appRoutesPage.findPageHeading(
-        testI18n.t("admin:placeholder.title"),
-      ),
+      await appRoutesPage.findPageHeading(testI18n.t("admin:dashboard.title")),
     ).toBeInTheDocument();
   });
 
@@ -280,9 +327,7 @@ describe("app routes", () => {
     const appRoutesPage = createAppRoutesPage();
 
     expect(
-      await appRoutesPage.findPageHeading(
-        testI18n.t("admin:placeholder.title"),
-      ),
+      await appRoutesPage.findPageHeading(testI18n.t("admin:dashboard.title")),
     ).toBeInTheDocument();
   });
 

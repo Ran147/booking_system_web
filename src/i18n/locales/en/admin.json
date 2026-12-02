@@ -1,9 +1,299 @@
 {
+  "dashboard": {
+    "alerts": {
+      "collapsePreview": "Show summary",
+      "daysRemaining": "{{count}} days left",
+      "daysRemaining_one": "1 day left",
+      "empty": "No businesses have past-due subscriptions or cancellations ending in the next 7 days.",
+      "endsOn": "Ends on {{date}}",
+      "expiresToday": "Expires today",
+      "expiringSoon": "Expiring soon",
+      "filters": {
+        "all": "All ({{count}})",
+        "expiringSoon": "Expiring soon ({{count}})",
+        "pastDue": "Past due ({{count}})"
+      },
+      "filtersAriaLabel": "Filter subscription alerts by urgency",
+      "loadingLabel": "Loading at-risk subscription alerts",
+      "nextPage": "Next",
+      "openBusinessProfile": "View business",
+      "pageIndicator": "Page {{current}} of {{total}}",
+      "pastDue": "Past due",
+      "pastDueHint": "Subscription is past due: proactive business follow-up recommended.",
+      "previousPage": "Previous",
+      "retry": "Retry",
+      "revenueAtRisk": "{{amount}} / mo at risk",
+      "showingSummary": "Showing {{shown}} of {{total}} alerts",
+      "subtitle": "Past-due accounts and cancelling subscriptions ending within the next 7 days.",
+      "title": "At-risk subscription alerts",
+      "totalCountBadge": "{{count}} active alerts",
+      "viewAll": "View all ({{total}})"
+    },
+    "charts": {
+      "bookingFunnel": {
+        "empty": "There are no bookings recorded yet to build the funnel.",
+        "statuses": {
+          "cancelled": "Cancelled",
+          "completed": "Completed",
+          "confirmed": "Confirmed",
+          "noShow": "No-shows",
+          "pending": "Pending"
+        },
+        "subtitle": "Cumulative booking status breakdown across all businesses.",
+        "title": "Global booking funnel"
+      },
+      "businessHealth": {
+        "ariaLabel": "Donut chart of business status distribution: {{total}} registered businesses",
+        "centerLabel": "Businesses",
+        "empty": "No businesses are registered on the platform yet.",
+        "statuses": {
+          "active": "Active",
+          "inactive": "Inactive",
+          "pending": "Pending",
+          "rejected": "Rejected",
+          "suspended": "Suspended"
+        },
+        "subtitle": "Share of live accounts, pending approvals, and paused businesses.",
+        "title": "Business portfolio health"
+      },
+      "planPerformance": {
+        "activeCount": "{{count}} active",
+        "bookingsCount": "{{count}} bookings",
+        "empty": "No subscription plans have assigned businesses or revenue yet.",
+        "shareLabel": "{{percent}}% of revenue",
+        "subtitle": "Commercial revenue share across subscription tiers.",
+        "title": "Performance by plan"
+      },
+      "trend": {
+        "ariaLabel": "Monthly trend chart of {{metric}} over the last {{count}} months",
+        "bookingsSeriesLabel": "Bookings",
+        "empty": "No historical activity within the selected window.",
+        "inspectHint": "Click or focus a month to inspect its breakdown",
+        "inspectedSummary": "{{month}}: {{revenue}} in subscriptions · {{bookings}} bookings",
+        "newBusinessesLabel": "{{count}} new businesses",
+        "revenueSeriesLabel": "Simulated revenue",
+        "subtitle": "Monthly evolution of simulated subscription revenue and booking demand.",
+        "tabsAriaLabel": "Trend chart metric selector",
+        "title": "SaaS growth trend"
+      }
+    },
+    "computedAt": "Updated {{timestamp}}",
+    "filters": {
+      "allPlans": "All plans",
+      "planLabel": "Filter by plan",
+      "refresh": "Refresh data",
+      "refreshing": "Refreshing...",
+      "reset": "Reset filters",
+      "timeframeLabel": "Analysis window",
+      "timeframes": {
+        "30d": "Last month",
+        "90d": "Last 3 months",
+        "180d": "Last 6 months",
+        "all": "All time"
+      }
+    },
+    "metrics": {
+      "activeBusinesses": {
+        "helper": "{{activeRate}}% of {{total}} registered businesses",
+        "label": "Active businesses"
+      },
+      "arpu": {
+        "helper": "{{avgBookings}} avg. bookings per active business",
+        "label": "Avg. revenue per business"
+      },
+      "loadingLabel": "Loading global platform metrics",
+      "retry": "Retry",
+      "sectionAriaLabel": "Key SaaS platform performance metrics",
+      "totalBookings": {
+        "helper": "{{completionRate}}% completed or confirmed",
+        "label": "Global bookings"
+      },
+      "totalRevenue": {
+        "helper": "Successful simulated payments excluding refunds",
+        "label": "Total simulated revenue"
+      }
+    },
+    "storytelling": {
+      "eyebrow": "Executive intelligence · Data Storytelling",
+      "headlines": {
+        "attention": "Growth underway with operational focus areas",
+        "critical": "Retention alert: priority intervention recommended",
+        "emerging": "Platform ready for launch: first businesses incoming",
+        "healthy": "Healthy SaaS ecosystem with steady traction"
+      },
+      "highlights": {
+        "bookingsMomentum": {
+          "description": "Each active business averages {{avgBookings}} bookings; cancellation/no-show rate is {{cancellationRate}}%.",
+          "title": "Booking adoption"
+        },
+        "pendingBacklog": {
+          "description": "{{pendingCount}} businesses are awaiting approval review to activate bookings.",
+          "noPendingDescription": "There are no business applications waiting for approval right now.",
+          "title": "Approval queue"
+        },
+        "planLeader": {
+          "description": "{{planName}} accounts for {{sharePercent}}% of total simulated revenue ({{revenue}}).",
+          "noRevenueDescription": "No simulated plan revenue has been recorded yet for concentration analysis.",
+          "title": "Top revenue plan"
+        }
+      },
+      "narratives": {
+        "attention": "{{activeCount}} active businesses ({{activeRate}}% of portfolio) are currently generating {{revenue}} and {{bookings}} global bookings. Reviewing the {{pendingCount}} pending businesses or paused accounts can accelerate conversion.",
+        "critical": "Only {{activeRate}}% of the portfolio ({{activeCount}} of {{totalCount}}) remains active across {{bookings}} global bookings. Prioritize reactivations and proactive outreach to protect recurring revenue.",
+        "emerging": "There are no active businesses operating on the platform yet. Once the first subscribers are approved and simulated payments succeed, this briefing will highlight growth trends, ARPU, and plan concentration.",
+        "healthy": "The platform sustains {{activeCount}} active businesses ({{activeRate}}% of total) with {{revenue}} in cumulative simulated revenue and {{bookings}} global bookings. Average revenue per active business sits at {{arpu}}."
+      },
+      "pulses": {
+        "attention": "Needs follow-up",
+        "critical": "Priority attention",
+        "emerging": "Early stage",
+        "healthy": "Healthy pulse"
+      }
+    },
+    "subtitle": "Executive monitoring of growth, simulated subscription revenue, booking demand, and SaaS operational health.",
+    "title": "Global SaaS dashboard",
+    "topBusinesses": {
+      "columns": {
+        "action": "Profile",
+        "bookings": "Bookings",
+        "business": "Business",
+        "plan": "Plan",
+        "revenue": "Simulated revenue",
+        "status": "Status"
+      },
+      "empty": "No businesses match the active filter.",
+      "subtitle": "Businesses ranked by cumulative simulated revenue and booking volume.",
+      "title": "Top performing businesses",
+      "viewProfile": "View business"
+    }
+  },
+  "auditLog": {
+    "actionType": {
+      "business_approved": "Business approved",
+      "business_reactivated": "Business reactivated",
+      "business_rejected": "Business rejected",
+      "business_suspended": "Business suspended",
+      "plan_activated": "Plan activated",
+      "plan_created": "Plan created",
+      "plan_deactivated": "Plan deactivated",
+      "plan_price_changed": "Plan price changed",
+      "plan_updated": "Plan updated",
+      "platform_settings_updated": "Platform settings updated"
+    },
+    "detail": {
+      "action": "Action performed",
+      "actor": "Super administrator",
+      "after": "Values after",
+      "before": "Values before",
+      "close": "Close",
+      "dateTime": "Date & time",
+      "noChanges": "No changes recorded",
+      "reason": "Reason",
+      "target": "Affected item",
+      "targetId": "Identifier",
+      "targetType": "Item type",
+      "title": "Audit Event Details"
+    },
+    "filters": {
+      "actionType": "Action type",
+      "allActionTypes": "All actions",
+      "clear": "Clear filters",
+      "from": "From",
+      "invalidActionType": "The action type specified in the link is invalid.",
+      "invalidDateRange": "The start date cannot be after the end date.",
+      "title": "Audit filters",
+      "to": "To"
+    },
+    "list": {
+      "description": "Immutable log of critical actions performed by super administrators.",
+      "empty": "No audit events recorded.",
+      "emptyDescription": "When critical actions are performed on businesses, plans, or settings, they will appear here.",
+      "emptyFiltered": "No audit events found for the applied filters.",
+      "retryAction": "Retry",
+      "title": "Audit Log",
+      "unknownAction": "Unknown action ({{action}})"
+    },
+    "table": {
+      "action": "Action",
+      "actions": "Detail",
+      "actor": "Administrator",
+      "caption": "Chronological history of administrative audit events",
+      "dateTime": "Date & time",
+      "target": "Affected item",
+      "viewDetail": "View detail"
+    }
+  },
   "layout": {
     "title": "Administration"
   },
   "placeholder": {
     "description": "This is where businesses, plans and support tickets will be managed.",
     "title": "Administration dashboard"
+  },
+  "supportTickets": {
+    "detail": {
+      "business": "Business",
+      "close": "Close",
+      "createdAt": "Creation date",
+      "noReplies": "No replies recorded yet.",
+      "originalMessage": "Original inquiry",
+      "ownerEmail": "Owner email",
+      "ownerUnavailable": "Email not available",
+      "repliesTitle": "Reply history",
+      "resolvedAt": "Resolution date",
+      "status": "Status",
+      "title": "Support Ticket Details",
+      "updatedAt": "Last update"
+    },
+    "filters": {
+      "allStatuses": "All statuses",
+      "clear": "Clear filter",
+      "statusLabel": "Filter by status"
+    },
+    "list": {
+      "description": "Complete list of inquiries and issues submitted by business owners.",
+      "empty": "No support tickets found.",
+      "retryAction": "Retry",
+      "title": "Support Tickets"
+    },
+    "reply": {
+      "bodyLabel": "Reply",
+      "bodyPlaceholder": "Write a reply for the business owner...",
+      "bodyRequired": "Reply is required.",
+      "bodyTooLong": "Reply cannot exceed 5000 characters.",
+      "emailFailed": "The reply was saved but the email notification could not be delivered.",
+      "errorToast": "Could not send the reply.",
+      "resolvedNotice": "This ticket is already resolved and cannot receive more replies.",
+      "submitButton": "Send reply",
+      "submitting": "Sending reply...",
+      "successToast": "Reply successfully sent to the business owner.",
+      "title": "Reply to ticket"
+    },
+    "resolve": {
+      "actionButton": "Mark as resolved",
+      "cancelAction": "Cancel",
+      "confirmAction": "Confirm resolution",
+      "confirmMessage": "Are you sure you want to mark this ticket as resolved? This indicates that the inquiry has been completely addressed.",
+      "confirmTitle": "Mark ticket as resolved",
+      "errorToast": "Could not mark the ticket as resolved.",
+      "resolving": "Resolving ticket...",
+      "successToast": "Ticket successfully marked as resolved."
+    },
+    "status": {
+      "in_progress": "In progress",
+      "open": "Open",
+      "resolved": "Resolved"
+    },
+    "table": {
+      "actions": "Actions",
+      "business": "Business",
+      "caption": "List of support tickets",
+      "createdAt": "Created at",
+      "status": "Status",
+      "subject": "Subject",
+      "unnamedBusiness": "Unnamed business",
+      "updatedAt": "Updated at",
+      "viewDetail": "View details"
+    }
   }
 }

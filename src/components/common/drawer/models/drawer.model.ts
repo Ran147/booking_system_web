@@ -8,6 +8,8 @@ export type DrawerPosition =
  * Propiedades del atomo Drawer.
  */
 export interface DrawerProps {
+  /** Optional accessible name supplied by the navigation owner. */
+  readonly ariaLabel?: string;
   readonly backdropTestId?: string;
   readonly children: ReactNode;
   readonly className?: string;
