@@ -56,6 +56,11 @@ const slotAt = (time: string): Date =>
 
 const SETTLED_STATUS = Object.freeze({ FULFILLED: "fulfilled" } as const);
 
+// Two transactions on the same slot wait on the emulator's locks: the loser
+// gets ABORTED and the SDK retries it with backoff, which can take longer
+// than Vitest's default 5 s. The outcome checked does not change.
+const CONCURRENT_BOOKING_TIMEOUT_MS = 20_000;
+
 const customerAuth = (
   userId: string,
 ): { token: { role: string }; uid: string } => ({
@@ -214,20 +219,24 @@ describe("createBooking re-validation (KAN-144)", () => {
     expect(error.message).toBe(SLOT_TAKEN_MESSAGE);
   });
 
-  it("AC-KAN-144-06: a double click creates at most one booking, even with two free collaborators", async () => {
-    await addCollaborator("collaborator-a", "Ana");
-    await addCollaborator("collaborator-b", "Beto");
+  it(
+    "AC-KAN-144-06: a double click creates at most one booking, even with two free collaborators",
+    async () => {
+      await addCollaborator("collaborator-a", "Ana");
+      await addCollaborator("collaborator-b", "Beto");
 
-    const results = await Promise.allSettled([
-      requestBooking(slotAt("10:00")),
-      requestBooking(slotAt("10:00")),
-    ]);
+      const results = await Promise.allSettled([
+        requestBooking(slotAt("10:00")),
+        requestBooking(slotAt("10:00")),
+      ]);
 
-    expect(
-      results.filter((result) => result.status === SETTLED_STATUS.FULFILLED),
-    ).toHaveLength(1);
-    expect(await countBookings()).toBe(1);
-  });
+      expect(
+        results.filter((result) => result.status === SETTLED_STATUS.FULFILLED),
+      ).toHaveLength(1);
+      expect(await countBookings()).toBe(1);
+    },
+    CONCURRENT_BOOKING_TIMEOUT_MS,
+  );
 
   it("AC-KAN-144-07: two customers on the same slot get different free collaborators", async () => {
     await addCollaborator("collaborator-a", "Ana");
@@ -242,17 +251,21 @@ describe("createBooking re-validation (KAN-144)", () => {
     expect(collaboratorIds).toEqual(["collaborator-a", "collaborator-b"]);
   });
 
-  it("AC-KAN-144-07: with only the business as resource, exactly one of two customers books", async () => {
-    const results = await Promise.allSettled([
-      requestBooking(slotAt("10:00"), "customer-1"),
-      requestBooking(slotAt("10:00"), "customer-2"),
-    ]);
+  it(
+    "AC-KAN-144-07: with only the business as resource, exactly one of two customers books",
+    async () => {
+      const results = await Promise.allSettled([
+        requestBooking(slotAt("10:00"), "customer-1"),
+        requestBooking(slotAt("10:00"), "customer-2"),
+      ]);
 
-    expect(
-      results.filter((result) => result.status === SETTLED_STATUS.FULFILLED),
-    ).toHaveLength(1);
-    expect(await countBookings()).toBe(1);
-  });
+      expect(
+        results.filter((result) => result.status === SETTLED_STATUS.FULFILLED),
+      ).toHaveLength(1);
+      expect(await countBookings()).toBe(1);
+    },
+    CONCURRENT_BOOKING_TIMEOUT_MS,
+  );
 
   it("AC-KAN-144-08: assigns the free collaborator with the fewest bookings that day", async () => {
     await addCollaborator("collaborator-a", "Ana");

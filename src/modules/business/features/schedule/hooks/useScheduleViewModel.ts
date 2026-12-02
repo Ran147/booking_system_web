@@ -7,6 +7,7 @@ import {
   useBookingHistoryQuery,
   useBookingListQuery,
   useBusinessHoursQuery,
+  useCollaboratorPermissionsQuery,
   useScheduleBlocksQuery,
 } from "../api";
 import { useActiveServicesQuery } from "../api/useActiveServicesQuery";
@@ -36,6 +37,8 @@ export interface ScheduleViewModelResult {
   readonly bookingList: readonly Booking[];
   readonly businessHours: NullableUndefined<BusinessHours>;
   readonly calendarViewMode: ScheduleViewMode;
+  readonly canManageBookings: boolean;
+  readonly canManageScheduleBlocks: boolean;
   readonly handleClearFilters: () => void;
   readonly handleCloseCancel: () => void;
   readonly handleCloseDetail: () => void;
@@ -79,6 +82,12 @@ export interface ScheduleViewModelResult {
 
 export const useScheduleViewModel = (): ScheduleViewModelResult => {
   const { businessId } = useCurrentBusiness();
+  const {
+    canManageBookings,
+    canManageScheduleBlocks,
+    isPermissionsLoading = false,
+    restrictedCollaboratorId = null,
+  } = useCollaboratorPermissionsQuery();
 
   const [activeTab, setActiveTab] = useState<ScheduleTab>(SCHEDULE_TAB.AGENDA);
   const [selectedBooking, setSelectedBooking] =
@@ -108,6 +117,8 @@ export const useScheduleViewModel = (): ScheduleViewModelResult => {
     businessId,
     upcomingPage,
     PAGINATION.DEFAULT_PAGE_SIZE,
+    restrictedCollaboratorId,
+    !isPermissionsLoading,
   );
 
   const rawTimeZone = businessHoursQuery.data?.timeZone;
@@ -122,6 +133,8 @@ export const useScheduleViewModel = (): ScheduleViewModelResult => {
     historyPage,
     PAGINATION.DEFAULT_PAGE_SIZE,
     timeZone,
+    restrictedCollaboratorId,
+    !isPermissionsLoading,
   );
   const activeServicesQuery = useActiveServicesQuery(businessId);
 
@@ -237,6 +250,8 @@ export const useScheduleViewModel = (): ScheduleViewModelResult => {
     bookingList: bookingListQuery.data?.bookings ?? [],
     businessHours: businessHoursQuery.data?.businessHours,
     calendarViewMode,
+    canManageBookings,
+    canManageScheduleBlocks,
     handleClearFilters,
     handleCloseCancel,
     handleCloseDetail,

@@ -9,9 +9,9 @@ import {
   TextareaField,
 } from "@/components/common";
 import { I18N_NAMESPACE } from "@/constants";
-import type { CreateSupportTicketModalProps } from "./CreateSupportTicketModal.types";
 import { SUPPORT_LIMITS } from "../constants/Support.constants";
 import { useCreateSupportTicketFormViewModel } from "../hooks/useCreateSupportTicketFormViewModel";
+import type { CreateSupportTicketModalProps } from "../models";
 
 export const CreateSupportTicketModal = ({
   isOpen,

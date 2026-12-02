@@ -15,7 +15,7 @@ import {
 } from "@/components/common";
 import { I18N_NAMESPACE } from "@/constants";
 import type { SupportTicket } from "@/domain";
-import type { SupportTicketListProps } from "./SupportTicketList.types";
+import type { SupportTicketListProps } from "../models";
 import { SupportTicketStatusBadge } from "./SupportTicketStatusBadge";
 import { KEYBOARD_KEY } from "../constants/Support.constants";
 

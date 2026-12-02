@@ -12,7 +12,7 @@ import {
   Drawer,
 } from "@/components/common";
 import { I18N_NAMESPACE } from "@/constants";
-import type { SupportTicketDetailDrawerProps } from "./SupportTicketDetailDrawer.types";
+import type { SupportTicketDetailDrawerProps } from "../models";
 import { SupportTicketStatusBadge } from "./SupportTicketStatusBadge";
 
 export const SupportTicketDetailDrawer = ({

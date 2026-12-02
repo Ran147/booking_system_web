@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Badge, BADGE_VARIANT, type BadgeVariant } from "@/components/common";
 import { I18N_NAMESPACE } from "@/constants";
 import { SUPPORT_TICKET_STATUS, type SupportTicketStatus } from "@/domain";
-import type { SupportTicketStatusBadgeProps } from "./SupportTicketStatusBadge.types";
+import type { SupportTicketStatusBadgeProps } from "../models";
 
 const STATUS_VARIANT_MAP: Record<SupportTicketStatus, BadgeVariant> =
   Object.freeze({

@@ -2,52 +2,63 @@ import { Check, CreditCard, ShieldCheck } from "lucide-react";
 import type { FormEvent, ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Alert,
-  ALERT_VARIANT,
-  AppLink,
   Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-  CheckboxField,
   InputField,
+  RecaptchaField,
 } from "@/components/common";
-import { I18N_NAMESPACE, ROUTE_PATH } from "@/constants";
+import { I18N_NAMESPACE } from "@/constants";
 import type { Nullable } from "@/types";
-import type {
-  PlanCheckoutFieldErrors,
-  PlanCheckoutFields,
-} from "../hooks/usePlanCheckoutViewModel";
+import { ContractErrorAlert } from "./ContractErrorAlert";
+import { PlanCheckoutTermsField } from "./PlanCheckoutTermsField";
 import {
   PLAN_CHECKOUT_STATE,
   type PlanCheckoutState,
 } from "../models/PlanCheckout.model";
+import type {
+  PlanCheckoutFieldErrors,
+  PlanCheckoutFields,
+  PlanCheckoutRecaptcha,
+} from "../models/PlanCheckoutViewModel.interface";
 import type { PlanDetail } from "../models/PlanDetail.interface";
+import type { ContractError } from "../models/PlanDetailViewModel.interface";
 
 export interface PlanCheckoutFormProps {
   readonly billingPeriodLabel: string;
   readonly checkoutState: PlanCheckoutState;
-  readonly errorMessage: Nullable<string>;
   readonly fieldErrors: PlanCheckoutFieldErrors;
   readonly fields: PlanCheckoutFields;
   readonly formattedPrice: string;
+  readonly hasOpenedTerms: boolean;
+  readonly isPayDisabled: boolean;
+  readonly isTermsAccepted: boolean;
   readonly onBackToDetail: () => void;
   readonly onSubmit: (event?: FormEvent<HTMLFormElement>) => void;
+  readonly onTermsOpened: () => void;
   readonly plan: PlanDetail;
+  readonly recaptcha: PlanCheckoutRecaptcha;
+  readonly submitError: Nullable<ContractError>;
 }
 
 export const PlanCheckoutForm = ({
   billingPeriodLabel,
   checkoutState,
-  errorMessage,
   fieldErrors,
   fields,
   formattedPrice,
+  hasOpenedTerms,
+  isPayDisabled,
+  isTermsAccepted,
   onBackToDetail,
   onSubmit,
+  onTermsOpened,
   plan,
+  recaptcha,
+  submitError,
 }: PlanCheckoutFormProps): ReactElement => {
   const { t } = useTranslation(I18N_NAMESPACE.LANDING);
 
@@ -78,11 +89,9 @@ export const PlanCheckoutForm = ({
               <span>{t("planCheckout.checkout.simulationNotice")}</span>
             </div>
 
-            {errorMessage ? (
+            {submitError ? (
               <div className="mb-6">
-                <Alert variant={ALERT_VARIANT.DESTRUCTIVE}>
-                  {errorMessage}
-                </Alert>
+                <ContractErrorAlert contractError={submitError} />
               </div>
             ) : null}
 
@@ -119,7 +128,6 @@ export const PlanCheckoutForm = ({
                 {...fields.cardNumber}
                 autoComplete="cc-number"
                 error={fieldErrors.cardNumber}
-                helperText={t("planCheckout.checkout.cardNumberHint")}
                 id="checkout-cardnumber"
                 label={t("planCheckout.checkout.cardNumberLabel")}
                 required
@@ -149,29 +157,26 @@ export const PlanCheckoutForm = ({
 
               {/* Términos y condiciones */}
               <div className="pt-2">
-                <CheckboxField
-                  {...fields.termsAccepted}
-                  error={fieldErrors.termsAccepted}
-                  id="checkout-terms"
-                  label={
-                    <span>
-                      {t("planCheckout.checkout.termsAcceptance")}{" "}
-                      <AppLink
-                        className="font-medium underline hover:text-primary"
-                        target="_blank"
-                        to={ROUTE_PATH.LANDING.TERMS}
-                      >
-                        {t("planCheckout.checkout.termsLink")}
-                      </AppLink>
-                    </span>
-                  }
-                  required
+                <PlanCheckoutTermsField
+                  field={fields.termsAccepted}
+                  hasOpenedTerms={hasOpenedTerms}
+                  isTermsAccepted={isTermsAccepted}
+                  onTermsOpened={onTermsOpened}
                 />
               </div>
+
+              <RecaptchaField
+                label={t("planCheckout.checkout.recaptchaLabel")}
+                language={recaptcha.language}
+                onTokenChange={recaptcha.onTokenChange}
+                resetSignal={recaptcha.resetSignal}
+                siteKey={recaptcha.siteKey}
+              />
 
               {/* Acciones */}
               <div className="flex flex-col gap-3 pt-3">
                 <Button
+                  disabled={isPayDisabled}
                   fullWidth
                   isLoading={isProcessing}
                   size="lg"
