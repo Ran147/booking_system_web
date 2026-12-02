@@ -33,6 +33,7 @@ import {
   readGmailCredentials,
 } from "../functions/src/shared/mail/gmailSendMail.js";
 import { resolveAppBaseUrl } from "../functions/src/shared/resolveAppBaseUrl.js";
+import { handleCreateSupportTicket } from "../functions/src/supportTickets/handlers/handleCreateSupportTicket.js";
 import { handleReplyToSupportTicket } from "../functions/src/supportTickets/handlers/handleReplyToSupportTicket.js";
 import { handleResolveSupportTicket } from "../functions/src/supportTickets/handlers/handleResolveSupportTicket.js";
 import type { Nullable, NullableUndefined } from "../src/types/Nullable";
@@ -72,6 +73,7 @@ const FUNCTION_NAME = Object.freeze({
   CREATE_CUSTOMER: "createCustomer",
   CREATE_SCHEDULE_BLOCK: "createScheduleBlock",
   CREATE_SERVICE: "createService",
+  CREATE_SUPPORT_TICKET: "createSupportTicket",
   DELETE_CUSTOMER: "deleteCustomer",
   DELETE_SCHEDULE_BLOCK: "deleteScheduleBlock",
   DELETE_SERVICE: "deleteService",
@@ -826,6 +828,7 @@ const checkCallerAccess = async (
   const businessId = String(payload.businessId || "");
 
   if (
+    functionName === FUNCTION_NAME.CREATE_SUPPORT_TICKET ||
     functionName === FUNCTION_NAME.UPDATE_BUSINESS_HOURS ||
     functionName === FUNCTION_NAME.UPDATE_CONFIRMATION_MODE ||
     functionName === FUNCTION_NAME.DELETE_SERVICE ||
@@ -1747,6 +1750,30 @@ export default async function handler(
           payload,
           firestore,
           now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // Subscriber creates a support ticket via shared Q8 handler (US-202).
+    if (functionName === FUNCTION_NAME.CREATE_SUPPORT_TICKET) {
+      const claimBusinessId = caller ? readClaimBusinessId(caller) : null;
+      await runSharedHandler(response, () =>
+        handleCreateSupportTicket({
+          caller: caller
+            ? {
+                businessId:
+                  typeof claimBusinessId === "string" ? claimBusinessId : null,
+                email:
+                  typeof caller.claims.email === "string"
+                    ? caller.claims.email
+                    : null,
+                role: caller.claims.role,
+                uid: caller.userId,
+              }
+            : null,
+          firestore,
+          payload,
         }),
       );
       return;

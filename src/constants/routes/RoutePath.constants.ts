@@ -39,6 +39,7 @@ export const ROUTE_PATH = {
     SETTINGS: "settings",
     SETTINGS_PASSWORD: "settings/password",
     SUBSCRIPTION: "subscription",
+    SUPPORT: "support",
   },
   CUSTOMER: {
     // Booking flow (KAN-134 minimum, KAN-139, KAN-145).

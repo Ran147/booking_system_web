@@ -9,6 +9,7 @@ export const FUNCTION_NAME = Object.freeze({
   CREATE_CUSTOMER: "createCustomer",
   CREATE_SCHEDULE_BLOCK: "createScheduleBlock",
   CREATE_SERVICE: "createService",
+  CREATE_SUPPORT_TICKET: "createSupportTicket",
   DELETE_CUSTOMER: "deleteCustomer",
   DELETE_SCHEDULE_BLOCK: "deleteScheduleBlock",
   DELETE_SERVICE: "deleteService",
