@@ -132,3 +132,32 @@ A person who opens a business's page in the customer portal learns what the busi
 | KAN-114 | AC-KAN-114-01 … AC-KAN-114-05 | `tests/ServiceDetails.test.tsx` |
 | KAN-115 | AC-KAN-115-01 … AC-KAN-115-05 | `tests/ServiceDetails.test.tsx`, `tests/BusinessHomePage.test.tsx` |
 | KAN-116 | AC-KAN-116-01 … AC-KAN-116-09 | `tests/BusinessHomePage.test.tsx` |
+
+## KAN-112 integration checkpoint (2026-11-15)
+
+KAN-64 is integrated in develop. The public profile now projects its optional
+businessHours and IANA timeZone from the existing layout query. The home page
+shows localized weekday rows, split shifts, closed days and the business zone;
+missing or invalid configuration never falls back to device time or fake hours.
+See `docs/specs/2026-11-15-US-KAN-112-informacion-horarios.md` for the technical
+contract and independent scope. New coverage targets AC-KAN-112-01 and
+AC-KAN-112-04; existing state, slug and identity coverage remains intact.
+
+KAN-107 / PR #73 is not merged. KAN-112 contains none of its commits. Optional
+Outlet presentation-ownership flags allow a future Navbar/layout to own the
+business identity and unavailable notice once, while retaining this page's
+schedule and description. Any temporary combined test remains outside this
+story branch. KAN-64 no longer blocks KAN-112.
+
+
+## KAN-112 delivery checkpoint (2026-11-27)
+
+The earlier dated checkpoints are historical. KAN-107 and KAN-199 are merged in
+base 59ebc7b. Reuse their Navbar, error/retry states and central unavailable notice.
+See docs/specs/2026-11-27-KAN-112-entrega-post-merge.md for public Outlet composition,
+existing message-key differences and the exact independent scope. Hours and
+information styles remain unchanged; no catalog or booking behaviour is added.
+
+## KAN-112 preparation checkpoint (2026-12-01)
+
+The November sections above are historical. Current base is 6f6fbef0; KAN-107/KAN-199/KAN-64 are integrated. Status remains Draft: D1 inherited message keys, D2 identity/notice ownership and D3 incomplete schedule behavior await scoped human confirmation in `docs/specs/2026-12-01-KAN-112-preparacion-final.md`. No acceptance criterion or sibling-story approval is changed. PR #129 (KAN-113) is not part of this implementation; its future composition is documented separately.
