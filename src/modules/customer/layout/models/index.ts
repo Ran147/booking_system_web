@@ -11,6 +11,7 @@ export type {
   CustomerLayoutViewModel,
   CustomerNavbarProps,
   CustomerNavbarViewModel,
+  CustomerOutletContext,
 } from "./CustomerLayout.model";
 export type {
   EmailVerificationPendingBannerViewModel,

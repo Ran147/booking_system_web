@@ -205,5 +205,20 @@
       "sent": "Te enviamos un correo para verificar tu cuenta. Revisa tu bandeja de entrada.",
       "tooManyRequests": "Pediste varios correos seguidos. Espera unos minutos antes de intentarlo de nuevo."
     }
+  },
+  "businessHome": {
+    "business": {
+      "logoAlt": "Logo de {{businessName}}",
+      "retryAction": "Reintentar",
+      "unavailable": "Este negocio no está disponible para nuevas reservaciones en este momento.",
+      "informationTitle": "Información del negocio"
+    },
+    "hours": {
+      "closed": "Cerrado",
+      "range": "{{opensAt}} - {{closesAt}}",
+      "timeZone": "Zona horaria: {{timeZone}}",
+      "title": "Horario de atención",
+      "unavailable": "El horario de atención aún no está disponible."
+    }
   }
 }
