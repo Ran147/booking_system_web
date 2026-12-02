@@ -35,6 +35,33 @@ vi.mock("@/modules/business/layout/api/fetchBusinessGate", async () => {
 });
 
 vi.mock("@/modules/customer/layout/api/fetchBusinessPublicProfileBySlug");
+vi.mock("@/modules/admin/features/dashboard/api/fetchPlatformMetrics", () => ({
+  fetchPlatformMetrics: vi.fn().mockResolvedValue({
+    activeBusinessesCount: 0,
+    bookingStatusBreakdown: {
+      cancelled: 0,
+      completed: 0,
+      confirmed: 0,
+      noShow: 0,
+      pending: 0,
+    },
+    businessStatusBreakdown: {
+      active: 0,
+      inactive: 0,
+      pending: 0,
+      rejected: 0,
+      suspended: 0,
+      total: 0,
+    },
+    computedAt: "2026-12-02T00:00:00.000Z",
+    currency: "USD",
+    monthlySeries: [],
+    planPerformance: [],
+    topBusinesses: [],
+    totalBookingsCount: 0,
+    totalRevenueInCents: 0,
+  }),
+}));
 
 beforeEach(() => {
   vi.mocked(fetchBusinessPublicProfileBySlug).mockResolvedValue({
@@ -252,9 +279,7 @@ describe("app routes", () => {
     const appRoutesPage = createAppRoutesPage();
 
     expect(
-      await appRoutesPage.findPageHeading(
-        testI18n.t("admin:placeholder.title"),
-      ),
+      await appRoutesPage.findPageHeading(testI18n.t("admin:dashboard.title")),
     ).toBeInTheDocument();
   });
 
@@ -280,9 +305,7 @@ describe("app routes", () => {
     const appRoutesPage = createAppRoutesPage();
 
     expect(
-      await appRoutesPage.findPageHeading(
-        testI18n.t("admin:placeholder.title"),
-      ),
+      await appRoutesPage.findPageHeading(testI18n.t("admin:dashboard.title")),
     ).toBeInTheDocument();
   });
 

@@ -1,0 +1,18 @@
+/* Isolates reflows inside self-contained analytics cards (modern-web-guidance: interactions-in-complex-layouts). */
+.admin-dashboard-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+
+@supports not (content-visibility: auto) {
+  .admin-dashboard-section {
+    contain: layout style paint;
+  }
+}
+
+/* Keyboard-scrollable container for responsive dashboard tables (modern-web-guidance: responsive-table). */
+.admin-dashboard-table-region {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}

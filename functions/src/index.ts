@@ -12,6 +12,7 @@ export { changeCustomerStatus } from "./customers/changeCustomerStatus.js";
 export { createCustomer } from "./customers/createCustomer.js";
 export { deleteCustomer } from "./customers/deleteCustomer.js";
 export { updateCustomer } from "./customers/updateCustomer.js";
+export { getPlatformMetrics } from "./dashboard/getPlatformMetrics.js";
 export { deleteService } from "./services/deleteService.js";
 export { updateServiceCollaborators } from "./services/updateServiceCollaborators.js";
 export { payPlanCheckout } from "./billing/payPlanCheckout.js";

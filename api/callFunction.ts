@@ -27,6 +27,7 @@ import { handleChangeCustomerStatus } from "../functions/src/customers/handlers/
 import { handleCreateCustomer } from "../functions/src/customers/handlers/handleCreateCustomer.js";
 import { handleDeleteCustomer } from "../functions/src/customers/handlers/handleDeleteCustomer.js";
 import { handleUpdateCustomer } from "../functions/src/customers/handlers/handleUpdateCustomer.js";
+import { handleGetPlatformMetrics } from "../functions/src/dashboard/handlers/handleGetPlatformMetrics.js";
 import { CallableFailure } from "../functions/src/shared/CallableFailure.js";
 import {
   createGmailSendMail,
@@ -77,6 +78,7 @@ const FUNCTION_NAME = Object.freeze({
   FETCH_BOOKING_HISTORY: "fetchBookingHistory",
   FETCH_SCHEDULE_BLOCKS: "fetchScheduleBlocks",
   GET_AVAILABILITY: "getAvailability",
+  GET_PLATFORM_METRICS: "getPlatformMetrics",
   PAY_PLAN_CHECKOUT: "payPlanCheckout",
   REGISTER_COLLABORATOR: "registerCollaborator",
   REQUEST_PASSWORD_RESET: "requestPasswordReset",
@@ -192,6 +194,7 @@ const USER_ROLE = Object.freeze({
   COLLABORATOR: "collaborator",
   CUSTOMER: "customer",
   SUBSCRIBER: "subscriber",
+  SUPER_ADMIN: "super_admin",
 } as const);
 
 const COLLABORATOR_PERMISSION = Object.freeze({
@@ -807,6 +810,12 @@ const checkCallerAccess = async (
   const caller = await readCaller(request, auth);
   if (!caller) {
     return CALLER_ACCESS.UNAUTHENTICATED;
+  }
+
+  if (functionName === FUNCTION_NAME.GET_PLATFORM_METRICS) {
+    return caller.claims.role === USER_ROLE.SUPER_ADMIN
+      ? CALLER_ACCESS.ALLOWED
+      : CALLER_ACCESS.PERMISSION_DENIED;
   }
 
   const businessId = String(payload.businessId || "");
@@ -1733,6 +1742,21 @@ export default async function handler(
           payload,
           firestore,
           now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // Global SaaS platform metrics for super admin dashboard (KAN-187).
+    if (functionName === FUNCTION_NAME.GET_PLATFORM_METRICS) {
+      await runSharedHandler(response, () =>
+        handleGetPlatformMetrics({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          firestore,
+          now: new Date(),
+          payload,
         }),
       );
       return;
