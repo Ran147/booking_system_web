@@ -28,10 +28,20 @@ export interface CustomerNavbarProps {
 
 /** Presentation state exposed by the customer navbar. */
 export interface CustomerNavbarViewModel {
+  readonly isBusinessHome: boolean;
+  readonly isBookingCurrent: boolean;
+  readonly isMyBookingsCurrent: boolean;
+  readonly bookPath: Nullable<string>;
+  readonly myBookingsPath: Nullable<string>;
   readonly businessHomePath: Nullable<string>;
   readonly businessName: Nullable<string>;
   readonly handleLogoError: () => void;
+  readonly handleSignOut: () => Promise<void>;
+  readonly isSessionLoading: boolean;
+  readonly isSignedIn: boolean;
+  readonly isSigningOut: boolean;
   readonly logoUrl: Nullable<string>;
+  readonly signInPath: string;
 }
 
 /**
@@ -48,4 +58,19 @@ export interface CustomerOutletContext {
   readonly hasUnavailableNoticeInLayout?: boolean;
   /** Business profile already resolved by the customer layout. */
   readonly businessProfile: BusinessPublicProfile;
+}
+
+export interface CustomerNavbarActionsProps {
+  readonly businessHomePath?: Nullable<string>;
+  readonly isBusinessHome?: boolean;
+  readonly bookPath?: Nullable<string>;
+  readonly isBookingCurrent?: boolean;
+  readonly myBookingsPath?: Nullable<string>;
+  readonly isMyBookingsCurrent?: boolean;
+  readonly isSessionLoading: boolean;
+  readonly isSignedIn: boolean;
+  readonly isSigningOut: boolean;
+  readonly onNavigate?: () => void;
+  readonly onSignOut: () => Promise<void>;
+  readonly signInPath: string;
 }

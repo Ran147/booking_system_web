@@ -98,7 +98,44 @@ None. Q1 was decided on 2026-09-28: KAN-136, KAN-137 and KAN-138 are specified.
 ## Traceability
 | Story | Criteria | Test file |
 | --- | --- | --- |
-| KAN-135 | AC-KAN-135-01 … AC-KAN-135-13 (AC-KAN-135-02 replaced) | `tests/ServiceSelectionPage.test.tsx` |
+| KAN-135 | AC-KAN-135-01 … AC-KAN-135-13 (AC-KAN-135-02 replaced) | `tests/ServiceSelectionStep.test.tsx`, `tests/ServiceSelectionAccess.test.tsx`, `tests/fetchIsBusinessBookable.test.ts` (flow integration remains pending) |
 | KAN-136 | AC-KAN-136-01 … AC-KAN-136-04 | `tests/CollaboratorChoiceStep.test.tsx`; `functions/src/bookings/tests/listServiceCollaborators.test.ts` |
 | KAN-137 | AC-KAN-137-01 … AC-KAN-137-04 | `tests/CollaboratorChoiceStep.test.tsx` |
 | KAN-138 | AC-KAN-138-01 … AC-KAN-138-04 | `tests/CollaboratorChoiceStep.test.tsx`; `functions/src/bookings/tests/createBooking.test.ts` |
+
+## KAN-135 implementation checkpoint (2026-11-13)
+
+The existing selector was recovered from `166d6ca` and updated with develop
+`394b91e`. It now reuses RequireRole for customers (and the current legacy
+`client` alias), checks business and active service before handing off, and
+supports a customer/tenant-scoped in-memory draft. See
+`docs/specs/2026-11-13-US-KAN-135-seleccion-servicio.md` for the exact scope,
+acceptance coverage and dependency evidence.
+
+AC-KAN-135-10, AC-KAN-135-11 and AC-KAN-135-13 are not claimed complete: the
+selection-change and validated-service callbacks are provided, but their
+containing flow and downstream screens are not implemented here. No production
+booking route is added. KAN-61 is integrated; KAN-137 has no implementation found;
+KAN-140 has no frontend screen and getAvailability is still in open PR #84.
+KAN-134 remains a partially implemented parent epic.
+
+The current branch includes earlier local KAN-113/KAN-114 ancestry. Those
+stories must be integrated separately before a develop-based PR with only
+KAN-135 can be published. No external story is implemented to bypass this.
+
+## Current integration checkpoint (2026-11-25)
+
+This checkpoint supersedes the historical dependency statements above. The
+candidate is based directly on develop 0ecb7e7; it does not inherit unmerged
+KAN-113/114 commits. PR #87, #88 and #89 are already merged. The production
+booking routes, availability backend and checkout are reused in place.
+
+AC-KAN-135-10 and AC-KAN-135-11 are now exercised through the real containing
+flow: returning preserves the service and page cursor; changing service clears
+dependent progress. AC-KAN-135-13 remains partial until collaborator choice is
+integrated by its owning stories. No collaborator selector is implemented.
+
+See docs/specs/2026-11-25-KAN-135-integracion-reservas.md and
+docs/reviews/2026-11-25-KAN-135-booking-integration.md for current acceptance
+coverage, verification results and publication blockers. The earlier checkpoint
+is retained only as recovery provenance, not as the current integration status.

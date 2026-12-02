@@ -1,6 +1,10 @@
-export { ServiceSelectionPage } from "./components/ServiceSelectionPage/ServiceSelectionPage";
-export { useServiceSelectionViewModel } from "./hooks/useServiceSelectionViewModel";
+export { ServiceSelectionStep } from "./components/ServiceSelectionStep";
 export type {
-  BookableService,
-  ServiceSelectionViewModel,
-} from "./models/serviceSelection.model";
+  ServiceSelectionDraft,
+  ServiceSelectionStepProps,
+} from "./models";
+
+export { ServiceSelectionPage } from "./components/ServiceSelectionPage/ServiceSelectionPage";
+export { BookingServiceDraftScope } from "./components/BookingServiceDraftScope";
+
+export { SERVICE_SELECTION_ROUTE } from "./constants/ServiceSelection.constants";

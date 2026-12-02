@@ -12,8 +12,8 @@ import {
   SIGNED_OUT_SESSION,
   testI18n,
 } from "@/test-utils";
-import { BusinessInformationSection } from "../components/BusinessInformationSection";
 import { createBusinessHomePage } from "./BusinessHomePage.page";
+import { BusinessInformationSection } from "../components/BusinessInformationSection";
 
 vi.mock("@/modules/customer/layout/api/fetchBusinessPublicProfileBySlug");
 
@@ -262,11 +262,7 @@ describe("BusinessHomePage", () => {
     await act(async () => {
       await router.navigate(`/${secondProfile.slug}`);
     });
-    await screen.findByRole("link", {
-      name: testI18n.t("customer:layout.navbar.businessHomeLabel", {
-        businessName: secondProfile.name,
-      }),
-    });
+    await screen.findByText(secondProfile.name);
     const section = createBusinessHomePage().getHoursSection();
     expect(section).toHaveTextContent("Europe/Madrid");
     expect(section).not.toHaveTextContent("America/Costa_Rica");

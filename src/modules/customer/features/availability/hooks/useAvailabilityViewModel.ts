@@ -173,6 +173,14 @@ export const useAvailabilityViewModel = (): AvailabilityViewModel => {
           `${ROUTE_PATH.CUSTOMER.ROOT}/${ROUTE_PATH.CUSTOMER.BOOK}`,
           { businessSlug },
         ),
+        {
+          state: {
+            serviceSelectionReturn: {
+              serviceId,
+              search: searchParams.toString(),
+            },
+          },
+        },
       );
     },
     handleContinue,

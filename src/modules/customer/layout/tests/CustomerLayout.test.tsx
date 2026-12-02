@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import type { RouteObject } from "react-router";
 import {
   BUSINESS_STATUS,
@@ -57,11 +57,11 @@ describe("CustomerLayout", () => {
     renderLayout();
 
     expect(
-      await screen.findByRole("link", {
-        name: testI18n.t("customer:layout.navbar.businessHomeLabel", {
-          businessName: BUSINESS_PROFILE.name,
+      await within(
+        screen.getByRole("navigation", {
+          name: testI18n.t("customer:layout.navbar.landmarkLabel"),
         }),
-      }),
+      ).findByText(BUSINESS_PROFILE.name),
     ).toBeInTheDocument();
     expect(fetchBusinessPublicProfileBySlug).toHaveBeenCalledWith(
       BUSINESS_PROFILE.slug,

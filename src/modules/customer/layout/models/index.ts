@@ -9,6 +9,7 @@ export type {
 } from "./CustomerFooter.model";
 export type {
   CustomerLayoutViewModel,
+  CustomerNavbarActionsProps,
   CustomerNavbarProps,
   CustomerNavbarViewModel,
   CustomerOutletContext,

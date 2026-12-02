@@ -8,7 +8,7 @@ import {
 } from "@/components/common";
 import { ERROR_MESSAGE_KEY, I18N_NAMESPACE, VIEW_STATE } from "@/constants";
 import { PublicServiceCatalog } from "./PublicServiceCatalog";
-import { useBusinessHomeViewModel } from "../hooks/useBusinessHomeViewModel";
+import { usePublicServiceCatalogViewModel } from "../hooks/usePublicServiceCatalogViewModel";
 
 import type { PublicServiceCatalogSectionProps } from "../models/PublicServiceCatalogSection.model";
 
@@ -18,7 +18,7 @@ export const PublicServiceCatalogSection = ({
 }: PublicServiceCatalogSectionProps): ReactElement => {
   const { t } = useTranslation(I18N_NAMESPACE.CUSTOMER);
   const { catalogHeadingReference, catalogResultsReference, ...viewModel } =
-    useBusinessHomeViewModel();
+    usePublicServiceCatalogViewModel();
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-10">
       <section className="flex min-w-0 flex-col gap-6">
