@@ -1,5 +1,4 @@
 {
-<<<<<<< HEAD
   "dashboard": {
     "alerts": {
       "collapsePreview": "Ver resumen",
@@ -166,7 +165,8 @@
       "subtitle": "Negocios ordenados por contribución acumulada en ingresos y volumen de citas.",
       "title": "Negocios con mayor rendimiento",
       "viewProfile": "Ver negocio"
-=======
+    }
+  },
   "auditLog": {
     "actionType": {
       "business_approved": "Negocio aprobado",
@@ -210,7 +210,6 @@
       "dateTime": "Fecha y hora",
       "target": "Elemento afectado",
       "viewDetail": "Ver detalle"
->>>>>>> origin/develop
     }
   },
   "layout": {
