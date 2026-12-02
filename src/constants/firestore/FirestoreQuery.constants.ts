@@ -1,6 +1,7 @@
 import type { OrderByDirection, WhereFilterOp } from "firebase/firestore";
 
 export const FIRESTORE_OPERATOR = {
+  ARRAY_CONTAINS: "array-contains",
   EQUAL: "==",
   GREATER_OR_EQUAL: ">=",
   GREATER_THAN: ">",

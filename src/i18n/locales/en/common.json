@@ -1,11 +1,39 @@
 {
+  "actions": {
+    "cancel": "Cancel"
+  },
   "auth": {
+    "emailVerification": {
+      "linkInvalid": "The link has expired, was already used or is not valid. Sign in to request a new email.",
+      "retryAction": "Try again",
+      "signInAction": "Go to sign in",
+      "subtitle": "We confirm that this email is yours.",
+      "success": "Done! Your email is verified.",
+      "title": "Verify email"
+    },
     "idle": {
       "signOutAction": "Sign out",
       "signedOut": "We signed you out because of inactivity. Sign in again to continue.",
       "stayConnectedAction": "Stay signed in",
       "warningMessage": "Your session will end in {{count}} seconds because of inactivity.",
       "warningTitle": "Are you still there?"
+    },
+    "invitation": {
+      "businessContext": "Invitation to join {{businessName}} ({{email}}).",
+      "confirmationLabel": "Confirm your password",
+      "emailAlreadyInUse": "An account already exists for that email.",
+      "linkInvalid": "This invitation has expired, was already used, or is not valid.",
+      "newPasswordLabel": "Password",
+      "recaptchaLabel": "Security check",
+      "signInAction": "Go to sign in",
+      "submitAction": "Activate my account",
+      "submittingLabel": "Activating account…",
+      "subtitle": "Create your password to access the collaborator portal.",
+      "success": "Your account is active. You can now sign in.",
+      "title": "Accept collaborator invitation",
+      "tooManyRequests": "Too many attempts. Wait a few minutes and try again.",
+      "validating": "Validating invitation…",
+      "weakPassword": "The password must meet the minimum security rules."
     },
     "password": {
       "hide": "Hide password",
@@ -54,6 +82,7 @@
     "signIn": {
       "accountDisabled": "Your account is disabled. If you think this is a mistake, contact whoever gave you access.",
       "backToHome": "Back to home",
+      "createCustomerAccountAction": "Create your customer account",
       "emailLabel": "Email",
       "explorePlansAction": "Explore our plans and sign up",
       "forgotPassword": "Forgot your password?",
@@ -78,6 +107,11 @@
     "confirmed": "Confirmed",
     "no_show": "No-show",
     "pending": "Pending confirmation"
+  },
+  "collaboratorStatus": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "invited": "Invited"
   },
   "errors": {
     "network": "You are offline. Check your connection and try again.",
@@ -114,5 +148,9 @@
     "cancelled": "Cancelled",
     "expired": "Expired",
     "past_due": "Past due"
+  },
+  "customerStatus": {
+    "active": "Active",
+    "blocked": "Blocked"
   }
 }

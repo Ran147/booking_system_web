@@ -10,6 +10,7 @@ import {
   SEARCH_PARAM,
   VALIDATION_MESSAGE_KEY,
 } from "@/constants";
+import { USER_ROLE } from "@/domain";
 import { renderRoutesWithProviders } from "@/test-utils/renderRoutesWithProviders";
 import {
   COLLABORATOR_SESSION,
@@ -612,6 +613,95 @@ describe("SignInPage", () => {
       expect(
         screen.queryByText(signUpSuccessMessage()),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("KAN-127: sign-in right after a customer sign-up", () => {
+    const CUSTOMER_EMAIL = "Ana.Perez@Demo.test";
+
+    const renderAfterCustomerSignUp = async (
+      verificationEmailSent: boolean,
+    ): Promise<SignInPageObject> => {
+      const signUpState: SignInLocationState = {
+        signUpEmail: CUSTOMER_EMAIL,
+        signUpRole: USER_ROLE.CUSTOMER,
+        verificationEmailSent,
+      };
+      renderRoutesWithProviders(testRoutes, {
+        initialPath: signInPathWithRedirect("/barberia-centro"),
+        initialState: signUpState,
+        session: SIGNED_OUT_SESSION,
+      });
+      const signInPage = createSignInPage();
+      await signInPage.findTitle();
+      return signInPage;
+    };
+
+    it("AC-KAN-127-01 / AC-KAN-127-04 / AC-KAN-126-01: fills in the email and shows the customer's success and the verification email", async () => {
+      const signInPage = await renderAfterCustomerSignUp(true);
+
+      expect(signInPage.getEmailInput()).toHaveValue(CUSTOMER_EMAIL);
+      expect(signInPage.getPasswordInput()).toHaveValue("");
+      expect(signInPage.getSignUpSuccess()).toHaveTextContent(
+        testI18n.t("customer:signUp.success"),
+      );
+      expect(signInPage.getSignUpSuccess()).toHaveTextContent(
+        testI18n.t("customer:signUp.verification.sent"),
+      );
+      expect(
+        screen.queryByText(testI18n.t("landing:subscriberSignUp.success")),
+      ).not.toBeInTheDocument();
+    });
+
+    it("AC-KAN-126-04: warns that the verification email could not be sent", async () => {
+      const signInPage = await renderAfterCustomerSignUp(false);
+
+      expect(await signInPage.findVerificationWarning()).toBeInTheDocument();
+      expect(signInPage.getSignUpSuccess()).toHaveTextContent(
+        testI18n.t("customer:signUp.success"),
+      );
+      expect(signInPage.getSignUpSuccess()).not.toHaveTextContent(
+        testI18n.t("customer:signUp.verification.sent"),
+      );
+    });
+  });
+
+  describe("KAN-127: the way from sign-in to the customer sign-up", () => {
+    it("links to the sign-up of the business the visitor came from, keeping redirectTo", async () => {
+      const bookPath = "/barberia-centro/book/service-cut";
+      const signInPage = await renderSignInPage(
+        signInPathWithRedirect(bookPath),
+      );
+
+      expect(signInPage.queryCustomerSignUpLink()).toHaveAttribute(
+        "href",
+        `/barberia-centro/sign-up?${SEARCH_PARAM.REDIRECT_TO}=${encodeURIComponent(bookPath)}`,
+      );
+      expect(signInPage.queryPlansLink()).toBeNull();
+    });
+
+    it("keeps the plans link without a redirectTo", async () => {
+      const signInPage = await renderSignInPage();
+
+      expect(signInPage.queryCustomerSignUpLink()).toBeNull();
+      expect(signInPage.queryPlansLink()).toBeInTheDocument();
+    });
+
+    it("keeps the plans link when redirectTo is not a business page", async () => {
+      const signInPage = await renderSignInPage(
+        signInPathWithRedirect(ROUTE_PATH.BUSINESS.ROOT),
+      );
+
+      expect(signInPage.queryCustomerSignUpLink()).toBeNull();
+      expect(signInPage.queryPlansLink()).toBeInTheDocument();
+    });
+
+    it("keeps the plans link when redirectTo leaves the site", async () => {
+      const signInPage = await renderSignInPage(
+        signInPathWithRedirect("https://evil.example/barberia-centro"),
+      );
+
+      expect(signInPage.queryCustomerSignUpLink()).toBeNull();
     });
   });
 });

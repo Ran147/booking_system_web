@@ -21,6 +21,13 @@ const subscriberOf = (
   role: "subscriber",
 });
 
+const businessOwnerOf = (
+  businessId: string,
+): { businessId: string; role: string } => ({
+  businessId,
+  role: "business_owner",
+});
+
 describe("firestore.rules: tenant isolation", () => {
   beforeAll(async () => {
     testEnvironment = await initializeTestEnvironment({
@@ -33,9 +40,11 @@ describe("firestore.rules: tenant isolation", () => {
     await testEnvironment.clearFirestore();
     await testEnvironment.withSecurityRulesDisabled(async (context) => {
       const adminFirestore = context.firestore();
-      await adminFirestore
-        .doc("businesses/business-a")
-        .set({ ownerUserId: "subscriber-a", status: "active" });
+      await adminFirestore.doc("businesses/business-a").set({
+        name: "Business A",
+        ownerUserId: "subscriber-a",
+        status: "active",
+      });
       await adminFirestore
         .doc(BUSINESS_A_BOOKING_PATH)
         .set({ customerUserId: "customer-1", status: "confirmed" });
@@ -131,6 +140,171 @@ describe("firestore.rules: tenant isolation", () => {
         name: "Updated business",
         socialLinks: [],
       }),
+    );
+  });
+
+  it("KAN-199: lets a subscriber read their business profile", async () => {
+    const subscriber = testEnvironment.authenticatedContext(
+      "subscriber-a",
+      subscriberOf("business-a"),
+    );
+
+    await assertSucceeds(
+      subscriber.firestore().doc("businesses/business-a").get(),
+    );
+  });
+
+  it("KAN-199: lets a business owner read their business profile", async () => {
+    const businessOwner = testEnvironment.authenticatedContext(
+      "subscriber-a",
+      businessOwnerOf("business-a"),
+    );
+
+    await assertSucceeds(
+      businessOwner.firestore().doc("businesses/business-a").get(),
+    );
+  });
+
+  it("KAN-199: lets a business owner update their public profile fields", async () => {
+    const businessOwner = testEnvironment.authenticatedContext(
+      "subscriber-a",
+      businessOwnerOf("business-a"),
+    );
+
+    await assertSucceeds(
+      businessOwner.firestore().doc("businesses/business-a").update({
+        contactEmail: "owner@example.com",
+        description: "Updated by the recorded business owner",
+        name: "Business A",
+      }),
+    );
+  });
+
+  it.each(["ownerUserId", "status"])(
+    "KAN-199: denies a business owner changing the administrative field %s",
+    async (field) => {
+      const businessOwner = testEnvironment.authenticatedContext(
+        "subscriber-a",
+        businessOwnerOf("business-a"),
+      );
+
+      await assertFails(
+        businessOwner
+          .firestore()
+          .doc("businesses/business-a")
+          .update({ [field]: "forbidden-value" }),
+      );
+    },
+  );
+
+  it("KAN-199: denies a business owner updating another business", async () => {
+    const otherBusinessOwner = testEnvironment.authenticatedContext(
+      "business-owner-b",
+      businessOwnerOf("business-b"),
+    );
+
+    await assertFails(
+      otherBusinessOwner
+        .firestore()
+        .doc("businesses/business-a")
+        .update({ name: "Stolen business" }),
+    );
+  });
+
+  it("KAN-199: denies a forged owner claim without the ownership record", async () => {
+    const forgedBusinessOwner = testEnvironment.authenticatedContext(
+      "attacker",
+      businessOwnerOf("business-a"),
+    );
+
+    await assertFails(
+      forgedBusinessOwner
+        .firestore()
+        .doc("businesses/business-a")
+        .update({ name: "Stolen business" }),
+    );
+  });
+
+  it("KAN-199: denies a business owner claim without a businessId", async () => {
+    const incompleteBusinessOwner = testEnvironment.authenticatedContext(
+      "subscriber-a",
+      { role: "business_owner" },
+    );
+
+    await assertFails(
+      incompleteBusinessOwner
+        .firestore()
+        .doc("businesses/business-a")
+        .update({ name: "Incomplete claim" }),
+    );
+  });
+
+  it("KAN-199: does not grant owner profile writes to a collaborator", async () => {
+    const collaborator = testEnvironment.authenticatedContext(
+      "collaborator-1",
+      {
+        businessId: "business-a",
+        collaboratorId: "collaborator-1",
+        role: "collaborator",
+      },
+    );
+
+    await assertFails(
+      collaborator
+        .firestore()
+        .doc("businesses/business-a")
+        .update({ name: "Collaborator business" }),
+    );
+  });
+
+  it("KAN-199: does not grant business profile writes to a visitor", async () => {
+    const visitor = testEnvironment.unauthenticatedContext();
+
+    await assertFails(
+      visitor
+        .firestore()
+        .doc("businesses/business-a")
+        .update({ name: "Anonymous business" }),
+    );
+  });
+
+  it("KAN-64, KAN-70: allows updating business hours and booking confirmation mode", async () => {
+    const subscriberA = testEnvironment.authenticatedContext(
+      "subscriber-a",
+      subscriberOf("business-a"),
+    );
+
+    await assertSucceeds(
+      subscriberA
+        .firestore()
+        .doc("businesses/business-a")
+        .update({
+          bookingConfirmationMode: "manual",
+          businessHours: {
+            monday: [{ closesAt: "18:00", opensAt: "09:00" }],
+          },
+        }),
+    );
+  });
+
+  it("KAN-65, KAN-66: allows subscriber to create and read schedule blocks", async () => {
+    const subscriberA = testEnvironment.authenticatedContext(
+      "subscriber-a",
+      subscriberOf("business-a"),
+    );
+
+    await assertSucceeds(
+      subscriberA
+        .firestore()
+        .collection("businesses/business-a/scheduleBlocks")
+        .add({
+          businessId: "business-a",
+          collaboratorId: null,
+          endsAt: new Date(),
+          isFullDay: true,
+          reason: "Feriado",
+          startsAt: new Date(),
+        }),
     );
   });
 

@@ -6,10 +6,13 @@ import type { Nullable } from "@/types";
 export interface BusinessSidebarPageObject {
   readonly clickCancelSignOut: () => Promise<void>;
   readonly clickClosePlaceholderModal: () => Promise<void>;
+  readonly clickCollaboratorsItem: () => Promise<void>;
   readonly clickConfirmSignOut: () => Promise<void>;
   readonly clickCreateServiceItem: () => Promise<void>;
+  readonly clickCustomersItem: () => Promise<void>;
   readonly clickMobileSettingsItem: () => Promise<void>;
   readonly clickOpenMenuButton: () => Promise<void>;
+  readonly clickReportsItem: () => Promise<void>;
   readonly clickSettingsItem: () => Promise<void>;
   readonly clickScheduleItem: () => Promise<void>;
   readonly clickSignOutButton: () => Promise<void>;
@@ -25,7 +28,10 @@ export interface BusinessSidebarPageObject {
   readonly findSidebarNav: () => Promise<HTMLElement>;
   readonly findSignOutConfirmDialog: () => Promise<HTMLElement>;
   readonly queryCollaboratorsItem: () => Nullable<HTMLElement>;
+  readonly queryCustomersItem: () => Nullable<HTMLElement>;
   readonly queryPlaceholderModalHeading: () => Nullable<HTMLElement>;
+  readonly queryProfileItem: () => Nullable<HTMLElement>;
+  readonly queryServicesItem: () => Nullable<HTMLElement>;
   readonly querySettingsItem: () => Nullable<HTMLElement>;
   readonly querySubscriptionItem: () => Nullable<HTMLElement>;
 }
@@ -74,6 +80,30 @@ export const createBusinessSidebarPage = (): BusinessSidebarPageObject => {
 
   const clickCreateServiceItem = async (): Promise<void> => {
     const item = await findCreateServiceItem();
+    await user.click(item);
+  };
+
+  const clickCollaboratorsItem = async (): Promise<void> => {
+    const item = await screen.findByRole("button", {
+      name: new RegExp(
+        testI18n.t("business:layout.sidebar.collaborators"),
+        "i",
+      ),
+    });
+    await user.click(item);
+  };
+
+  const clickCustomersItem = async (): Promise<void> => {
+    const item = await screen.findByRole("button", {
+      name: new RegExp(testI18n.t("business:layout.sidebar.customers"), "i"),
+    });
+    await user.click(item);
+  };
+
+  const clickReportsItem = async (): Promise<void> => {
+    const item = await screen.findByRole("button", {
+      name: new RegExp(testI18n.t("business:layout.sidebar.reports"), "i"),
+    });
     await user.click(item);
   };
 
@@ -166,9 +196,24 @@ export const createBusinessSidebarPage = (): BusinessSidebarPageObject => {
       ),
     });
 
+  const queryCustomersItem = (): Nullable<HTMLElement> =>
+    screen.queryByRole("button", {
+      name: new RegExp(testI18n.t("business:layout.sidebar.customers"), "i"),
+    });
+
+  const queryServicesItem = (): Nullable<HTMLElement> =>
+    screen.queryByRole("button", {
+      name: new RegExp(testI18n.t("business:layout.sidebar.services"), "i"),
+    });
+
   const querySettingsItem = (): Nullable<HTMLElement> =>
     screen.queryByRole("button", {
       name: new RegExp(testI18n.t("business:layout.sidebar.settings"), "i"),
+    });
+
+  const queryProfileItem = (): Nullable<HTMLElement> =>
+    screen.queryByRole("button", {
+      name: new RegExp(testI18n.t("business:layout.sidebar.profile"), "i"),
     });
 
   const querySubscriptionItem = (): Nullable<HTMLElement> =>
@@ -179,10 +224,13 @@ export const createBusinessSidebarPage = (): BusinessSidebarPageObject => {
   return {
     clickCancelSignOut,
     clickClosePlaceholderModal,
+    clickCollaboratorsItem,
     clickConfirmSignOut,
     clickCreateServiceItem,
+    clickCustomersItem,
     clickMobileSettingsItem,
     clickOpenMenuButton,
+    clickReportsItem,
     clickSettingsItem,
     clickScheduleItem,
     clickSignOutButton,
@@ -198,7 +246,10 @@ export const createBusinessSidebarPage = (): BusinessSidebarPageObject => {
     findSidebarNav,
     findSignOutConfirmDialog,
     queryCollaboratorsItem,
+    queryCustomersItem,
     queryPlaceholderModalHeading,
+    queryProfileItem,
+    queryServicesItem,
     querySettingsItem,
     querySubscriptionItem,
   };
