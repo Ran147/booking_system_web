@@ -18,9 +18,10 @@ import {
 import type { AuditLogEntry } from "@/domain";
 import { firestore } from "@/services/firebase";
 import type { CursorPage } from "@/types";
+import { zonedDayBounds } from "@/utils";
 import { AUDIT_LOG_DEFAULT_PAGE_SIZE, AUDIT_LOG_FIELD } from "../constants";
 import type { AuditLogQueryParams } from "../models";
-import { isAuditLogDateRangeInvalid, zonedDayBounds } from "../utils";
+import { isAuditLogDateRangeInvalid } from "../utils";
 import { mapAuditLogEntry } from "./AuditLogDocument.schema";
 
 const DEFAULT_TIME_ZONE = "UTC";

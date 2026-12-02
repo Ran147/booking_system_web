@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { zonedDayBounds } from "../utils/zonedDayBounds";
+import { zonedDayBounds } from "@/utils";
 
 describe("zonedDayBounds (AC-KAN-195-05)", () => {
   it("covers a calendar day in the time zone of the super administrator", () => {

@@ -5,4 +5,3 @@ export {
   isAuditLogDateRangeInvalid,
   readAuditLogFilters,
 } from "./auditLogFilters";
-export { zonedDayBounds } from "./zonedDayBounds";

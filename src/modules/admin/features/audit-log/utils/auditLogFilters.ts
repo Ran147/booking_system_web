@@ -13,16 +13,14 @@ const VALID_ACTION_TYPES: readonly string[] = Object.values(
   AUDIT_LOG_ACTION_TYPE,
 );
 
-const isValidDateText = (
-  rawDate: Nullable<string> | undefined,
-): rawDate is string =>
+const isValidDateText = (rawDate: Nullable<string>): rawDate is string =>
   typeof rawDate === "string" &&
   AUDIT_LOG_DATE_PATTERN.test(rawDate) &&
   !Number.isNaN(Date.parse(rawDate));
 
 export const isAuditLogDateRangeInvalid = (
-  from: Nullable<string> | undefined,
-  to: Nullable<string> | undefined,
+  from: Nullable<string>,
+  to: Nullable<string>,
 ): boolean => typeof from === "string" && typeof to === "string" && from > to;
 
 export const hasActiveAuditLogFilters = (filters: AuditLogFilters): boolean =>
