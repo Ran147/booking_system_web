@@ -1,5 +1,6 @@
 import type { Nullable } from "@/types";
 import type { BusinessStatus } from "./BusinessStatus.constants";
+import type { PublicBusinessHours } from "./PublicBusinessHours.model";
 import type { SocialNetwork } from "./SocialNetwork.constants";
 
 /** Public link displayed for a business profile. */
@@ -11,22 +12,28 @@ export interface SocialLink {
 }
 
 /**
- * Public-facing fields loaded from a business document.
- * @typedef {BusinessPublicProfile} BusinessPublicProfile
- * @property {Nullable<string>} [currency] Optional configured ISO currency.
- * @property {Nullable<string>} contactEmail Optional public contact email.
- * @property {Nullable<string>} contactPhone Optional public contact phone.
- * @property {Nullable<string>} description Optional public description.
- * @property {string} id Business Firestore identifier.
- * @property {Nullable<string>} logoUrl Optional public logo URL.
- * @property {string} name Public business name.
- * @property {string} slug Immutable public URL segment.
- * @property {SocialLink[]} socialLinks Configured public social links.
- * @property {BusinessStatus} status Business lifecycle status.
+ * Public business information contract.
+ * @property {Nullable<string>} [currency] - Optional configured currency.
+ * @typedef {Object} BusinessPublicProfile
+ * @property {Nullable<PublicBusinessHours>} [businessHours] - Optional validated read-only schedule.
+ * @property {Nullable<string>} [timeZone] - Optional explicitly configured IANA zone.
+ * @property {Nullable<string>} contactEmail - Optional public email.
+ * @property {Nullable<string>} contactPhone - Optional public phone.
+ * @property {Nullable<string>} description - Optional public description.
+ * @property {string} id - Business identifier.
+ * @property {Nullable<string>} logoUrl - Optional public logo.
+ * @property {string} name - Public name.
+ * @property {string} slug - Immutable public URL segment.
+ * @property {SocialLink[]} socialLinks - Public social links.
+ * @property {BusinessStatus} status - Business lifecycle status.
  */
 export interface BusinessPublicProfile {
-  /** Optional configured ISO currency; never inferred. */
+  /** Configured currency is optional; never inferred. */
   currency?: Nullable<string>;
+  /** Optional validated opening hours from the KAN-64 contract. */
+  businessHours?: Nullable<PublicBusinessHours>;
+  /** Explicit IANA timezone of the business. */
+  timeZone?: Nullable<string>;
   /** Optional email displayed to customers. */
   contactEmail: Nullable<string>;
   /** Optional phone number displayed to customers. */

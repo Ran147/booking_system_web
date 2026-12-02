@@ -1,7 +1,9 @@
 import type { ReactElement } from "react";
+import { BusinessInformationSection } from "./components/BusinessInformationSection";
 import { PublicServiceCatalogSection } from "./components/PublicServiceCatalogSection";
-
-/** Standalone catalog: KAN-114 connects its real modal through the public section callback. */
 export const BusinessHomePage = (): ReactElement => (
-  <PublicServiceCatalogSection />
+  <div className="flex flex-col gap-10">
+    <BusinessInformationSection />
+    <PublicServiceCatalogSection headingLevel="h2" />
+  </div>
 );

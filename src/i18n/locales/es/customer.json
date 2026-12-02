@@ -217,6 +217,19 @@
       "retryAction": "Reintentar",
       "title": "Servicios",
       "pageEmpty": "No hay servicios disponibles en esta página."
+    },
+    "business": {
+      "logoAlt": "Logo de {{businessName}}",
+      "retryAction": "Reintentar",
+      "unavailable": "Este negocio no está disponible para nuevas reservaciones en este momento.",
+      "informationTitle": "Información del negocio"
+    },
+    "hours": {
+      "closed": "Cerrado",
+      "range": "{{opensAt}} - {{closesAt}}",
+      "timeZone": "Zona horaria: {{timeZone}}",
+      "title": "Horario de atención",
+      "unavailable": "El horario de atención aún no está disponible."
     }
   }
 }

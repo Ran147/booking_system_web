@@ -1,35 +1,23 @@
-import type { RefObject } from "react";
-import type { ViewState } from "@/constants";
-import type { Nullable, NullableRef } from "@/types";
-import type { PublicService } from "./PublicService.interface";
+import type { BusinessPublicProfile } from "@/domain";
+import type { BusinessHoursSectionProps } from "./BusinessHoursSection.model";
 
 /**
- * Public catalog contract; behavior is unchanged.
- * @typedef {BusinessHomeViewModel} BusinessHomeViewModel
- * @property {RefObject<NullableRef<HTMLHeadingElement>>} catalogHeadingReference Accessible heading focus target.
- * @property {RefObject<NullableRef<HTMLDivElement>>} catalogResultsReference Accessible results focus target.
- * @property {Nullable<string>} currency Configured business currency, without a fallback.
- * @property {Function} handleNextPage Advance using the next Firestore cursor.
- * @property {Function} handlePreviousPage Return to the previous cursor page.
- * @property {Function} handleRetry Retry the current catalog query.
- * @property {boolean} hasNextPage Whether another cursor page exists.
- * @property {boolean} hasPreviousPage Whether a previous page exists.
- * @property {number} pageNumber Current one-based page number.
- * @property {ReadonlyArray<PublicService>} services Valid public services on this page.
- * @property {number} totalCount Count of active source documents, including invalid DTOs.
- * @property {ViewState} viewState Catalog loading, error, empty or success state.
+ * Public business information contract.
+ * @typedef {Object} BusinessHomeViewModel
+ * @property {BusinessPublicProfile} businessProfile - Public profile already loaded by CustomerLayout.
+ * @property {string} pageTitle - Heading respecting identity ownership in the Navbar.
+ * @property {boolean} showBusinessLogo - Whether the information section owns the logo.
+ * @property {boolean} isUnavailable - Whether the page owns the unavailable notice.
+ * @property {ReadonlyArray<PublicOpeningHoursDay>} openingHours - Localized business schedule rows.
+ * @property {Nullable<string>} timeZone - Configured business IANA time zone.
  */
-export interface BusinessHomeViewModel {
-  readonly catalogHeadingReference: RefObject<NullableRef<HTMLHeadingElement>>;
-  readonly catalogResultsReference: RefObject<NullableRef<HTMLDivElement>>;
-  readonly currency: Nullable<string>;
-  readonly handleNextPage: () => void;
-  readonly handlePreviousPage: () => void;
-  readonly handleRetry: () => void;
-  readonly hasNextPage: boolean;
-  readonly hasPreviousPage: boolean;
-  readonly pageNumber: number;
-  readonly services: readonly PublicService[];
-  readonly totalCount: number;
-  readonly viewState: ViewState;
+export interface BusinessHomeViewModel extends BusinessHoursSectionProps {
+  /** Public profile resolved once by the customer layout. */
+  readonly businessProfile: BusinessPublicProfile;
+  /** Main heading, preserving a single business identity when a Navbar owns it. */
+  readonly pageTitle: string;
+  /** Whether this page owns the public logo presentation. */
+  readonly showBusinessLogo: boolean;
+  /** Whether the business is visible but cannot accept new bookings. */
+  readonly isUnavailable: boolean;
 }

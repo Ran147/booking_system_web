@@ -27,3 +27,10 @@ export * from "./user/isValidPhone";
 export * from "./user/PasswordRule.constants";
 export * from "./user/PhoneRule.constants";
 export * from "./user/UserRole.constants";
+
+export { BUSINESS_WEEKDAYS } from "./business/PublicBusinessHours.model";
+export type {
+  BusinessWeekday,
+  PublicBusinessHours,
+  PublicBusinessTimeRange,
+} from "./business/PublicBusinessHours.model";

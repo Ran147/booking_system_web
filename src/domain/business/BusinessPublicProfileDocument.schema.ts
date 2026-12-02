@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { BUSINESS_PROFILE } from "@/constants";
 import { BUSINESS_STATUS } from "./BusinessStatus.constants";
+import {
+  PublicBusinessHoursDocumentSchema,
+  PublicBusinessTimeZoneSchema,
+} from "./PublicBusinessHoursDocument.schema";
 import { SOCIAL_NETWORK } from "./SocialNetwork.constants";
 
 const nullableStringSchema = z
@@ -17,6 +21,8 @@ export const SocialLinkDocumentSchema = z.object({
 
 /** Validates the public fields stored in a Firestore business document. */
 export const BusinessPublicProfileDocumentSchema = z.object({
+  businessHours: PublicBusinessHoursDocumentSchema.nullish().catch(null),
+  timeZone: PublicBusinessTimeZoneSchema.nullish().catch(null),
   contactEmail: nullableStringSchema,
   contactPhone: nullableStringSchema,
   currency: z.string().nullish().catch(null),

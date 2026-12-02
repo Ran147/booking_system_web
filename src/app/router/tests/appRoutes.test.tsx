@@ -81,7 +81,7 @@ describe("app routes", () => {
 
     expect(
       await appRoutesPage.findPageHeading(
-        testI18n.t("customer:businessHome.catalog.title"),
+        testI18n.t("customer:businessHome.business.informationTitle"),
       ),
     ).toBeInTheDocument();
   });
