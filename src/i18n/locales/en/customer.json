@@ -1,5 +1,75 @@
 {
+  "availability": {
+    "backToServices": "Choose another service",
+    "continueAction": "Continue",
+    "dateGroupLabel": "Days of the week",
+    "dayUnavailable": "No bookings on this day",
+    "errors": {
+      "businessUnavailable": "This business is not taking bookings right now.",
+      "collaboratorUnavailable": "The person you chose is no longer available for this service. Choose again.",
+      "serviceUnavailable": "This service is no longer available."
+    },
+    "nextWeek": "Next week",
+    "previousWeek": "Previous week",
+    "retryAction": "Try again",
+    "slots": {
+      "emptyDay": "There are no free times on this day. Pick another date.",
+      "groupLabel": "Free times",
+      "noCollaborator": "Nobody can serve this service right now.",
+      "notConfigured": "This business has not set its opening hours yet."
+    },
+    "subtitle": "{{service}}: pick a day and a free time.",
+    "timeZoneNote": "Times are shown in the business time zone ({{timeZone}}).",
+    "title": "Pick a date and time"
+  },
+  "bookingCheckout": {
+    "changeServiceAction": "Change service",
+    "changeTimeAction": "Change time",
+    "confirm": {
+      "action": "Confirm booking",
+      "chooseAnotherTime": "Pick another time",
+      "customerBlockedError": "You cannot book at this business. Contact the business for more information.",
+      "serviceChangedError": "The price or duration of this service changed. Review the summary and confirm again.",
+      "slotTakenError": "That time was just taken. Pick another time.",
+      "submitting": "Confirming…",
+      "unavailableError": "This business or service is not taking bookings right now."
+    },
+    "policies": {
+      "acknowledge": "I have read and accept the booking policies",
+      "noPolicyEmpty": "This business has no booking policies.",
+      "penalty": "Penalty: {{penalty}}",
+      "title": "Booking policies",
+      "window": "You can cancel or reschedule up to {{hours}} hours before the booking."
+    },
+    "retryAction": "Try again",
+    "subtitle": "Check the details before confirming.",
+    "success": {
+      "backToBusinessAction": "Back to the business",
+      "confirmedTitle": "Your booking is confirmed",
+      "myBookingsAction": "Go to my bookings",
+      "pendingDescription": "The business will confirm it soon. You can follow it in My bookings.",
+      "pendingTitle": "Your booking is waiting for the business to confirm it"
+    },
+    "summary": {
+      "anyCollaborator": "Any available person",
+      "business": "Business",
+      "collaborator": "Served by",
+      "date": "Date",
+      "duration": "Duration",
+      "durationValue": "{{minutes}} min",
+      "label": "Booking summary",
+      "originalPrice": "Price before discount: {{price}}",
+      "price": "Price",
+      "service": "Service",
+      "time": "Time",
+      "timeZoneNote": "Times are in the business time zone ({{timeZone}})."
+    },
+    "title": "Review and confirm"
+  },
   "layout": {
+    "business": {
+      "unavailable": "This business is not available for new bookings right now."
+    },
     "businessNotFound": "We could not find the requested business.",
     "footer": {
       "contact": {
@@ -25,6 +95,11 @@
         "text": "Terms and conditions"
       }
     },
+    "navbar": {
+      "businessHomeLabel": "Go to {{businessName}} home",
+      "landmarkLabel": "Business navigation"
+    },
+    "retryAction": "Try again",
     "title": "Customer portal"
   },
   "myBookings": {
@@ -90,7 +165,45 @@
     }
   },
   "placeholder": {
+    "bookCard": {
+      "action": "Book now",
+      "description": "Choose a service, a day and a free time.",
+      "title": "Book an appointment"
+    },
     "description": "This is where you will book services and manage your bookings.",
     "title": "Your bookings"
+  },
+  "serviceSelection": {
+    "continueAction": "Continue",
+    "errors": {
+      "serviceRequired": "Choose a service to continue."
+    },
+    "groupLabel": "Services",
+    "list": {
+      "empty": "This business has no services to book yet."
+    },
+    "serviceDetail": "{{minutes}} min · {{price}}",
+    "subtitle": "Choose the service you want to book.",
+    "title": "Book an appointment"
+  },
+  "signUp": {
+    "form": {
+      "emailLabel": "Email",
+      "fullNameLabel": "Full name",
+      "passwordLabel": "Password",
+      "phoneLabel": "Phone",
+      "recaptchaLabel": "Security check",
+      "submitAction": "Create account"
+    },
+    "subtitle": "Create your account to book and manage your appointments.",
+    "success": "Your account is ready. Sign in to continue.",
+    "title": "Create account",
+    "verification": {
+      "pending": "Your email is not verified yet. Check your inbox or request another email.",
+      "resendAction": "Resend email",
+      "sendFailed": "Your account was created, but we could not send the verification email. Sign in to request a new one.",
+      "sent": "We sent you an email to verify your account. Check your inbox.",
+      "tooManyRequests": "You requested several emails in a row. Wait a few minutes before trying again."
+    }
   }
 }
