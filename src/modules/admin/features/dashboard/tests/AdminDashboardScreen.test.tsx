@@ -1,15 +1,30 @@
 import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { FIREBASE_ERROR_CODE, ROUTE_PATH } from "@/constants";
-import { BUSINESS_STATUS } from "@/domain";
+import { BUSINESS_STATUS, SUBSCRIPTION_STATUS } from "@/domain";
 import { renderRoutesWithProviders } from "@/test-utils/renderRoutesWithProviders";
 import { SUPER_ADMIN_SESSION } from "@/test-utils/sessionFixtures";
 import { testI18n } from "@/test-utils/testI18n";
 import { fetchPlatformMetrics } from "../api/fetchPlatformMetrics";
+import { fetchSubscriptionAlerts } from "../api/fetchSubscriptionAlerts";
 import { AdminDashboardPage } from "../components/AdminDashboardPage";
-import type { PlatformMetrics } from "../models";
+import { SUBSCRIPTION_ALERT_KIND } from "../constants/SubscriptionAlerts.constants";
+import type { PlatformMetrics, SubscriptionAlertsPage } from "../models";
 import { createAdminDashboardScreenPage } from "./AdminDashboardScreen.page";
 
 vi.mock("../api/fetchPlatformMetrics");
+vi.mock("../api/fetchSubscriptionAlerts");
+
+const EMPTY_ALERTS_PAGE: SubscriptionAlertsPage = {
+  currency: "USD",
+  expiringSoonCount: 0,
+  hasMore: false,
+  items: [],
+  nextOffset: null,
+  pastDueCount: 0,
+  revenueAtRiskInCents: 0,
+  totalCount: 0,
+};
 
 const MOCK_METRICS: PlatformMetrics = {
   activeBusinessesCount: 4,
@@ -131,6 +146,10 @@ const renderDashboard = (): void => {
         element: <AdminDashboardPage />,
         path: ROUTE_PATH.ADMIN.ROOT,
       },
+      {
+        element: <div data-testid="business-profile-target">Business</div>,
+        path: `${ROUTE_PATH.ADMIN.ROOT}/${ROUTE_PATH.ADMIN.BUSINESSES}/:businessId`,
+      },
     ],
     {
       initialPath: ROUTE_PATH.ADMIN.ROOT,
@@ -142,6 +161,7 @@ const renderDashboard = (): void => {
 describe("AdminDashboardScreen (KAN-187)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(fetchSubscriptionAlerts).mockResolvedValue(EMPTY_ALERTS_PAGE);
   });
 
   it("AC-KAN-187-01: displays active businesses, formatted simulated revenue, global bookings, and data storytelling", async () => {
@@ -289,5 +309,174 @@ describe("AdminDashboardScreen (KAN-187)", () => {
     expect(
       await dashboardPage.findKpiValue("total-bookings"),
     ).toHaveTextContent("20");
+  });
+});
+
+describe("AdminDashboardScreen subscription alerts (KAN-188)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(fetchPlatformMetrics).mockResolvedValue(MOCK_METRICS);
+  });
+
+  it("AC-KAN-188-01, AC-KAN-188-02, AC-KAN-188-03: renders past_due alerts before expiring soon alerts, formats dates, and navigates to the business profile", async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchSubscriptionAlerts).mockResolvedValueOnce({
+      currency: "USD",
+      expiringSoonCount: 1,
+      hasMore: false,
+      items: [
+        {
+          alertKind: SUBSCRIPTION_ALERT_KIND.PAST_DUE,
+          businessId: "biz-past-due",
+          businessName: "Spa Mora",
+          currentPeriodEndsAt: null,
+          daysRemaining: null,
+          monthlyRevenueAtRiskInCents: 4900,
+          planId: "plan-pro",
+          planName: "Plan Profesional",
+          status: SUBSCRIPTION_STATUS.PAST_DUE,
+          timeZone: "America/Costa_Rica",
+        },
+        {
+          alertKind: SUBSCRIPTION_ALERT_KIND.EXPIRING_SOON,
+          businessId: "biz-expiring",
+          businessName: "Clínica Norte",
+          currentPeriodEndsAt: "2026-12-05T15:00:00.000Z",
+          daysRemaining: 3,
+          monthlyRevenueAtRiskInCents: 1900,
+          planId: "plan-basic",
+          planName: "Plan Básico",
+          status: SUBSCRIPTION_STATUS.ACTIVE,
+          timeZone: "America/Costa_Rica",
+        },
+      ],
+      nextOffset: null,
+      pastDueCount: 1,
+      revenueAtRiskInCents: 6800,
+      totalCount: 2,
+    });
+
+    renderDashboard();
+
+    expect(await screen.findByText("Spa Mora")).toBeInTheDocument();
+    expect(screen.getByText("Clínica Norte")).toBeInTheDocument();
+    expect(
+      screen.getByText(testI18n.t("admin:dashboard.alerts.pastDue")),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        testI18n.t("admin:dashboard.alerts.daysRemaining", { count: 3 }),
+      ),
+    ).toBeInTheDocument();
+
+    const profileLinks = screen.getAllByRole("link", {
+      name: testI18n.t("admin:dashboard.alerts.openBusinessProfile"),
+    });
+    expect(profileLinks[0]).toHaveAttribute(
+      "href",
+      "/admin/businesses/biz-past-due",
+    );
+
+    const firstProfileLink = profileLinks[0];
+    if (!firstProfileLink) {
+      throw new Error("Expected first profile link to exist");
+    }
+    await user.click(firstProfileLink);
+    expect(
+      await screen.findByTestId("business-profile-target"),
+    ).toBeInTheDocument();
+  });
+
+  it("AC-KAN-188-05: shows empty alerts message when no subscriptions match", async () => {
+    vi.mocked(fetchSubscriptionAlerts).mockResolvedValueOnce(EMPTY_ALERTS_PAGE);
+
+    renderDashboard();
+
+    expect(
+      await screen.findByText(testI18n.t("admin:dashboard.alerts.empty")),
+    ).toBeInTheDocument();
+  });
+
+  it("AC-KAN-188-06: displays total count and lets super admin expand and paginate through alerts", async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchSubscriptionAlerts)
+      .mockResolvedValueOnce({
+        currency: "USD",
+        expiringSoonCount: 0,
+        hasMore: true,
+        items: Array.from({ length: 5 }, (_unused, index) => ({
+          alertKind: SUBSCRIPTION_ALERT_KIND.PAST_DUE,
+          businessId: `biz-${index + 1}`,
+          businessName: `Negocio Alerta ${index + 1}`,
+          currentPeriodEndsAt: null,
+          daysRemaining: null,
+          monthlyRevenueAtRiskInCents: 1900,
+          planId: "plan-basic",
+          planName: "Plan Básico",
+          status: SUBSCRIPTION_STATUS.PAST_DUE,
+          timeZone: "UTC",
+        })),
+        nextOffset: 5,
+        pastDueCount: 7,
+        revenueAtRiskInCents: 13300,
+        totalCount: 7,
+      })
+      .mockResolvedValueOnce({
+        currency: "USD",
+        expiringSoonCount: 0,
+        hasMore: false,
+        items: Array.from({ length: 7 }, (_unused, index) => ({
+          alertKind: SUBSCRIPTION_ALERT_KIND.PAST_DUE,
+          businessId: `biz-${index + 1}`,
+          businessName: `Negocio Alerta ${index + 1}`,
+          currentPeriodEndsAt: null,
+          daysRemaining: null,
+          monthlyRevenueAtRiskInCents: 1900,
+          planId: "plan-basic",
+          planName: "Plan Básico",
+          status: SUBSCRIPTION_STATUS.PAST_DUE,
+          timeZone: "UTC",
+        })),
+        nextOffset: null,
+        pastDueCount: 7,
+        revenueAtRiskInCents: 13300,
+        totalCount: 7,
+      });
+
+    renderDashboard();
+
+    expect(await screen.findByText("Negocio Alerta 1")).toBeInTheDocument();
+    const viewAllButton = screen.getByRole("button", {
+      name: testI18n.t("admin:dashboard.alerts.viewAll", { total: 7 }),
+    });
+    await user.click(viewAllButton);
+
+    expect(await screen.findByText("Negocio Alerta 7")).toBeInTheDocument();
+  });
+
+  it("AC-KAN-188-07: shows network error with retry in alerts section while KPI tiles remain visible", async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchSubscriptionAlerts)
+      .mockRejectedValueOnce(new Error("Alerts network down"))
+      .mockResolvedValueOnce(EMPTY_ALERTS_PAGE);
+
+    renderDashboard();
+    const dashboardPage = createAdminDashboardScreenPage();
+
+    expect(
+      await dashboardPage.findKpiValue("active-businesses"),
+    ).toHaveTextContent("4");
+    const alertBox = await screen.findByRole("alert");
+    expect(alertBox).toHaveTextContent(testI18n.t("common:errors.network"));
+
+    await user.click(
+      screen.getByRole("button", {
+        name: testI18n.t("admin:dashboard.alerts.retry"),
+      }),
+    );
+
+    expect(
+      await screen.findByText(testI18n.t("admin:dashboard.alerts.empty")),
+    ).toBeInTheDocument();
   });
 });

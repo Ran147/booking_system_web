@@ -28,6 +28,7 @@ import { handleCreateCustomer } from "../functions/src/customers/handlers/handle
 import { handleDeleteCustomer } from "../functions/src/customers/handlers/handleDeleteCustomer.js";
 import { handleUpdateCustomer } from "../functions/src/customers/handlers/handleUpdateCustomer.js";
 import { handleGetPlatformMetrics } from "../functions/src/dashboard/handlers/handleGetPlatformMetrics.js";
+import { handleGetSubscriptionAlerts } from "../functions/src/dashboard/handlers/handleGetSubscriptionAlerts.js";
 import { CallableFailure } from "../functions/src/shared/CallableFailure.js";
 import {
   createGmailSendMail,
@@ -83,6 +84,7 @@ const FUNCTION_NAME = Object.freeze({
   FETCH_SCHEDULE_BLOCKS: "fetchScheduleBlocks",
   GET_AVAILABILITY: "getAvailability",
   GET_PLATFORM_METRICS: "getPlatformMetrics",
+  GET_SUBSCRIPTION_ALERTS: "getSubscriptionAlerts",
   PAY_PLAN_CHECKOUT: "payPlanCheckout",
   REGISTER_COLLABORATOR: "registerCollaborator",
   REPLY_TO_SUPPORT_TICKET: "replyToSupportTicket",
@@ -820,6 +822,7 @@ const checkCallerAccess = async (
 
   if (
     functionName === FUNCTION_NAME.GET_PLATFORM_METRICS ||
+    functionName === FUNCTION_NAME.GET_SUBSCRIPTION_ALERTS ||
     functionName === FUNCTION_NAME.REPLY_TO_SUPPORT_TICKET ||
     functionName === FUNCTION_NAME.RESOLVE_SUPPORT_TICKET
   ) {
@@ -1762,6 +1765,21 @@ export default async function handler(
     if (functionName === FUNCTION_NAME.GET_PLATFORM_METRICS) {
       await runSharedHandler(response, () =>
         handleGetPlatformMetrics({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          firestore,
+          now: new Date(),
+          payload,
+        }),
+      );
+      return;
+    }
+
+    // Expiring and past-due subscription alerts for super admin (KAN-188).
+    if (functionName === FUNCTION_NAME.GET_SUBSCRIPTION_ALERTS) {
+      await runSharedHandler(response, () =>
+        handleGetSubscriptionAlerts({
           caller: caller
             ? { role: caller.claims.role, uid: caller.userId }
             : null,

@@ -18,6 +18,7 @@ export const FUNCTION_NAME = Object.freeze({
   FETCH_SCHEDULE_BLOCKS: "fetchScheduleBlocks",
   GET_AVAILABILITY: "getAvailability",
   GET_PLATFORM_METRICS: "getPlatformMetrics",
+  GET_SUBSCRIPTION_ALERTS: "getSubscriptionAlerts",
   PAY_PLAN_CHECKOUT: "payPlanCheckout",
   REGISTER_COLLABORATOR: "registerCollaborator",
   REPLY_TO_SUPPORT_TICKET: "replyToSupportTicket",

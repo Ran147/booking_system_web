@@ -6,6 +6,7 @@ import { PlanAndBookingBreakdownGrid } from "./PlanAndBookingBreakdownGrid";
 import { PlatformKpiGrid } from "./PlatformKpiGrid";
 import { PlatformStorytellingBanner } from "./PlatformStorytellingBanner";
 import { RevenueBookingsTrendChart } from "./RevenueBookingsTrendChart";
+import { SubscriptionAlertsPanel } from "./SubscriptionAlertsPanel";
 import { TopBusinessesTable } from "./TopBusinessesTable";
 import { useAdminDashboardViewModel } from "../hooks/useAdminDashboardViewModel";
 import "../styles/dashboard.css";
@@ -35,6 +36,8 @@ export const AdminDashboardPage = (): ReactElement => {
         onRetry={viewModel.handleRefresh}
         viewState={viewModel.viewState}
       />
+
+      <SubscriptionAlertsPanel />
 
       {viewModel.viewState === VIEW_STATE.READY && viewModel.storytelling ? (
         <>

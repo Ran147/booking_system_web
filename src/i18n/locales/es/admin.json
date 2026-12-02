@@ -1,5 +1,34 @@
 {
   "dashboard": {
+    "alerts": {
+      "collapsePreview": "Ver resumen",
+      "daysRemaining": "Faltan {{count}} días",
+      "daysRemaining_one": "Falta 1 día",
+      "empty": "No hay negocios con suscripciones vencidas ni próximas a vencer en los próximos 7 días.",
+      "endsOn": "Vence el {{date}}",
+      "expiresToday": "Vence hoy",
+      "expiringSoon": "Por vencer",
+      "filters": {
+        "all": "Todas ({{count}})",
+        "expiringSoon": "Por vencer ({{count}})",
+        "pastDue": "Pago vencido ({{count}})"
+      },
+      "filtersAriaLabel": "Filtro de alertas de suscripción por urgencia",
+      "loadingLabel": "Cargando alertas de suscripciones en riesgo",
+      "nextPage": "Siguiente",
+      "openBusinessProfile": "Ver negocio",
+      "pageIndicator": "Página {{current}} de {{total}}",
+      "pastDue": "Pago vencido",
+      "pastDueHint": "Suscripción en mora: requiere seguimiento proactivo con el negocio.",
+      "previousPage": "Anterior",
+      "retry": "Reintentar",
+      "revenueAtRisk": "{{amount}} / mes en riesgo",
+      "showingSummary": "Mostrando {{shown}} de {{total}} alertas",
+      "subtitle": "Negocios en mora y suscripciones canceladas que finalizan en los próximos 7 días.",
+      "title": "Alertas de suscripciones en riesgo",
+      "totalCountBadge": "{{count}} en seguimiento",
+      "viewAll": "Ver todas ({{total}})"
+    },
     "charts": {
       "bookingFunnel": {
         "empty": "Aún no existen reservas registradas para graficar el embudo.",
