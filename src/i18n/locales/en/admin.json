@@ -1,5 +1,4 @@
 {
-<<<<<<< HEAD
   "dashboard": {
     "charts": {
       "bookingFunnel": {
@@ -137,7 +136,8 @@
       "subtitle": "Businesses ranked by cumulative simulated revenue and booking volume.",
       "title": "Top performing businesses",
       "viewProfile": "View business"
-=======
+    }
+  },
   "auditLog": {
     "actionType": {
       "business_approved": "Business approved",
@@ -181,7 +181,6 @@
       "dateTime": "Date & time",
       "target": "Affected item",
       "viewDetail": "View detail"
->>>>>>> origin/develop
     }
   },
   "layout": {
