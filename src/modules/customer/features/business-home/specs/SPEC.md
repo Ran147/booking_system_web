@@ -5,7 +5,8 @@
 | Portal | customer |
 | Feature folder | `src/modules/customer/features/business-home/` |
 | Stories | KAN-112, KAN-113, KAN-114, KAN-115, KAN-116 |
-| Status | Draft |
+| Status | Draft (epic; sibling stories remain unapproved) |
+| KAN-112 delivery | D1/D2/D3 APPROVED by the delivery owner on 2026-12-01; ready for PR review after quality gates; formal team approval pending in the PR |
 | Depends on | Q4 decided 2026-09-28 (business pages under `/:businessSlug`, `Business.slug`); Q6 decided 2026-09-28 (a customer account is mandatory to book); Q2 and Q7 decided 2026-09-28 (the `slug` is set at subscriber sign-up, KAN-25; a `pending` or `rejected` business has no public page); PROP-4 business profile (where the subscriber edits `logoUrl` and `description`); customer sign-up spec (KAN-122) and customer sign-in (KAN-128, `src/modules/auth`) for the visitor path of KAN-116; KAN-30 service management (catalog data, discounts KAN-60); KAN-64 business hours; `service-selection` spec (KAN-134); customer layout spec (KAN-96, KAN-117) |
 
 ## Intent
@@ -43,16 +44,16 @@ A person who opens a business's page in the customer portal learns what the busi
 ## Acceptance criteria
 
 ### KAN-112 — See the business's general information
-- [ ] **AC-KAN-112-01** · happy · Given a visitor or customer on a business's pages, when the business home page loads, then it shows the business `name`, logo, `description` and its business hours, with times in the business `timeZone`. [KAN-112]
-- [ ] **AC-KAN-112-02** · error · Given the business does not exist, when the customer opens its home page, then `common:errors.notFound` is shown and no catalog is shown. [KAN-112]
+- [ ] **AC-KAN-112-01** · happy · Given a visitor or customer on a business's pages, when the business home page loads, then its Navbar shows the business `name` and available logo once, the information section shows its available `description`, and valid business hours are shown in the configured business `timeZone`; missing or invalid hours or time zone show `customer:businessHome.hours.unavailable` while available business identity stays visible. See D2/D3 (approved 2026-12-01). [KAN-112]
+- [ ] **AC-KAN-112-02** · error · Given the business does not exist, when the customer opens its home page, then `customer:layout.businessNotFound` is shown and no catalog is shown. [KAN-112]
 - [ ] **AC-KAN-112-03** · error · Given the business data cannot be loaded because of the network, when the page loads, then `common:errors.network` is shown with a retry action. [KAN-112]
-- [ ] **AC-KAN-112-04** · edge · Given a customer whose device is in a different time zone from the business, when business hours are shown, then they are shown in the business `timeZone` and that time zone is indicated. [KAN-112]
+- [ ] **AC-KAN-112-04** · edge · Given a customer whose device is in a different time zone from the business, when business hours are shown, then valid configured hours are shown in the business `timeZone` and that time zone is indicated; missing or invalid hours or zone show `customer:businessHome.hours.unavailable` instead, without guessing a zone (D3 approved 2026-12-01). [KAN-112]
 - [ ] **AC-KAN-112-05** · edge · Given a business with no `description` or no logo, when the page loads, then the missing parts are hidden without empty placeholders. [KAN-112]
-- [ ] **AC-KAN-112-06** · edge · Given a business whose status is `inactive` or `suspended`, when the customer opens its home page, then `customer:businessHome.business.unavailable` is shown and no booking can be started. See AS-2. [KAN-112, KAN-49]
+- [ ] **AC-KAN-112-06** · edge · Given a business whose status is `inactive` or `suspended`, when the customer opens its home page, then `customer:layout.business.unavailable` is shown and no booking can be started. The shared Layout owns this single notice (D1/D2 approved 2026-12-01). See AS-2. [KAN-112, KAN-49]
 - [ ] **AC-KAN-112-07** · happy · Given a business whose `slug` is `<businessSlug>`, when a visitor or customer opens `/<businessSlug>`, then the home page of that business loads, and every page of the customer portal for that business stays under `/<businessSlug>/...`. [KAN-112]
 - [ ] **AC-KAN-112-08** · edge · Given a URL whose slug differs from an existing business's `slug` only in letter case, when it is opened, then the person is redirected to the lowercase URL of that business. See AS-10. [KAN-112]
 - [ ] **AC-KAN-112-09** · edge · Given a top-level segment that is a reserved slug (`RESERVED_BUSINESS_SLUG`, for example the business or admin portal), when it is opened, then the matching static page opens and never a business home page. [KAN-112]
-- [ ] **AC-KAN-112-10** · edge · Given a business whose status is `pending` (awaiting approval) or `rejected`, when anyone opens `/<businessSlug>`, then `common:errors.notFound` is shown, exactly as for a slug that does not exist; no name, catalog or booking action is shown. See AS-13. [KAN-112, KAN-176, PROP-1]
+- [ ] **AC-KAN-112-10** · edge · Given a business whose status is `pending` (awaiting approval) or `rejected`, when anyone opens `/<businessSlug>`, then `customer:layout.businessNotFound` is shown, exactly as for a slug that does not exist; no name, catalog or booking action is shown. See AS-13. [KAN-112, KAN-176, PROP-1]
 
 ### KAN-113 — Browse the catalog of available services
 - [ ] **AC-KAN-113-01** · happy · Given a business with `active` services, when the customer is on its home page, then the catalog lists only its `active` services, each with name, price (from `priceInCents` in the business currency) and `durationMinutes`. [KAN-113]
@@ -160,4 +161,16 @@ information styles remain unchanged; no catalog or booking behaviour is added.
 
 ## KAN-112 preparation checkpoint (2026-12-01)
 
-The November sections above are historical. Current base is 6f6fbef0; KAN-107/KAN-199/KAN-64 are integrated. Status remains Draft: D1 inherited message keys, D2 identity/notice ownership and D3 incomplete schedule behavior await scoped human confirmation in `docs/specs/2026-12-01-KAN-112-preparacion-final.md`. No acceptance criterion or sibling-story approval is changed. PR #129 (KAN-113) is not part of this implementation; its future composition is documented separately.
+The November sections above are historical. Current base is 6f6fbef0; KAN-107/KAN-199/KAN-64 are integrated. At that historical checkpoint D1 inherited message keys, D2 identity/notice ownership and D3 incomplete schedule behavior awaited scoped human confirmation in `docs/specs/2026-12-01-KAN-112-preparacion-final.md`. No acceptance criterion or sibling-story approval is changed. PR #129 (KAN-113) is not part of this implementation; its future composition is documented separately.
+
+## KAN-112 human ratification (2026-12-01)
+
+The user responsible for delivery explicitly APPROVED only D1, D2 and D3 on 2026-12-01 in the publication instruction. This record does not approve sibling stories or mark the whole epic Ready. Under backlog-to-spec, formal Ready requires team approval in the PR. No further KAN-112 functional decision was identified beyond these three.
+
+| Decision | Status | Date / approver | Rationale / affected criteria | Implementation and tests |
+| --- | --- | --- | --- | --- |
+| D1 | APPROVED | 2026-12-01 / user responsible for delivery | Preserve shared Layout messages instead of duplicating UI; AC-KAN-112-02/03/06/10. Not-found: customer:layout.businessNotFound; unavailable: customer:layout.business.unavailable; network remains common:errors.network. | CustomerLayout, useCustomerLayoutViewModel; BusinessHomePage.test.tsx and Layout tests |
+| D2 | APPROVED | 2026-12-01 / user responsible for delivery | Navbar owns name/logo; Layout owns one unavailable notice; keep reviewed desktop/mobile design. AC-KAN-112-01/05/06. | BusinessInformationSection, CustomerOutletContext; BusinessHomePage.test.tsx and Chromium 1440/390 |
+| D3 | APPROVED | 2026-12-01 / user responsible for delivery | Keep available identity; show schedule unavailable without guessing hours or zone if configuration is missing or invalid. AC-KAN-112-01/04. Existing conservative validation remains unchanged. | PublicBusinessHoursDocument.schema, useBusinessHomeViewModel, BusinessHoursSection; schema, hours and formatting tests |
+
+Technical record: docs/specs/2026-12-01-KAN-112-preparacion-final.md. Publication review and exact evidence provenance: docs/reviews/2026-12-01-KAN-112-publicacion.md. KAN-113 / PR #129 is independent and is not merged or copied here.
