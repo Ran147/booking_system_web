@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "dashboard": {
     "alerts": {
       "collapsePreview": "Show summary",
@@ -165,6 +166,51 @@
       "subtitle": "Businesses ranked by cumulative simulated revenue and booking volume.",
       "title": "Top performing businesses",
       "viewProfile": "View business"
+=======
+  "auditLog": {
+    "actionType": {
+      "business_approved": "Business approved",
+      "business_reactivated": "Business reactivated",
+      "business_rejected": "Business rejected",
+      "business_suspended": "Business suspended",
+      "plan_activated": "Plan activated",
+      "plan_created": "Plan created",
+      "plan_deactivated": "Plan deactivated",
+      "plan_price_changed": "Plan price changed",
+      "plan_updated": "Plan updated",
+      "platform_settings_updated": "Platform settings updated"
+    },
+    "detail": {
+      "action": "Action performed",
+      "actor": "Super administrator",
+      "after": "Values after",
+      "before": "Values before",
+      "close": "Close",
+      "dateTime": "Date & time",
+      "noChanges": "No changes recorded",
+      "reason": "Reason",
+      "target": "Affected item",
+      "targetId": "Identifier",
+      "targetType": "Item type",
+      "title": "Audit Event Details"
+    },
+    "list": {
+      "description": "Immutable log of critical actions performed by super administrators.",
+      "empty": "No audit events recorded.",
+      "emptyDescription": "When critical actions are performed on businesses, plans, or settings, they will appear here.",
+      "retryAction": "Retry",
+      "title": "Audit Log",
+      "unknownAction": "Unknown action ({{action}})"
+    },
+    "table": {
+      "action": "Action",
+      "actions": "Detail",
+      "actor": "Administrator",
+      "caption": "Chronological history of administrative audit events",
+      "dateTime": "Date & time",
+      "target": "Affected item",
+      "viewDetail": "View detail"
+>>>>>>> origin/develop
     }
   },
   "layout": {
@@ -173,5 +219,51 @@
   "placeholder": {
     "description": "This is where businesses, plans and support tickets will be managed.",
     "title": "Administration dashboard"
+  },
+  "supportTickets": {
+    "detail": {
+      "business": "Business",
+      "close": "Close",
+      "createdAt": "Creation date",
+      "noReplies": "No replies recorded yet.",
+      "originalMessage": "Original inquiry",
+      "ownerEmail": "Owner email",
+      "ownerUnavailable": "Email not available",
+      "repliesTitle": "Reply history",
+      "resolvedAt": "Resolution date",
+      "status": "Status",
+      "title": "Support Ticket Details",
+      "updatedAt": "Last update"
+    },
+    "filters": {
+      "allStatuses": "All statuses",
+      "clear": "Clear filter",
+      "statusLabel": "Filter by status"
+    },
+    "list": {
+      "description": "Complete list of inquiries and issues submitted by business owners.",
+      "empty": "No support tickets found.",
+      "retryAction": "Retry",
+      "title": "Support Tickets"
+    },
+    "reply": {
+      "emailFailed": "The reply was saved but the email notification could not be delivered."
+    },
+    "status": {
+      "in_progress": "In progress",
+      "open": "Open",
+      "resolved": "Resolved"
+    },
+    "table": {
+      "actions": "Actions",
+      "business": "Business",
+      "caption": "List of support tickets",
+      "createdAt": "Created at",
+      "status": "Status",
+      "subject": "Subject",
+      "unnamedBusiness": "Unnamed business",
+      "updatedAt": "Updated at",
+      "viewDetail": "View details"
+    }
   }
 }
