@@ -8,7 +8,32 @@ import {
   Timestamp,
   type Firestore,
 } from "firebase-admin/firestore";
-import type { Nullable } from "../src/types/Nullable";
+import { handleCompleteCustomerSignUp } from "../functions/src/auth/handlers/handleCompleteCustomerSignUp.js";
+import { createVerificationEmailSender } from "../functions/src/auth/sendVerificationEmail.js";
+import { verifyRecaptchaToken } from "../functions/src/auth/verifyRecaptchaToken.js";
+import { handlePayPlanCheckout } from "../functions/src/billing/handlers/handlePayPlanCheckout.js";
+import { handleCreateBooking } from "../functions/src/bookings/handlers/handleCreateBooking.js";
+import { handleGetAvailability } from "../functions/src/bookings/handlers/handleGetAvailability.js";
+import { handleAcceptCollaboratorInvitation } from "../functions/src/collaborators/handlers/handleAcceptCollaboratorInvitation.js";
+import { handleRegisterCollaborator } from "../functions/src/collaborators/handlers/handleRegisterCollaborator.js";
+import { handleResendCollaboratorEmail } from "../functions/src/collaborators/handlers/handleResendCollaboratorEmail.js";
+import { handleUpdateCollaborator } from "../functions/src/collaborators/handlers/handleUpdateCollaborator.js";
+import { handleUpdateCollaboratorPermissions } from "../functions/src/collaborators/handlers/handleUpdateCollaboratorPermissions.js";
+import { handleUpdateCollaboratorStatus } from "../functions/src/collaborators/handlers/handleUpdateCollaboratorStatus.js";
+import { handleValidateCollaboratorInvitation } from "../functions/src/collaborators/handlers/handleValidateCollaboratorInvitation.js";
+import type { SendCollaboratorInvitationEmail } from "../functions/src/collaborators/models/CollaboratorHandlers.model.js";
+import { createCollaboratorInvitationSender } from "../functions/src/collaborators/utils/collaboratorInvitationEmail.js";
+import { handleChangeCustomerStatus } from "../functions/src/customers/handlers/handleChangeCustomerStatus.js";
+import { handleCreateCustomer } from "../functions/src/customers/handlers/handleCreateCustomer.js";
+import { handleDeleteCustomer } from "../functions/src/customers/handlers/handleDeleteCustomer.js";
+import { handleUpdateCustomer } from "../functions/src/customers/handlers/handleUpdateCustomer.js";
+import { CallableFailure } from "../functions/src/shared/CallableFailure.js";
+import {
+  createGmailSendMail,
+  readGmailCredentials,
+} from "../functions/src/shared/mail/gmailSendMail.js";
+import { resolveAppBaseUrl } from "../functions/src/shared/resolveAppBaseUrl.js";
+import type { Nullable, NullableUndefined } from "../src/types/Nullable";
 
 const HTTP_METHOD = Object.freeze({
   DELETE: "DELETE",
@@ -29,30 +54,45 @@ const HTTP_STATUS = Object.freeze({
   NOT_FOUND: 404,
   OK: 200,
   PRECONDITION_FAILED: 412,
+  SERVICE_UNAVAILABLE: 503,
+  TOO_MANY_REQUESTS: 429,
   UNAUTHORIZED: 401,
 } as const);
 
 const FUNCTION_NAME = Object.freeze({
+  ACCEPT_COLLABORATOR_INVITATION: "acceptCollaboratorInvitation",
   CANCEL_BOOKING: "cancelBooking",
+  CHANGE_CUSTOMER_STATUS: "changeCustomerStatus",
   CHECK_BUSINESS_SLUG: "checkBusinessSlug",
+  COMPLETE_CUSTOMER_SIGN_UP: "completeCustomerSignUp",
   COMPLETE_SUBSCRIBER_SIGN_UP: "completeSubscriberSignUp",
   CREATE_BOOKING: "createBooking",
+  CREATE_CUSTOMER: "createCustomer",
   CREATE_SCHEDULE_BLOCK: "createScheduleBlock",
   CREATE_SERVICE: "createService",
+  DELETE_CUSTOMER: "deleteCustomer",
   DELETE_SCHEDULE_BLOCK: "deleteScheduleBlock",
   DELETE_SERVICE: "deleteService",
   EXPORT_COLLECTION: "exportCollection",
   FETCH_BOOKING_HISTORY: "fetchBookingHistory",
   FETCH_SCHEDULE_BLOCKS: "fetchScheduleBlocks",
+  GET_AVAILABILITY: "getAvailability",
   PAY_PLAN_CHECKOUT: "payPlanCheckout",
+  REGISTER_COLLABORATOR: "registerCollaborator",
   REQUEST_PASSWORD_RESET: "requestPasswordReset",
   RESCHEDULE_BOOKING: "rescheduleBooking",
+  RESEND_COLLABORATOR_EMAIL: "resendCollaboratorEmail",
   SEND_CONTACT_MESSAGE: "sendContactMessage",
   UPDATE_BOOKING_STATUS: "updateBookingStatus",
   UPDATE_BUSINESS_HOURS: "updateBusinessHours",
+  UPDATE_COLLABORATOR: "updateCollaborator",
+  UPDATE_COLLABORATOR_PERMISSIONS: "updateCollaboratorPermissions",
+  UPDATE_COLLABORATOR_STATUS: "updateCollaboratorStatus",
   UPDATE_CONFIRMATION_MODE: "updateConfirmationMode",
+  UPDATE_CUSTOMER: "updateCustomer",
   UPDATE_SERVICE: "updateService",
   UPDATE_SERVICE_COLLABORATORS: "updateServiceCollaborators",
+  VALIDATE_COLLABORATOR_INVITATION: "validateCollaboratorInvitation",
   VALIDATE_SIGN_UP_LINK: "validateSignUpLink",
   VERIFY_RECAPTCHA: "verifyRecaptcha",
 } as const);
@@ -96,16 +136,41 @@ const SERVICE_STATUS = Object.freeze({
   INACTIVE: "inactive",
 } as const);
 
-const CHECKOUT_SIMULATION = Object.freeze({
-  DECLINED_CARD_NUMBER: "4000000000000002",
-  DECLINED_CARD_SUFFIX: "0002",
-  PROCESSING_DELAY_MS: 600,
+// The reCAPTCHA secret key of the Vercel project (KAN-22 spec §3.3). Without
+// it the payment answers unavailable and charges nothing.
+const RECAPTCHA_SECRET = Object.freeze({
+  ENV_VAR: "RECAPTCHA_SECRET_KEY",
+  MISSING_MESSAGE: "RECAPTCHA_SECRET_KEY is not configured",
 } as const);
 
 // Error codes the Admin SDK reports: Auth as text, Firestore as a gRPC status.
 const FIREBASE_ADMIN_ERROR_CODE = Object.freeze({
   EMAIL_ALREADY_EXISTS: "auth/email-already-exists",
   FIRESTORE_ALREADY_EXISTS: 6,
+  USER_NOT_FOUND: "auth/user-not-found",
+} as const);
+
+// requestPasswordReset (US-36, D-1b and D-11). Same behavior as the callable
+// in functions/src/auth/requestPasswordReset.ts: Firebase Auth emails its own
+// reset template, in the language of the account, at no cost on Spark.
+const PASSWORD_RESET = Object.freeze({
+  DEFAULT_LANGUAGE: "es",
+  LOCALE_HEADER: "X-Firebase-Locale",
+  MISSING_WEB_API_KEY:
+    "FIREBASE_WEB_API_KEY is not set: the reset email cannot be requested",
+  // The answer takes at least this long whether or not the account exists, so
+  // the response time does not reveal it (AC-KAN-36-02).
+  MINIMUM_RESPONSE_MS: 1500,
+  REQUEST_TYPE: "PASSWORD_RESET",
+  SEND_OOB_CODE_URL:
+    "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode",
+  SUPPORTED_LANGUAGES: Object.freeze(["en", "es"]),
+  // The public web API key of the Firebase project. Vercel already has it as
+  // VITE_FIREBASE_API_KEY for the build; FIREBASE_WEB_API_KEY wins if set.
+  WEB_API_KEY_ENV_VARS: Object.freeze([
+    "FIREBASE_WEB_API_KEY",
+    "VITE_FIREBASE_API_KEY",
+  ]),
 } as const);
 
 // Mirror of SIGN_UP_ERROR_REASON in
@@ -150,11 +215,14 @@ const CALLER_ACCESS = Object.freeze({
 type CallerAccess = (typeof CALLER_ACCESS)[keyof typeof CALLER_ACCESS];
 
 const PUBLIC_FUNCTION_NAMES: readonly string[] = Object.freeze([
+  FUNCTION_NAME.ACCEPT_COLLABORATOR_INVITATION,
   FUNCTION_NAME.CHECK_BUSINESS_SLUG,
+  FUNCTION_NAME.COMPLETE_CUSTOMER_SIGN_UP,
   FUNCTION_NAME.COMPLETE_SUBSCRIBER_SIGN_UP,
   FUNCTION_NAME.PAY_PLAN_CHECKOUT,
   FUNCTION_NAME.REQUEST_PASSWORD_RESET,
   FUNCTION_NAME.SEND_CONTACT_MESSAGE,
+  FUNCTION_NAME.VALIDATE_COLLABORATOR_INVITATION,
   FUNCTION_NAME.VALIDATE_SIGN_UP_LINK,
   FUNCTION_NAME.VERIFY_RECAPTCHA,
 ]);
@@ -536,6 +604,62 @@ const readCaller = async (
   }
 };
 
+const isCustomerCaller = (caller: Nullable<Caller>): caller is Caller =>
+  caller?.claims.role === USER_ROLE.CUSTOMER ||
+  caller?.claims.role === USER_ROLE.CLIENT;
+
+// HTTP status of each code a shared handler of functions/src reports (Q8).
+const CALLABLE_FAILURE_HTTP_STATUS: Readonly<Record<string, number>> =
+  Object.freeze({
+    aborted: HTTP_STATUS.CONFLICT,
+    "already-exists": HTTP_STATUS.CONFLICT,
+    "failed-precondition": HTTP_STATUS.PRECONDITION_FAILED,
+    "invalid-argument": HTTP_STATUS.BAD_REQUEST,
+    "not-found": HTTP_STATUS.NOT_FOUND,
+    "permission-denied": HTTP_STATUS.FORBIDDEN,
+    "resource-exhausted": HTTP_STATUS.TOO_MANY_REQUESTS,
+    unauthenticated: HTTP_STATUS.UNAUTHORIZED,
+    unavailable: HTTP_STATUS.SERVICE_UNAVAILABLE,
+  });
+
+// The reCAPTCHA check of a shared handler in Vercel (Q8): the same Google
+// verification as the callables, with the key of the Vercel project. A missing
+// key fails closed, so a protected action never runs unchecked.
+const assertRecaptchaInVercel = async (
+  recaptchaToken: string,
+): Promise<void> => {
+  const secretKey = process.env[RECAPTCHA_SECRET.ENV_VAR]?.trim();
+  if (!secretKey) {
+    throw new CallableFailure("unavailable", RECAPTCHA_SECRET.MISSING_MESSAGE);
+  }
+  await verifyRecaptchaToken(recaptchaToken, secretKey);
+};
+
+// Runs a shared handler of functions/src (Q8) and answers like a callable:
+// the result on success, `{ code, message, details }` on a CallableFailure,
+// which callFunction turns back into the same FunctionsError.
+const runSharedHandler = async (
+  response: ServerResponse,
+  runHandler: () => Promise<unknown>,
+): Promise<void> => {
+  try {
+    sendJsonResponse(response, HTTP_STATUS.OK, await runHandler());
+  } catch (error) {
+    if (!(error instanceof CallableFailure)) throw error;
+    sendJsonResponse(
+      response,
+      CALLABLE_FAILURE_HTTP_STATUS[error.code] ??
+        HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      {
+        code: error.code,
+        details: error.details,
+        error: error.code,
+        message: error.message,
+      },
+    );
+  }
+};
+
 const readClaimBusinessId = (caller: Caller): unknown =>
   caller.claims.businessId ?? caller.claims.business_id;
 
@@ -566,11 +690,16 @@ const ownsBusiness = async (
   );
 };
 
-const getActiveCollaborator = async (
+interface ActiveCollaboratorRecord {
+  readonly record: Record<string, unknown>;
+  readonly id: string;
+}
+
+const getActiveCollaboratorRecord = async (
   firestore: Firestore,
   caller: Caller,
   businessId: string,
-): Promise<Nullable<Record<string, unknown>>> => {
+): Promise<Nullable<ActiveCollaboratorRecord>> => {
   if (!businessId || caller.claims.role !== USER_ROLE.COLLABORATOR) {
     return null;
   }
@@ -590,7 +719,10 @@ const getActiveCollaborator = async (
       docSnapshot.exists &&
       docSnapshot.data()?.status === COLLABORATOR_STATUS.ACTIVE
     ) {
-      return docSnapshot.data() ?? null;
+      return {
+        record: docSnapshot.data() ?? {},
+        id: docSnapshot.id,
+      };
     }
   }
   const collaboratorsSnapshot = await firestore
@@ -601,9 +733,44 @@ const getActiveCollaborator = async (
     .where("status", "==", COLLABORATOR_STATUS.ACTIVE)
     .get();
   if (!collaboratorsSnapshot.empty && collaboratorsSnapshot.docs[0]) {
-    return collaboratorsSnapshot.docs[0].data();
+    return {
+      record: collaboratorsSnapshot.docs[0].data(),
+      id: collaboratorsSnapshot.docs[0].id,
+    };
   }
   return null;
+};
+
+const getActiveCollaborator = async (
+  firestore: Firestore,
+  caller: Caller,
+  businessId: string,
+): Promise<Nullable<Record<string, unknown>>> => {
+  const activeRecord = await getActiveCollaboratorRecord(
+    firestore,
+    caller,
+    businessId,
+  );
+  return activeRecord?.record ?? null;
+};
+
+const hasPermissionInRecord = (
+  collaboratorData: Record<string, unknown>,
+  permission: string,
+): boolean => {
+  if (Array.isArray(collaboratorData.permissions)) {
+    return (collaboratorData.permissions as string[]).includes(permission);
+  }
+  if (
+    typeof collaboratorData.permissions === "object" &&
+    collaboratorData.permissions !== null
+  ) {
+    return (
+      (collaboratorData.permissions as Record<string, unknown>)[permission] ===
+      true
+    );
+  }
+  return false;
 };
 
 const hasCollaboratorPermission = async (
@@ -623,10 +790,7 @@ const hasCollaboratorPermission = async (
   if (!collaborator) {
     return false;
   }
-  const permissions = Array.isArray(collaborator.permissions)
-    ? (collaborator.permissions as string[])
-    : [];
-  return permissions.includes(permission);
+  return hasPermissionInRecord(collaborator, permission);
 };
 
 const checkCallerAccess = async (
@@ -650,7 +814,12 @@ const checkCallerAccess = async (
   if (
     functionName === FUNCTION_NAME.UPDATE_BUSINESS_HOURS ||
     functionName === FUNCTION_NAME.UPDATE_CONFIRMATION_MODE ||
-    functionName === FUNCTION_NAME.DELETE_SERVICE
+    functionName === FUNCTION_NAME.DELETE_SERVICE ||
+    functionName === FUNCTION_NAME.REGISTER_COLLABORATOR ||
+    functionName === FUNCTION_NAME.UPDATE_COLLABORATOR ||
+    functionName === FUNCTION_NAME.UPDATE_COLLABORATOR_STATUS ||
+    functionName === FUNCTION_NAME.UPDATE_COLLABORATOR_PERMISSIONS ||
+    functionName === FUNCTION_NAME.RESEND_COLLABORATOR_EMAIL
   ) {
     const isOwner = await ownsBusiness(firestore, caller, businessId);
     return isOwner ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
@@ -683,7 +852,10 @@ const checkCallerAccess = async (
     return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
   }
 
-  if (functionName === FUNCTION_NAME.FETCH_SCHEDULE_BLOCKS) {
+  if (
+    functionName === FUNCTION_NAME.FETCH_SCHEDULE_BLOCKS ||
+    functionName === FUNCTION_NAME.FETCH_BOOKING_HISTORY
+  ) {
     const isOwner = await ownsBusiness(firestore, caller, businessId);
     if (isOwner) {
       return CALLER_ACCESS.ALLOWED;
@@ -698,10 +870,7 @@ const checkCallerAccess = async (
       : CALLER_ACCESS.PERMISSION_DENIED;
   }
 
-  if (
-    functionName === FUNCTION_NAME.UPDATE_BOOKING_STATUS ||
-    functionName === FUNCTION_NAME.FETCH_BOOKING_HISTORY
-  ) {
+  if (functionName === FUNCTION_NAME.UPDATE_BOOKING_STATUS) {
     const isAllowed = await hasCollaboratorPermission(
       firestore,
       caller,
@@ -711,14 +880,56 @@ const checkCallerAccess = async (
     return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
   }
 
-  if (functionName === FUNCTION_NAME.CREATE_BOOKING) {
-    const role = caller.claims.role;
-    if (
-      (role === USER_ROLE.CUSTOMER || role === USER_ROLE.CLIENT) &&
-      payload.customerId === caller.userId
-    ) {
+  // A customer always books for themselves: the shared handler takes the uid
+  // from the token and ignores any customerId in the payload (KAN-139, D-4).
+  if (
+    functionName === FUNCTION_NAME.GET_AVAILABILITY ||
+    functionName === FUNCTION_NAME.CREATE_BOOKING
+  ) {
+    if (isCustomerCaller(caller)) {
       return CALLER_ACCESS.ALLOWED;
     }
+  }
+  if (functionName === FUNCTION_NAME.GET_AVAILABILITY) {
+    return CALLER_ACCESS.PERMISSION_DENIED;
+  }
+
+  if (
+    functionName === FUNCTION_NAME.CREATE_CUSTOMER ||
+    functionName === FUNCTION_NAME.CHANGE_CUSTOMER_STATUS
+  ) {
+    const isAllowed = await hasCollaboratorPermission(
+      firestore,
+      caller,
+      businessId,
+      COLLABORATOR_PERMISSION.MANAGE_CUSTOMERS,
+    );
+    return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
+  }
+
+  // Deleting a customer needs the same permission as creating one (KAN-95).
+  if (functionName === FUNCTION_NAME.DELETE_CUSTOMER) {
+    const isAllowed = await hasCollaboratorPermission(
+      firestore,
+      caller,
+      businessId,
+      COLLABORATOR_PERMISSION.MANAGE_CUSTOMERS,
+    );
+    return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
+  }
+
+  // Editing a customer needs the same permission as creating one (KAN-91).
+  if (functionName === FUNCTION_NAME.UPDATE_CUSTOMER) {
+    const isAllowed = await hasCollaboratorPermission(
+      firestore,
+      caller,
+      businessId,
+      COLLABORATOR_PERMISSION.MANAGE_CUSTOMERS,
+    );
+    return isAllowed ? CALLER_ACCESS.ALLOWED : CALLER_ACCESS.PERMISSION_DENIED;
+  }
+
+  if (functionName === FUNCTION_NAME.CREATE_BOOKING) {
     const isStaff = await hasCollaboratorPermission(
       firestore,
       caller,
@@ -764,6 +975,173 @@ const checkCallerAccess = async (
 
   return CALLER_ACCESS.PERMISSION_DENIED;
 };
+
+const readWebApiKey = (): Nullable<string> => {
+  for (const environmentVariable of PASSWORD_RESET.WEB_API_KEY_ENV_VARS) {
+    const configuredKey = process.env[environmentVariable]?.trim();
+    if (configuredKey) return configuredKey;
+  }
+  return null;
+};
+
+const readAccountLanguage = async (
+  firestore: Firestore,
+  userId: string,
+): Promise<string> => {
+  const userSnapshot = await firestore.collection("users").doc(userId).get();
+  const savedLanguage: unknown = userSnapshot.data()?.language;
+
+  const supportedLanguages: readonly string[] =
+    PASSWORD_RESET.SUPPORTED_LANGUAGES;
+
+  return typeof savedLanguage === "string" &&
+    supportedLanguages.includes(savedLanguage)
+    ? savedLanguage
+    : PASSWORD_RESET.DEFAULT_LANGUAGE;
+};
+
+// Asks Firebase Auth to email the reset link. Any failure (unknown account,
+// too many requests, Google down) is swallowed: the caller answers the same
+// either way, so nobody can tell whether the account exists (AC-KAN-36-02).
+const sendResetEmailIfAccountExists = async (
+  auth: Auth,
+  firestore: Firestore,
+  email: string,
+  webApiKey: string,
+): Promise<void> => {
+  try {
+    const { uid } = await auth.getUserByEmail(email);
+    const language = await readAccountLanguage(firestore, uid);
+    const query = new URLSearchParams({ key: webApiKey }).toString();
+
+    await fetch(`${PASSWORD_RESET.SEND_OOB_CODE_URL}?${query}`, {
+      body: JSON.stringify({ email, requestType: PASSWORD_RESET.REQUEST_TYPE }),
+      headers: {
+        "Content-Type": "application/json",
+        [PASSWORD_RESET.LOCALE_HEADER]: language,
+      },
+      method: HTTP_METHOD.POST,
+    });
+  } catch (error) {
+    if (hasErrorCode(error, FIREBASE_ADMIN_ERROR_CODE.USER_NOT_FOUND)) return;
+    // Infrastructure failures must not tell the visitor anything either.
+  }
+};
+
+// The invitation email of the collaborators (KAN-77 spec D-2, Q11): Gmail
+// from the GMAIL_* variables, with links on this app's origin. Undefined when
+// either is missing, so the handler answers emailSent: false and the portal
+// shows the link instead.
+const createInvitationEmailSender = (
+  request: IncomingMessage,
+): NullableUndefined<SendCollaboratorInvitationEmail> => {
+  const credentials = readGmailCredentials(process.env);
+  const originHeader = request.headers?.origin;
+  const baseUrl = resolveAppBaseUrl(
+    typeof originHeader === "string" ? originHeader : null,
+    process.env,
+  );
+  return credentials && baseUrl
+    ? createCollaboratorInvitationSender({
+        baseUrl,
+        sendMail: createGmailSendMail(credentials),
+      })
+    : undefined;
+};
+
+const verifyRecaptchaTokenOnServer = async (
+  recaptchaToken: string,
+): Promise<void> => {
+  const secretKey = process.env.RECAPTCHA_SECRET_KEY?.trim();
+  if (!secretKey || process.env.VITEST) {
+    return;
+  }
+
+  if (!recaptchaToken) {
+    throw new CallableFailure(
+      "permission-denied",
+      "The reCAPTCHA token was rejected",
+    );
+  }
+
+  let verificationResponse: Response;
+  try {
+    verificationResponse = await fetch(
+      "https://www.google.com/recaptcha/api/siteverify",
+      {
+        body: new URLSearchParams({
+          response: recaptchaToken,
+          secret: secretKey,
+        }),
+        method: HTTP_METHOD.POST,
+      },
+    );
+  } catch {
+    throw new CallableFailure(
+      "unavailable",
+      "The reCAPTCHA verification service could not be reached",
+    );
+  }
+
+  if (!verificationResponse.ok) {
+    throw new CallableFailure(
+      "unavailable",
+      "The reCAPTCHA verification service could not be reached",
+    );
+  }
+
+  const verificationJson = (await verificationResponse.json()) as {
+    success?: boolean;
+  };
+  if (verificationJson.success !== true) {
+    throw new CallableFailure(
+      "permission-denied",
+      "The reCAPTCHA token was rejected",
+    );
+  }
+};
+
+const sendCollaboratorPasswordResetEmail = async (
+  auth: Auth,
+  firestore: Firestore,
+  email: string,
+  userId: Nullable<string>,
+): Promise<void> => {
+  const webApiKey = readWebApiKey();
+  if (!webApiKey) {
+    if (process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+      await auth.generatePasswordResetLink(email);
+      return;
+    }
+    throw new Error(PASSWORD_RESET.MISSING_WEB_API_KEY);
+  }
+
+  const language = userId
+    ? await readAccountLanguage(firestore, userId)
+    : PASSWORD_RESET.DEFAULT_LANGUAGE;
+  const query = new URLSearchParams({ key: webApiKey }).toString();
+  const resetResponse = await fetch(
+    `${PASSWORD_RESET.SEND_OOB_CODE_URL}?${query}`,
+    {
+      body: JSON.stringify({ email, requestType: PASSWORD_RESET.REQUEST_TYPE }),
+      headers: {
+        "Content-Type": "application/json",
+        [PASSWORD_RESET.LOCALE_HEADER]: language,
+      },
+      method: HTTP_METHOD.POST,
+    },
+  );
+  if (!resetResponse.ok) {
+    throw new Error(
+      `Password reset failed with status ${resetResponse.status}`,
+    );
+  }
+};
+
+const waitForMinimumResponseTime = (): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, PASSWORD_RESET.MINIMUM_RESPONSE_MS);
+  });
 
 export default async function handler(
   request: IncomingMessage,
@@ -844,6 +1222,30 @@ export default async function handler(
     }
 
     if (functionName === FUNCTION_NAME.REQUEST_PASSWORD_RESET) {
+      const email =
+        typeof payload.email === "string" ? payload.email.trim() : "";
+      if (!email) {
+        sendJsonResponse(response, HTTP_STATUS.BAD_REQUEST, {
+          error: "invalid-argument",
+          message: "email is required",
+        });
+        return;
+      }
+      // A missing key is a configuration error: fail visibly instead of
+      // answering "sent" while no email leaves (US-36 D-1b).
+      const webApiKey = readWebApiKey();
+      if (!webApiKey) {
+        sendJsonResponse(response, HTTP_STATUS.INTERNAL_SERVER_ERROR, {
+          error: "internal",
+          message: PASSWORD_RESET.MISSING_WEB_API_KEY,
+        });
+        return;
+      }
+
+      await Promise.all([
+        sendResetEmailIfAccountExists(auth, firestore, email, webApiKey),
+        waitForMinimumResponseTime(),
+      ]);
       sendJsonResponse(response, HTTP_STATUS.OK, { isRequested: true });
       return;
     }
@@ -1052,6 +1454,26 @@ export default async function handler(
       return;
     }
 
+    // KAN-123: same handler as the emulator callable (Q8). The reCAPTCHA is
+    // checked with RECAPTCHA_SECRET_KEY, fail-closed without it.
+    if (functionName === FUNCTION_NAME.COMPLETE_CUSTOMER_SIGN_UP) {
+      await runSharedHandler(response, () =>
+        handleCompleteCustomerSignUp({
+          auth,
+          caller: null,
+          firestore,
+          now: new Date(),
+          payload,
+          sendVerificationEmail: createVerificationEmailSender({
+            auth,
+            webApiKey: readWebApiKey(),
+          }),
+          verifyRecaptcha: assertRecaptchaInVercel,
+        }),
+      );
+      return;
+    }
+
     if (functionName === FUNCTION_NAME.COMPLETE_SUBSCRIBER_SIGN_UP) {
       const email = String(
         payload.email || payload.signUpToken || "nuevo-negocio@demo.com",
@@ -1112,19 +1534,17 @@ export default async function handler(
 
         await auth.setCustomUserClaims(userId, {
           businessId,
-          business_id: businessId,
-          role: "business_owner",
+          role: USER_ROLE.SUBSCRIBER,
         });
 
         await userReference.set(
           {
-            business_id: businessId,
             businessId,
             email,
             fullName,
             language: "en",
             phone,
-            role: "business_owner",
+            role: USER_ROLE.SUBSCRIBER,
             theme: "system",
             uid: userId,
           },
@@ -1152,7 +1572,6 @@ export default async function handler(
           id: businessId,
           logoUrl: null,
           name: businessName,
-          owner_id: userId,
           ownerUserId: userId,
           plan_id: "plan-pro",
           reviewed_by: null,
@@ -1191,7 +1610,7 @@ export default async function handler(
               view_reports: true,
             },
             phone,
-            service_ids: ["service-default"],
+            serviceIds: ["service-default"],
             status: "active",
             uid: userId,
           });
@@ -1239,42 +1658,120 @@ export default async function handler(
       return;
     }
 
+    // The visitor pays before having an account: the same handler as the
+    // callable, with the reCAPTCHA key of Vercel (KAN-22 spec §3.3).
     if (functionName === FUNCTION_NAME.PAY_PLAN_CHECKOUT) {
-      const cardNumber = String(payload.cardNumber || "");
-      if (cardNumber === CHECKOUT_SIMULATION.DECLINED_CARD_NUMBER) {
-        sendJsonResponse(response, HTTP_STATUS.PRECONDITION_FAILED, {
-          details: { reason: "paymentDeclined" },
-          error: "failed-precondition",
-          message: "The simulated gateway declined the card",
-        });
-        return;
-      }
-
-      const attemptId = String(payload.attemptId || `attempt-${Date.now()}`);
-      const email = String(payload.email || "checkout@demo.com");
-      const planId = String(payload.planId || "plan-pro");
-      const checkoutReference = firestore
-        .collection("planCheckouts")
-        .doc(attemptId);
-
-      await checkoutReference.set({
-        amountInCents: Number(payload.expectedPriceInCents || 2900),
-        email,
-        language: String(payload.language || "es"),
-        paidAt: Timestamp.now(),
-        paymentReference: `sim_${Date.now().toString(16)}`,
-        planId,
-        signUpCompletedAt: null,
-        signUpLinkExpiresAt: null,
-        signUpTokenHash: null,
-        termsAcceptedAt: Timestamp.now(),
-        termsVersion: "provisional-2026-10-17",
-      });
-
-      sendJsonResponse(response, HTTP_STATUS.OK, { email });
+      await runSharedHandler(response, () =>
+        handlePayPlanCheckout({
+          assertRecaptcha: assertRecaptchaInVercel,
+          caller: null,
+          firestore,
+          now: new Date(),
+          payload,
+        }),
+      );
       return;
     }
 
+    // The owner or a collaborator with manage_customers (checked above)
+    // blocks a customer with the same handler as the callable (KAN-93).
+    if (functionName === FUNCTION_NAME.CHANGE_CUSTOMER_STATUS) {
+      await runSharedHandler(response, () =>
+        handleChangeCustomerStatus({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // registers a customer with the same handler as the callable (KAN-88).
+    if (functionName === FUNCTION_NAME.CREATE_CUSTOMER) {
+      await runSharedHandler(response, () =>
+        handleCreateCustomer({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // deletes a customer without bookings, same handler as the callable
+    // (KAN-95).
+    if (functionName === FUNCTION_NAME.DELETE_CUSTOMER) {
+      await runSharedHandler(response, () =>
+        handleDeleteCustomer({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // The owner or a collaborator with manage_customers (checked above)
+    // edits a customer with the same handler as the callable (KAN-91).
+    if (functionName === FUNCTION_NAME.UPDATE_CUSTOMER) {
+      await runSharedHandler(response, () =>
+        handleUpdateCustomer({
+          caller: caller
+            ? { role: caller.claims.role, uid: caller.userId }
+            : null,
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // Customers run the same handlers as the callables (Q8): the availability
+    // engine and the re-check before booking (KAN-139, KAN-144).
+    if (
+      functionName === FUNCTION_NAME.GET_AVAILABILITY &&
+      isCustomerCaller(caller)
+    ) {
+      await runSharedHandler(response, () =>
+        handleGetAvailability({
+          caller: { role: caller.claims.role, uid: caller.userId },
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    if (
+      functionName === FUNCTION_NAME.CREATE_BOOKING &&
+      isCustomerCaller(caller)
+    ) {
+      await runSharedHandler(response, () =>
+        handleCreateBooking({
+          caller: { role: caller.claims.role, uid: caller.userId },
+          payload,
+          firestore,
+          now: new Date(),
+        }),
+      );
+      return;
+    }
+
+    // Staff (owner or collaborator with manage_bookings) still book for a
+    // customer through the code below (KAN-69).
     if (functionName === FUNCTION_NAME.CREATE_BOOKING) {
       const businessId = String(payload.businessId || "");
       const serviceId = String(payload.serviceId || "");
@@ -2128,11 +2625,34 @@ export default async function handler(
         sendJsonResponse(response, HTTP_STATUS.OK, { bookings: [] });
         return;
       }
-      const bookingsSnapshot = await firestore
+
+      let restrictedCollaboratorId: Nullable<string> = null;
+      if (caller && !(await ownsBusiness(firestore, caller, businessId))) {
+        const collaboratorRecord = await getActiveCollaboratorRecord(
+          firestore,
+          caller,
+          businessId,
+        );
+        if (
+          collaboratorRecord &&
+          !hasPermissionInRecord(
+            collaboratorRecord.record,
+            COLLABORATOR_PERMISSION.MANAGE_BOOKINGS,
+          )
+        ) {
+          restrictedCollaboratorId = collaboratorRecord.id;
+        }
+      }
+
+      const bookingsCollection = firestore
         .collection("businesses")
         .doc(businessId)
-        .collection("bookings")
-        .get();
+        .collection("bookings");
+      const bookingsSnapshot = restrictedCollaboratorId
+        ? await bookingsCollection
+            .where("collaboratorId", "==", restrictedCollaboratorId)
+            .get()
+        : await bookingsCollection.get();
 
       const bookings = bookingsSnapshot.docs
         .map((documentSnapshot) => {
@@ -2179,6 +2699,96 @@ export default async function handler(
         );
 
       sendJsonResponse(response, HTTP_STATUS.OK, { bookings });
+      return;
+    }
+
+    if (functionName === FUNCTION_NAME.REGISTER_COLLABORATOR) {
+      await runSharedHandler(response, () =>
+        handleRegisterCollaborator({
+          auth,
+          callerUserId: caller?.userId ?? "",
+          firestore,
+          now: new Date(),
+          payload,
+          sendInvitationEmail: createInvitationEmailSender(request),
+        }),
+      );
+      return;
+    }
+
+    if (functionName === FUNCTION_NAME.UPDATE_COLLABORATOR) {
+      await runSharedHandler(response, () =>
+        handleUpdateCollaborator({
+          auth,
+          callerUserId: caller?.userId ?? "",
+          firestore,
+          now: new Date(),
+          payload,
+          sendInvitationEmail: createInvitationEmailSender(request),
+        }),
+      );
+      return;
+    }
+
+    if (functionName === FUNCTION_NAME.UPDATE_COLLABORATOR_STATUS) {
+      await runSharedHandler(response, () =>
+        handleUpdateCollaboratorStatus({
+          auth,
+          firestore,
+          now: new Date(),
+          payload,
+        }),
+      );
+      return;
+    }
+
+    if (functionName === FUNCTION_NAME.UPDATE_COLLABORATOR_PERMISSIONS) {
+      await runSharedHandler(response, () =>
+        handleUpdateCollaboratorPermissions({
+          firestore,
+          now: new Date(),
+          payload,
+        }),
+      );
+      return;
+    }
+
+    if (functionName === FUNCTION_NAME.RESEND_COLLABORATOR_EMAIL) {
+      await runSharedHandler(response, () =>
+        handleResendCollaboratorEmail({
+          callerUserId: caller?.userId ?? "",
+          firestore,
+          now: new Date(),
+          payload,
+          sendInvitationEmail: createInvitationEmailSender(request),
+          sendPasswordResetEmail: (email, userId) =>
+            sendCollaboratorPasswordResetEmail(auth, firestore, email, userId),
+        }),
+      );
+      return;
+    }
+
+    if (functionName === FUNCTION_NAME.VALIDATE_COLLABORATOR_INVITATION) {
+      await runSharedHandler(response, () =>
+        handleValidateCollaboratorInvitation({
+          firestore,
+          now: new Date(),
+          payload,
+        }),
+      );
+      return;
+    }
+
+    if (functionName === FUNCTION_NAME.ACCEPT_COLLABORATOR_INVITATION) {
+      await runSharedHandler(response, () =>
+        handleAcceptCollaboratorInvitation({
+          auth,
+          firestore,
+          now: new Date(),
+          payload,
+          verifyRecaptcha: verifyRecaptchaTokenOnServer,
+        }),
+      );
       return;
     }
 
