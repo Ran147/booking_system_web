@@ -43,6 +43,7 @@ vi.mock("@/components/common", async (importOriginal) => {
 const CUSTOMERS_PATH = `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMERS}`;
 const ANA_PROFILE_PATH = `${CUSTOMERS_PATH}/customer-ana`;
 const ANA_EDIT_PATH = `${ANA_PROFILE_PATH}/edit`;
+const LIST_MARKER = "customer-list-page";
 const PROFILE_MARKER = "customer-profile-page";
 const editRoutes: RouteObject[] = [
   {
@@ -52,6 +53,10 @@ const editRoutes: RouteObject[] = [
   {
     element: <p data-testid={PROFILE_MARKER} />,
     path: `${ROUTE_PATH.BUSINESS.ROOT}/${ROUTE_PATH.BUSINESS.CUSTOMER_DETAIL}`,
+  },
+  {
+    element: <p data-testid={LIST_MARKER} />,
+    path: CUSTOMERS_PATH,
   },
 ];
 const profileRoutes: RouteObject[] = [
@@ -268,6 +273,26 @@ describe("CustomerEditPage (KAN-91)", () => {
     await edit.clickOpenExistingCustomer();
 
     expect(await edit.findTestId(PROFILE_MARKER)).toBeInTheDocument();
+  });
+
+  it("a duplicate phone without the other customer's id still shows the error and opens the list", async () => {
+    rejectUpdateWith("already-exists", {
+      reason: UPDATE_CUSTOMER_ERROR_REASON.DUPLICATE_PHONE,
+    });
+    const edit = renderEdit();
+    await waitFor(async () => {
+      expect(await edit.findFullNameInput()).toHaveValue("Ana Perez");
+    });
+
+    await edit.clickSave();
+    expect(
+      await edit.findText(
+        testI18n.t("business:customers.create.duplicatePhoneError"),
+      ),
+    ).toBeInTheDocument();
+    await edit.clickOpenExistingCustomer();
+
+    expect(await edit.findTestId(LIST_MARKER)).toBeInTheDocument();
   });
 
   it("AC-KAN-91-06: an anonymized customer shows the notice without the form", async () => {
