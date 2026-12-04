@@ -1,4 +1,3 @@
-export * from "./CustomerBlockDialog";
 export * from "./CustomerBookingHistory";
 export * from "./CustomerBookingHistoryTable";
 export * from "./CustomerDeleteAction";
@@ -15,3 +14,5 @@ export * from "./CustomerNoteList";
 export * from "./CustomerNotes";
 export * from "./CustomerProfileActions";
 export * from "./CustomerProfileDetails";
+export * from "./CustomerStatusDialog";
+export * from "./CustomerStatusHistory";

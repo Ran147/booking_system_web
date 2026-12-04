@@ -2,7 +2,8 @@ import type { QueryDocumentSnapshot } from "firebase/firestore";
 import { z } from "zod";
 import type { CustomerNoteItem } from "../models";
 
-const timestampSchema = z.custom<{ toDate: () => Date }>(
+// Shared with CustomerDocument.schema (KAN-97): a Firestore Timestamp.
+export const timestampSchema = z.custom<{ toDate: () => Date }>(
   (value) =>
     typeof value === "object" &&
     value !== null &&

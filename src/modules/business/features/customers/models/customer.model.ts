@@ -1,12 +1,13 @@
 import type { BaseSyntheticEvent } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import type { ErrorMessageKey, ViewState } from "@/constants";
-import type { BookingStatus, CUSTOMER_STATUS, CustomerStatus } from "@/domain";
+import type { BookingStatus, CustomerStatus } from "@/domain";
 import type { MutationError, Nullable, PageCursor } from "@/types";
 import type {
   ChangeCustomerStatusErrorReason,
   CreateCustomerErrorReason,
   CustomerSearchField,
+  CustomerStatusChangeText,
   DeleteCustomerErrorReason,
   UpdateCustomerErrorReason,
 } from "../constants";
@@ -177,6 +178,7 @@ export interface CustomerFormViewModel {
  * @property {boolean} [isAnonymized] - Tiene `anonymizedAt` (KAN-98); si falta, no lo esta.
  * @property {Nullable<string>} phone - Telefono tal como se escribio.
  * @property {CustomerStatus} status - `active` o `blocked`.
+ * @property {readonly CustomerStatusChange[]} [statusHistory] - Bloqueos y desbloqueos, en el orden en que pasaron (KAN-94).
  */
 export interface CustomerDetail {
   readonly email: Nullable<string>;
@@ -185,6 +187,35 @@ export interface CustomerDetail {
   readonly id: string;
   readonly isAnonymized?: boolean;
   readonly phone: Nullable<string>;
+  readonly status: CustomerStatus;
+  readonly statusHistory?: readonly CustomerStatusChange[];
+}
+
+/**
+ * Un cambio de estado del cliente (KAN-93, KAN-94).
+ * @typedef {Object} CustomerStatusChange
+ * @property {Date} changedAt - Cuando paso.
+ * @property {string} note - Motivo o nota interna.
+ * @property {CustomerStatus} status - Estado al que paso.
+ */
+export interface CustomerStatusChange {
+  readonly changedAt: Date;
+  readonly note: string;
+  readonly status: CustomerStatus;
+}
+
+/**
+ * Una fila del historial de estados, lista para mostrar (AC-KAN-94-05).
+ * @typedef {Object} CustomerStatusHistoryRow
+ * @property {string} formattedDate - Fecha y hora en la zona del negocio.
+ * @property {string} key - Clave estable de la fila.
+ * @property {string} note - Nota del cambio.
+ * @property {CustomerStatus} status - Estado al que paso.
+ */
+export interface CustomerStatusHistoryRow {
+  readonly formattedDate: string;
+  readonly key: string;
+  readonly note: string;
   readonly status: CustomerStatus;
 }
 
@@ -303,25 +334,25 @@ export interface CustomerProfileViewModel {
  * campo con functions/src/customers/models/ChangeCustomerStatus.mutation.ts.
  * @typedef {Object} ChangeCustomerStatusPayload
  * @property {string} businessId - Negocio de la sesion, nunca de la URL.
- * @property {string} customerId - Cliente que se bloquea.
- * @property {string} note - Motivo interno, recortado.
- * @property {"blocked"} status - Estado de destino; KAN-94 agrega `active`.
+ * @property {string} customerId - Cliente que cambia.
+ * @property {string} note - Motivo o nota interna, recortada.
+ * @property {CustomerStatus} status - Estado de destino: `blocked` bloquea, `active` desbloquea.
  */
 export interface ChangeCustomerStatusPayload {
   readonly businessId: string;
   readonly customerId: string;
   readonly note: string;
-  readonly status: typeof CUSTOMER_STATUS.BLOCKED;
+  readonly status: CustomerStatus;
 }
 
 /**
  * @typedef {Object} ChangeCustomerStatusResponse
  * @property {string} customerId - Cliente que cambio.
- * @property {"blocked"} status - Su estado nuevo.
+ * @property {CustomerStatus} status - Su estado nuevo.
  */
 export interface ChangeCustomerStatusResponse {
   readonly customerId: string;
-  readonly status: typeof CUSTOMER_STATUS.BLOCKED;
+  readonly status: CustomerStatus;
 }
 
 /**
@@ -334,20 +365,21 @@ export interface ChangeCustomerStatusMutationError extends MutationError {
 }
 
 /**
- * Salida de `useCustomerBlockViewModel` (KAN-93).
- * @typedef {Object} CustomerBlockViewModel
- * @property {boolean} canBlock - El cliente esta `active`: se muestra "Bloquear".
- * @property {UseFormReturn<CustomerStatusNoteValues>} form - Motivo del bloqueo.
- * @property {() => void} handleClose - Cierra el dialogo sin bloquear.
+ * Salida de `useCustomerStatusChangeViewModel`: bloquear (KAN-93) o
+ * desbloquear (KAN-94) segun el estado del cliente.
+ * @typedef {Object} CustomerStatusChangeViewModel
+ * @property {UseFormReturn<CustomerStatusNoteValues>} form - Motivo o nota del cambio.
+ * @property {() => void} handleClose - Cierra el dialogo sin cambiar nada.
  * @property {() => void} handleOpen - Abre el dialogo.
- * @property {(event?: BaseSyntheticEvent) => Promise<void>} handleSubmit - Valida y bloquea.
+ * @property {(event?: BaseSyntheticEvent) => Promise<void>} handleSubmit - Valida y cambia el estado.
  * @property {boolean} isOpen - El dialogo esta abierto.
  * @property {boolean} isReadOnly - El negocio esta `inactive` o `suspended`.
- * @property {boolean} isSubmitting - El bloqueo esta en curso.
+ * @property {boolean} isSubmitting - El cambio esta en curso.
  * @property {Nullable<string>} serverErrorKey - Clave i18n del ultimo error del servidor.
+ * @property {CustomerStatus} targetStatus - `blocked` si esta `active`, `active` si esta `blocked`.
+ * @property {CustomerStatusChangeText} text - Claves i18n del dialogo para ese destino.
  */
-export interface CustomerBlockViewModel {
-  readonly canBlock: boolean;
+export interface CustomerStatusChangeViewModel {
   readonly form: UseFormReturn<CustomerStatusNoteValues>;
   readonly handleClose: () => void;
   readonly handleOpen: () => void;
@@ -356,6 +388,8 @@ export interface CustomerBlockViewModel {
   readonly isReadOnly: boolean;
   readonly isSubmitting: boolean;
   readonly serverErrorKey: Nullable<string>;
+  readonly targetStatus: CustomerStatus;
+  readonly text: CustomerStatusChangeText;
 }
 
 /**

@@ -13,17 +13,24 @@ import {
   TextareaField,
 } from "@/components/common";
 import { I18N_NAMESPACE, type ValidationMessageKey } from "@/constants";
-import { CUSTOMER_BLOCK_DIALOG, CUSTOMER_STATUS_NOTE_RULE } from "../constants";
-import type { CustomerBlockViewModel } from "../models";
+import { CUSTOMER_STATUS } from "@/domain";
+import {
+  CUSTOMER_STATUS_DIALOG,
+  CUSTOMER_STATUS_NOTE_RULE,
+} from "../constants";
+import type { CustomerStatusChangeViewModel } from "../models";
 
-interface CustomerBlockDialogProps {
-  readonly viewModel: CustomerBlockViewModel;
+interface CustomerStatusDialogProps {
+  readonly viewModel: CustomerStatusChangeViewModel;
 }
 
-/** Confirms a block with a mandatory internal reason (AC-KAN-93-01, 03). */
-export const CustomerBlockDialog = ({
+/**
+ * Confirms a block (AC-KAN-93-01, 03) or an unblock (AC-KAN-94-01, 02) with a
+ * mandatory internal note. Only the texts and the confirm style change.
+ */
+export const CustomerStatusDialog = ({
   viewModel,
-}: CustomerBlockDialogProps): ReactElement => {
+}: CustomerStatusDialogProps): ReactElement => {
   const { t } = useTranslation([
     I18N_NAMESPACE.BUSINESS,
     I18N_NAMESPACE.COMMON,
@@ -36,14 +43,12 @@ export const CustomerBlockDialog = ({
     isOpen,
     isSubmitting,
     serverErrorKey,
+    targetStatus,
+    text,
   } = viewModel;
 
   return (
-    <Modal
-      isOpen={isOpen}
-      title={t("business:customers.block.title")}
-      onClose={handleClose}
-    >
+    <Modal isOpen={isOpen} title={t(text.TITLE)} onClose={handleClose}>
       <Form {...form}>
         <form
           className="flex flex-col gap-4"
@@ -56,9 +61,7 @@ export const CustomerBlockDialog = ({
             </Alert>
           )}
 
-          <p className="text-sm text-muted-foreground">
-            {t("business:customers.block.description")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t(text.DESCRIPTION)}</p>
 
           <FormField
             control={form.control}
@@ -75,10 +78,10 @@ export const CustomerBlockDialog = ({
                           )
                         : undefined
                     }
-                    label={t("business:customers.block.noteLabel")}
+                    label={t(text.NOTE_LABEL)}
                     maxLength={CUSTOMER_STATUS_NOTE_RULE.MAX_LENGTH}
                     required
-                    rows={CUSTOMER_BLOCK_DIALOG.NOTE_ROWS}
+                    rows={CUSTOMER_STATUS_DIALOG.NOTE_ROWS}
                     showCharacterCount
                     {...field}
                   />
@@ -99,9 +102,13 @@ export const CustomerBlockDialog = ({
             <Button
               isLoading={isSubmitting}
               type="submit"
-              variant={BUTTON_VARIANT.DESTRUCTIVE}
+              variant={
+                targetStatus === CUSTOMER_STATUS.BLOCKED
+                  ? BUTTON_VARIANT.DESTRUCTIVE
+                  : BUTTON_VARIANT.DEFAULT
+              }
             >
-              {t("business:customers.block.confirmAction")}
+              {t(text.CONFIRM_ACTION)}
             </Button>
           </div>
         </form>

@@ -10,6 +10,7 @@ export type CustomerProfileMetric =
 
 export interface CustomerProfileScreenPageObject {
   readonly cancelBlock: () => Promise<void>;
+  readonly confirmUnblock: () => Promise<void>;
   readonly clickNextPage: () => Promise<void>;
   readonly clickRetry: () => Promise<void>;
   readonly confirmBlock: () => Promise<void>;
@@ -26,12 +27,17 @@ export interface CustomerProfileScreenPageObject {
   readonly findNoVisits: () => Promise<HTMLElement>;
   readonly findAllText: (text: string) => Promise<HTMLElement[]>;
   readonly findBlockAction: () => Promise<HTMLElement>;
+  readonly findStatusHistory: () => Promise<HTMLElement>;
+  readonly findUnblockAction: () => Promise<HTMLElement>;
   readonly findText: (text: string) => Promise<HTMLElement>;
   readonly getBlockNote: () => HTMLElement;
   readonly openBlockDialog: () => Promise<void>;
+  readonly openUnblockDialog: () => Promise<void>;
   readonly queryBlockAction: () => Nullable<HTMLElement>;
   readonly queryBlockDialog: () => Nullable<HTMLElement>;
+  readonly queryUnblockDialog: () => Nullable<HTMLElement>;
   readonly typeBlockNote: (note: string) => Promise<void>;
+  readonly typeUnblockNote: (note: string) => Promise<void>;
 }
 
 export const createCustomerProfileScreen =
@@ -46,6 +52,8 @@ export const createCustomerProfileScreen =
       testI18n.t("business:customers.block.action");
     const blockNoteLabel = (): string =>
       testI18n.t("business:customers.block.noteLabel");
+    const unblockActionName = (): string =>
+      testI18n.t("business:customers.unblock.action");
 
     return {
       cancelBlock: () => clickButton(testI18n.t("common:actions.cancel")),
@@ -55,6 +63,8 @@ export const createCustomerProfileScreen =
         clickButton(testI18n.t("business:customers.list.retryAction")),
       confirmBlock: () =>
         clickButton(testI18n.t("business:customers.block.confirmAction")),
+      confirmUnblock: () =>
+        clickButton(testI18n.t("business:customers.unblock.confirmAction")),
       findAccountBadge: (hasAccount: boolean) =>
         screen.findByText(
           hasAccount
@@ -86,16 +96,37 @@ export const createCustomerProfileScreen =
       findAllText: (text: string) => screen.findAllByText(text),
       findBlockAction: () =>
         screen.findByRole(ARIA_ROLE.BUTTON, { name: blockActionName() }),
+      // The "Status history" card of the profile (AC-KAN-94-05).
+      findStatusHistory: () =>
+        screen.findByRole(ARIA_ROLE.REGION, {
+          name: testI18n.t("business:customers.statusHistory.title"),
+        }),
       findText: (text: string) => screen.findByText(text),
+      findUnblockAction: () =>
+        screen.findByRole(ARIA_ROLE.BUTTON, { name: unblockActionName() }),
       getBlockNote: () =>
         screen.getByLabelText(blockNoteLabel(), { exact: false }),
       openBlockDialog: () => clickButton(blockActionName()),
+      openUnblockDialog: () => clickButton(unblockActionName()),
       queryBlockAction: () =>
         screen.queryByRole(ARIA_ROLE.BUTTON, { name: blockActionName() }),
       queryBlockDialog: () =>
         screen.queryByRole(ARIA_ROLE.DIALOG, {
           name: testI18n.t("business:customers.block.title"),
         }),
+      queryUnblockDialog: () =>
+        screen.queryByRole(ARIA_ROLE.DIALOG, {
+          name: testI18n.t("business:customers.unblock.title"),
+        }),
+      typeUnblockNote: async (note: string): Promise<void> => {
+        await user.type(
+          screen.getByLabelText(
+            testI18n.t("business:customers.unblock.noteLabel"),
+            { exact: false },
+          ),
+          note,
+        );
+      },
       typeBlockNote: async (note: string): Promise<void> => {
         await user.type(
           screen.getByLabelText(blockNoteLabel(), { exact: false }),

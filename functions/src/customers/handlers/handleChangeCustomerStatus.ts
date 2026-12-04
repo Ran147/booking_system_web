@@ -1,6 +1,5 @@
 import { CallableFailure } from "../../shared/CallableFailure.js";
 import { BUSINESS_STATUS } from "../../shared/constants/BusinessStatus.constants.js";
-import { CUSTOMER_STATUS } from "../../shared/constants/CustomerStatus.constants.js";
 import { FIRESTORE_COLLECTION } from "../../shared/constants/FirestoreCollection.constants.js";
 import type { CallableHandlerInput } from "../../shared/models/CallableHandler.model.js";
 import { parseCallablePayload } from "../../shared/parseCallablePayload.js";
@@ -8,18 +7,14 @@ import {
   CHANGE_CUSTOMER_STATUS_ERROR,
   CHANGE_CUSTOMER_STATUS_ERROR_REASON,
 } from "../constants/ChangeCustomerStatusError.constants.js";
+import { CUSTOMER_STATUS_PREVIOUS } from "../constants/CustomerStatusTransition.constants.js";
 import type { ChangeCustomerStatusResponse } from "../models/ChangeCustomerStatus.mutation.js";
 import { changeCustomerStatusPayloadSchema } from "../models/ChangeCustomerStatus.schema.js";
 
-// The status each target status can come from (glossary §4.5). KAN-94 adds
-// `active` coming from `blocked`.
-const ALLOWED_PREVIOUS_STATUS = Object.freeze({
-  [CUSTOMER_STATUS.BLOCKED]: CUSTOMER_STATUS.ACTIVE,
-} as const);
-
 /**
- * The owner or a collaborator with `manage_customers` blocks a customer of
- * their business with a mandatory internal note (KAN-93). Inside one
+ * The owner or a collaborator with `manage_customers` blocks (KAN-93) or
+ * unblocks (KAN-94) a customer of their business with a mandatory internal
+ * note. Inside one
  * transaction it checks the business is `active` and the transition is
  * allowed, then writes the status and appends the change to `statusHistory`
  * (spec KAN-93 §3.2). Bookings, the `User` and other businesses' records are
@@ -81,8 +76,8 @@ export const handleChangeCustomerStatus = async ({
     }
 
     const customerData = customerSnapshot.data();
-    // Two people blocking at once: the second one finds it already blocked.
-    if (customerData?.status !== ALLOWED_PREVIOUS_STATUS[status]) {
+    // Two people changing it at once: the second one finds it already done.
+    if (customerData?.status !== CUSTOMER_STATUS_PREVIOUS[status]) {
       throw new CallableFailure(
         "failed-precondition",
         CHANGE_CUSTOMER_STATUS_ERROR.INVALID_TRANSITION,

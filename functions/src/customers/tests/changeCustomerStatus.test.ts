@@ -191,7 +191,7 @@ describe("changeCustomerStatus (KAN-93)", () => {
   it.each([
     ["an empty note", { note: "   " }],
     ["a note longer than 1000 characters", { note: "a".repeat(1001) }],
-    ["a status other than blocked", { status: CUSTOMER_STATUS.ACTIVE }],
+    ["a status other than blocked or active", { status: "deleted" }],
   ])(
     "AC-KAN-93-03: rejects %s with invalid-argument and keeps the customer active",
     async (_case, override) => {
@@ -287,5 +287,128 @@ describe("changeCustomerStatus (KAN-93)", () => {
     expect(
       (await customerReference(OTHER_BUSINESS_ID).get()).data()?.status,
     ).toBe(CUSTOMER_STATUS.ACTIVE);
+  });
+});
+
+describe("changeCustomerStatus: unblock (KAN-94)", () => {
+  const UNBLOCK_PAYLOAD: ChangeCustomerStatusPayload = Object.freeze({
+    ...VALID_PAYLOAD,
+    note: "  Habló con nosotros y se comprometió  ",
+    status: CUSTOMER_STATUS.ACTIVE,
+  });
+
+  const unblockAsOwner = (
+    payload: ChangeCustomerStatusPayload = UNBLOCK_PAYLOAD,
+  ): Promise<ChangeCustomerStatusResponse> => blockAsOwner(payload);
+
+  beforeAll(assertEmulatorsRunning);
+
+  beforeEach(async () => {
+    await clearEmulators();
+    await businessReference().set({ name: "Barbería", status: "active" });
+    await customerReference().set({
+      fullName: "Ana Pérez",
+      phone: "+506 8888-2222",
+      status: CUSTOMER_STATUS.ACTIVE,
+      userId: CUSTOMER_USER_ID,
+    });
+    await blockAsOwner();
+  });
+
+  it("AC-KAN-94-01 / AC-KAN-94-05: unblocks and appends the trimmed note after the block", async () => {
+    const response = await unblockAsOwner();
+
+    expect(response).toEqual({
+      customerId: TEST_CUSTOMER_ID,
+      status: CUSTOMER_STATUS.ACTIVE,
+    });
+    const customer = await readCustomer();
+    expect(customer?.status).toBe(CUSTOMER_STATUS.ACTIVE);
+    expect(customer?.statusHistory).toHaveLength(2);
+    expect(customer?.statusHistory[0]).toMatchObject({
+      note: "No se presentó tres veces",
+      status: CUSTOMER_STATUS.BLOCKED,
+    });
+    expect(customer?.statusHistory[1]).toMatchObject({
+      changedBy: OWNER_AUTH.uid,
+      note: "Habló con nosotros y se comprometió",
+      status: CUSTOMER_STATUS.ACTIVE,
+    });
+    expect(customer?.statusHistory[1].changedAt).toBeDefined();
+  });
+
+  it("AC-KAN-94-01: a collaborator with manage_customers can unblock", async () => {
+    await seedCollaborator([COLLABORATOR_PERMISSION.MANAGE_CUSTOMERS]);
+
+    await callChangeCustomerStatus(
+      buildAuthenticatedCallableRequest(UNBLOCK_PAYLOAD, COLLABORATOR_AUTH),
+    );
+
+    expect((await readCustomer())?.status).toBe(CUSTOMER_STATUS.ACTIVE);
+  });
+
+  it("AC-KAN-94-01: unblocks with the Firestore of the Vercel dispatcher (Q8)", async () => {
+    await handleChangeCustomerStatus({
+      caller: { role: USER_ROLE.SUBSCRIBER, uid: OWNER_AUTH.uid },
+      firestore: readRepositoryRootFirestore(TEST_PROJECT_ID),
+      now: new Date(),
+      payload: UNBLOCK_PAYLOAD,
+    });
+
+    expect((await readCustomer())?.status).toBe(CUSTOMER_STATUS.ACTIVE);
+  });
+
+  it.each([
+    ["an empty note", { note: "   " }],
+    ["a note longer than 1000 characters", { note: "a".repeat(1001) }],
+  ])(
+    "AC-KAN-94-02: rejects %s with invalid-argument and keeps the customer blocked",
+    async (_case, override) => {
+      const error = await captureHttpsError(
+        unblockAsOwner({ ...UNBLOCK_PAYLOAD, ...override }),
+      );
+
+      expect(error.code).toBe("invalid-argument");
+      expect((await readCustomer())?.status).toBe(CUSTOMER_STATUS.BLOCKED);
+    },
+  );
+
+  it.each(["inactive", "suspended"])(
+    "AC-KAN-94-03: rejects a %s business with businessReadOnly",
+    async (status) => {
+      await businessReference().update({ status });
+
+      const error = await captureHttpsError(unblockAsOwner());
+
+      expect(readErrorReason(error)).toBe(
+        CHANGE_CUSTOMER_STATUS_ERROR_REASON.BUSINESS_READ_ONLY,
+      );
+      expect((await readCustomer())?.status).toBe(CUSTOMER_STATUS.BLOCKED);
+    },
+  );
+
+  it("rejects a collaborator without manage_customers with permission-denied", async () => {
+    await seedCollaborator([]);
+
+    const error = await captureHttpsError(
+      callChangeCustomerStatus(
+        buildAuthenticatedCallableRequest(UNBLOCK_PAYLOAD, COLLABORATOR_AUTH),
+      ),
+    );
+
+    expect(error.code).toBe("permission-denied");
+    expect((await readCustomer())?.status).toBe(CUSTOMER_STATUS.BLOCKED);
+  });
+
+  it("rejects a customer already active with invalidTransition", async () => {
+    await unblockAsOwner();
+
+    const error = await captureHttpsError(unblockAsOwner());
+
+    expect(error.code).toBe("failed-precondition");
+    expect(readErrorReason(error)).toBe(
+      CHANGE_CUSTOMER_STATUS_ERROR_REASON.INVALID_TRANSITION,
+    );
+    expect((await readCustomer())?.statusHistory).toHaveLength(2);
   });
 });

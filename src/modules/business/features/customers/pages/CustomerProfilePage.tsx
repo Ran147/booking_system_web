@@ -14,6 +14,7 @@ import {
   CustomerNotes,
   CustomerProfileActions,
   CustomerProfileDetails,
+  CustomerStatusHistory,
 } from "../components";
 import { useCustomerProfileViewModel } from "../hooks";
 
@@ -74,6 +75,7 @@ export const CustomerProfilePage = (): ReactElement => {
           <>
             <CustomerProfileDetails customer={customer} />
             <CustomerNotes customerId={customer.id} />
+            <CustomerStatusHistory customer={customer} />
             <CustomerBookingHistory viewModel={viewModel} />
           </>
         )}
